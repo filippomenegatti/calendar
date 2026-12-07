@@ -12,24 +12,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Famiglia">
-<title>Calendario di famiglia</title>
+<meta name="apple-mobile-web-app-title" content="Calendario famiglia">
+<title>Calendario famiglia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, warm, for two households sharing one fridge
    IDEA the paper wall calendar on the kitchen fridge, with a coloured pen per person
    PICTURE the month grid itself, filled with coloured pen strokes for each person
    COLOUR white paper, coral header band, ink plum; each person brings their own pen colour
-   TYPE Fredoka for headings and dates + Nunito Sans for text
+   TYPE Inter, pesi leggeri: 400 testo, 500 titoli, 600 per evidenziare
    LAYOUT laptop: month grid two thirds, reminders and agenda column; phone: grid of dots, then day list, then reminders */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141d);--paper:light-dark(#ffffff,#1f1c28);--ink:light-dark(#231b2e,#f2edf7);--mute:light-dark(#6d6478,#a99fb5);--rule:light-dark(#e9e4ee,#332e3f);--band:light-dark(#ff5f4f,#c63f33);--bandink:#fff;--soft:light-dark(#fff3f1,#2a2030);--today:light-dark(#231b2e,#f2edf7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Inter,sans-serif;font-weight:500;letter-spacing:-.02em;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #4c7dff;outline-offset:2px}
@@ -37,17 +37,17 @@ button{cursor:pointer}
 .top .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1280px;margin:0 auto}
 .top h1{font-size:clamp(30px,4vw,44px);line-height:1.05;flex:1 1 auto}
 .nav{display:flex;align-items:center;gap:6px}
-.nav button,.btn{min-height:44px;border-radius:12px;border:0;padding:0 14px;font-weight:700}
+.nav button,.btn{min-height:44px;border-radius:12px;border:0;padding:0 14px;font-weight:600}
 .nav button{background:rgba(255,255,255,.18);color:#fff;min-width:44px}
 .nav button:hover{background:rgba(255,255,255,.3)}
-.mon{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;min-width:7.5em;text-align:center;text-transform:capitalize}
+.mon{font-family:Inter,sans-serif;font-size:24px;font-weight:500;min-width:7.5em;text-align:center;text-transform:capitalize}
 .btn{background:var(--ink);color:var(--bg)}
 .btn.light{background:#fff;color:#c63f33}
 .btn.ghost{background:transparent;border:1.5px solid var(--rule);color:var(--ink)}
 .btn.warn{background:transparent;color:#d33;border:1.5px solid currentColor}
 .who{display:flex;flex-wrap:wrap;gap:10px 18px;max-width:1280px;margin:16px auto 0;padding-bottom:16px}
 .fam{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(0,0,0,.13);border-radius:16px;padding:6px}
-.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px 0 8px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#231b2e;font-weight:700;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px 0 8px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#231b2e;font-weight:600;font-size:15px}
 .chip i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .chip.off{background:rgba(255,255,255,.22);color:#fff;text-decoration:line-through}
 .chip.off i{opacity:.45}
@@ -55,11 +55,11 @@ button{cursor:pointer}
 .chip.famname i{border-radius:5px}
 .mode{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600}
 .seg{display:inline-flex;background:rgba(0,0,0,.15);border-radius:12px;padding:3px}
-.seg button{white-space:nowrap;border:0;background:transparent;color:#fff;min-height:38px;padding:0 12px;border-radius:9px;font-weight:700}
+.seg button{white-space:nowrap;border:0;background:transparent;color:#fff;min-height:38px;padding:0 12px;border-radius:9px;font-weight:600}
 .seg button[aria-pressed=true]{background:#fff;color:#c63f33}
 main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:28px;max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 48px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--rule)}
-.dow{font-size:13px;font-weight:700;color:var(--mute);padding:6px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.dow{font-size:13px;font-weight:600;color:var(--mute);padding:6px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .day{min-height:112px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:4px 5px 6px;background:var(--paper);display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;border-top:0;border-left:0;font-size:13px;border-radius:0}
 .day:hover{background:var(--soft)}
 .day.out{opacity:.4}
@@ -67,29 +67,29 @@ main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:28px;m
 .day.today .num{background:var(--today);color:var(--bg)}
 .day.sel{box-shadow:inset 0 0 0 2px var(--band)}
 .pill{display:block;border-radius:6px;padding:1px 6px;background:color-mix(in srgb,var(--c) 22%,var(--paper));border-left:4px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;line-height:1.45}
-.pill b{margin-right:5px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill b{margin-right:5px;font-weight:600;font-variant-numeric:tabular-nums}
 .pill.bday{background:transparent;border:1.5px dashed var(--c);border-left-width:4px;border-left-style:solid}
-.more{color:var(--mute);font-weight:700;padding-left:4px}
+.more{color:var(--mute);font-weight:600;padding-left:4px}
 .dots{display:none;gap:3px;flex-wrap:wrap}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 aside{display:flex;flex-direction:column;gap:22px}
 .card{border:1.5px solid var(--rule);border-radius:18px;padding:16px 18px;background:var(--paper)}
 .card h2{font-size:22px;margin-bottom:10px}
-.card h2 small{font-family:"Nunito Sans",sans-serif;font-size:14px;color:var(--mute);font-weight:600}
+.card h2 small{font-family:Inter,sans-serif;font-size:14px;color:var(--mute);font-weight:600}
 .rem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--rule)}
 .rem:first-of-type{border-top:0;padding-top:2px}
-.cd{grid-row:span 2;width:62px;height:62px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;text-align:center;line-height:1;font-family:Fredoka,sans-serif;font-weight:600}
+.cd{grid-row:span 2;width:62px;height:62px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;text-align:center;line-height:1;font-family:Inter,sans-serif;font-weight:500}
 .cd span{font-size:26px}.cd small{font-size:12px;display:block;margin-top:2px}
 .rem h3{font-size:17px}
 .rem p{margin:0;color:var(--mute);font-size:15px}
 .ag{list-style:none;margin:0;padding:0}
 .ag li{display:grid;grid-template-columns:minmax(4.2em,max-content) minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--rule);cursor:pointer}
 .ag li:first-child{border-top:0}
-.ag time{font-family:Fredoka,sans-serif;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ag .t{font-weight:700}
+.ag time{font-family:Inter,sans-serif;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ag .t{font-weight:600}
 .ag .p{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--mute);font-size:14px}
 .ag .p i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
-.warnmark{display:inline-block;background:#ffcf3d;color:#231b2e;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;margin-left:6px}
+.warnmark{display:inline-block;background:#ffcf3d;color:#231b2e;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600;margin-left:6px}
 .ag.cols{columns:2 300px;column-gap:28px}.ag.cols li{break-inside:avoid;border-top:0;border-bottom:1px solid var(--rule)}
 .ag .items li{display:block;border:0;padding:0;cursor:default}
 .items{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
@@ -105,15 +105,15 @@ aside{display:flex;flex-direction:column;gap:22px}
 .gate .sub{color:var(--mute)}
 .gate hr{border:0;border-top:1px solid var(--rule);margin:4px 0;width:100%}
 .tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px}
-.tabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.link{background:none;border:0;color:var(--ink);text-decoration:underline;font-weight:700;min-height:44px;padding:0}
-.msg{color:#c63f33;font-weight:700;min-height:1.5em}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;font-weight:600;min-height:44px;padding:0}
+.msg{color:#c63f33;font-weight:600;min-height:1.5em}
 .msg.ok{color:#14805f}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .inst{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1280px;margin:16px auto 0;padding:12px 16px;border-radius:16px;background:var(--soft);font-weight:600}
 .inst p{margin:0;flex:1 1 240px}
-.codebox{font-family:Fredoka,sans-serif;font-size:30px;letter-spacing:.08em;text-align:center;padding:8px;border:2px dashed var(--rule);border-radius:12px}
+.codebox{font-family:Inter,sans-serif;font-size:30px;letter-spacing:.08em;text-align:center;padding:8px;border:2px dashed var(--rule);border-radius:12px}
 input:disabled,select:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 .lock{font-size:13px;color:var(--mute);margin:0}
 main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
@@ -125,19 +125,19 @@ dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,calc(100vw - 24
 dialog::backdrop{background:rgba(20,14,30,.45)}
 .dlg{padding:20px 22px;display:flex;flex-direction:column;gap:14px;max-height:86vh;overflow:auto}
 .dlg h2{font-size:26px}
-label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 input[type=text],input[type=date],input[type=time],select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--rule);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
 textarea{min-height:70px}
 input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;border-radius:10px}
 .r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .picks{display:flex;flex-wrap:wrap;gap:8px}
-.picks label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 8px;border-radius:999px;border:1.5px solid var(--rule);font-weight:700;cursor:pointer}
+.picks label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 8px;border-radius:999px;border:1.5px solid var(--rule);font-weight:600;cursor:pointer}
 .picks label:has(input:checked){background:color-mix(in srgb,var(--c) 22%,var(--paper));border-color:var(--c)}
 .picks i{width:14px;height:14px;border-radius:50%;background:var(--c)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .acts .sp{margin-right:auto}
 .mem{display:grid;grid-template-columns:44px minmax(0,1fr) 9.5em auto auto;gap:8px;align-items:center;padding:6px 0}
-.kidt{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--mute)}
+.kidt{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--mute)}
 .kidt input{position:absolute;opacity:0;pointer-events:none}
 .kidt b{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--rule);display:grid;place-items:center;font-size:12px;line-height:1}
 .kidt:has(input:checked){background:var(--band);border-color:var(--band);color:#fff}
@@ -146,7 +146,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 .kidt:has(input:focus-visible){outline:2px solid var(--band);outline-offset:2px}
 .kidt:has(input:disabled){cursor:default;opacity:.7}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
-.swatches label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1.5px solid var(--rule);font-weight:700;font-size:14px;cursor:pointer}
+.swatches label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1.5px solid var(--rule);font-weight:600;font-size:14px;cursor:pointer}
 .swatches input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 .swatches i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .swatches i.fam{border-radius:7px}
@@ -169,7 +169,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 <body>
 <section class="gate" id="gate" hidden>
   <form class="card" id="gForm">
-    <h1>Calendario di famiglia</h1>
+    <h1>Calendario famiglia</h1>
     <p class="sub">Gli impegni di tutti, i compleanni da non dimenticare, chi accompagna i bimbi.</p>
     <div class="tabs" role="group" aria-label="Accesso"><button type="button" id="tIn" aria-pressed="true">Accedi</button><button type="button" id="tUp" aria-pressed="false">Crea account</button></div>
     <label class="f">Email<input type="email" id="gEmail" autocomplete="email" required></label>
@@ -191,7 +191,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
     </form>
     <hr>
     <form id="cForm" style="display:flex;flex-direction:column;gap:10px">
-      <p style="font-weight:700">Oppure crea il calendario</p>
+      <p style="font-weight:600">Oppure crea il calendario</p>
       <label class="f">La tua famiglia<input type="text" id="cFam" required placeholder="Es. Noi due"></label>
       <label class="f">Colore della famiglia<input type="color" id="cColor" value="#ff7a45"></label>
       <button class="btn ghost">Crea il calendario</button>
@@ -204,7 +204,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 <div id="appview" hidden>
 <header class="top">
   <div class="row">
-    <h1>Calendario di famiglia</h1>
+    <h1>Calendario famiglia</h1>
     <div class="nav">
       <button id="prev" aria-label="Mese precedente">&#8249;</button>
       <div class="mon" id="mon"></div>
@@ -259,14 +259,14 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
     <label class="f">Dalle<input type="time" id="eStart"></label>
     <label class="f">Alle<input type="time" id="eEnd"></label>
   </div>
-  <div class="f" style="font-weight:700;font-size:14px">Chi c'è<div class="picks" id="ePeople"></div></div>
-  <label class="f" id="eDrvL" hidden>Chi accompagna i bambini<select id="eDriver"></select><span class="hint">Chi li porta e li va a prendere, anche se poi non resta.</span></label>
-  <div class="f" style="font-weight:700;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
+  <div class="f" style="font-weight:600;font-size:14px">Chi c'è<div class="picks" id="ePeople"></div></div>
+  <label class="f" id="eDrvL" hidden>Chi accompagna i bambini<select id="eDriver"></select><span class="hint">Chi li porta e li va a prendere, anche se poi non resta. Con "Altro" scrivi chi nelle note.</span></label>
+  <div class="f" style="font-weight:600;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
   <div class="r2">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
-    <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="school">Scuola</option><option value="home">Casa / scadenza</option></select></label>
+    <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="med">Visita medica</option><option value="school">Scuola</option><option value="home">Casa / scadenza</option></select></label>
   </div>
-  <div class="f" style="font-weight:700;font-size:14px">Colore dell'evento<div class="swatches" id="eSw" role="radiogroup" aria-label="Colore dell'evento"></div><p class="hint" id="eSwHint"></p></div>
+  <div class="f" style="font-weight:600;font-size:14px">Colore dell'evento<div class="swatches" id="eSw" role="radiogroup" aria-label="Colore dell'evento"></div><p class="hint" id="eSwHint"></p></div>
   <label class="f">Note<textarea id="eNotes" placeholder="Indirizzo, numero del dottore, dettagli..."></textarea></label>
   <div class="acts"><button type="button" class="btn warn sp" id="eDel">Elimina</button><button type="button" class="btn ghost" id="eCancel">Annulla</button><button class="btn" id="eSave">Salva</button></div>
 </form></dialog>
@@ -277,9 +277,9 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
   <p class="hint">Segna <b>Bambino</b> chi agli impegni non va da solo: quando c'è lui o lei, l'evento ti chiede chi lo accompagna.</p>
   <div id="fams"></div>
   <button class="btn ghost" id="addFam">+ Aggiungi famiglia</button>
-  <div class="fambox" id="invBox" hidden><p style="margin:0;font-weight:700" id="invFor"></p><div class="codebox" id="invCode"></div><p class="lock">Valido una volta, per 14 giorni. Chi lo riceve apre il link, crea il suo account e si trova già nella famiglia giusta.</p><div class="acts"><button class="btn ghost" id="invCopy">Copia link</button><button class="btn" id="invShare">Condividi</button></div></div>
-  <div class="fambox" id="pushBox"><p style="margin:0;font-weight:700">Notifiche su questo dispositivo</p><p class="lock" id="nMsg">Compleanni, anniversari e il riepilogo di domani, ogni mattina.</p><div class="acts" style="justify-content:flex-start"><button class="btn" id="nOn">Attiva notifiche</button><button class="btn ghost" id="nTest" hidden>Invia una prova</button></div></div>
-  <div class="f" style="font-weight:700;font-size:14px">Avvisami dei compleanni
+  <div class="fambox" id="invBox" hidden><p style="margin:0;font-weight:600" id="invFor"></p><div class="codebox" id="invCode"></div><p class="lock">Valido una volta, per 14 giorni. Chi lo riceve apre il link, crea il suo account e si trova già nella famiglia giusta.</p><div class="acts"><button class="btn ghost" id="invCopy">Copia link</button><button class="btn" id="invShare">Condividi</button></div></div>
+  <div class="fambox" id="pushBox"><p style="margin:0;font-weight:600">Notifiche su questo dispositivo</p><p class="lock" id="nMsg">Compleanni, anniversari e il riepilogo di domani, ogni mattina.</p><div class="acts" style="justify-content:flex-start"><button class="btn" id="nOn">Attiva notifiche</button><button class="btn ghost" id="nTest" hidden>Invia una prova</button></div></div>
+  <div class="f" style="font-weight:600;font-size:14px">Avvisami dei compleanni
     <div class="alerts" id="alerts"></div></div>
   <div class="acts"><p class="lock sp" id="acct"></p><button class="btn ghost" id="logout">Esci</button><button class="btn" id="setClose">Fatto</button></div>
 </div></dialog>
@@ -361,7 +361,7 @@ function conflicts(list){
   return bad;
 }
 const needsDriver=e=>!e.driver&&e.start&&(e.people||[]).some(id=>pById(id)?.kid);
-const KIND={school:'scuola',home:'casa',ann:'ricorrenza'};
+const KIND={med:'visita medica',school:'scuola',home:'casa',ann:'ricorrenza'};
 const age=(p,d)=>d.getFullYear()-parse(p.bday).getFullYear();
 
 /* ---------- render ---------- */
@@ -392,7 +392,7 @@ function renderGrid(){
 }
 function agendaRow(e,d,bad){
   const ps=(e.people||[]).map(pById).filter(Boolean);
-  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}${needsDriver(e)?'<span class="warnmark">manca chi accompagna</span>':''}</div><div class="p">${KIND[e.kind]?`<span>${KIND[e.kind]}</span>`:''}${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}${e.driver&&pById(e.driver)?`<span>accompagna <b>${esc(pById(e.driver).name)}</b></span>`:''}${d&&e.items?.length?`<span>${e.items.filter(i=>i.done).length}/${e.items.length} cose pronte</span>`:''}</div>${!d&&e.items?.length?`<ul class="items">${e.items.map(i=>`<li><label><input type="checkbox" data-it="${esc(e.id)}|${esc(i.id)}" ${i.done?'checked':''}><span class="${i.done?'done':''}">${esc(i.t)}</span>${pById(i.who)?`<small>${esc(pById(i.who).name)}</small>`:''}</label></li>`).join('')}</ul>`:''}</div></li>`;
+  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}${needsDriver(e)?'<span class="warnmark">manca chi accompagna</span>':''}</div><div class="p">${KIND[e.kind]?`<span>${KIND[e.kind]}</span>`:''}${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}${e.driver==='other'?'<span>accompagna <b>qualcun altro</b> (vedi note)</span>':e.driver&&pById(e.driver)?`<span>accompagna <b>${esc(pById(e.driver).name)}</b></span>`:''}${d&&e.items?.length?`<span>${e.items.filter(i=>i.done).length}/${e.items.length} cose pronte</span>`:''}</div>${!d&&e.items?.length?`<ul class="items">${e.items.map(i=>`<li><label><input type="checkbox" data-it="${esc(e.id)}|${esc(i.id)}" ${i.done?'checked':''}><span class="${i.done?'done':''}">${esc(i.t)}</span>${pById(i.who)?`<small>${esc(pById(i.who).name)}</small>`:''}</label></li>`).join('')}</ul>`:''}</div></li>`;
 }
 function renderDay(){
   const t=+sel===+today?'Oggi':(+sel===+off(today,1)?'Domani':GLONG[sel.getDay()]+' '+sel.getDate());
@@ -431,7 +431,7 @@ function renderRems(){
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ${nx.getFullYear()-b.getFullYear()} anni`,m:msg({name:''},n,0,true)})}
   items.sort((a,b)=>a.n-b.n);
   $('#remSub').textContent=`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`;
-  $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)} <small style="font-weight:600;color:var(--mute);font-family:'Nunito Sans'">· ${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
+  $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)} <small style="font-weight:600;color:var(--mute);font-family:Inter">· ${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
 }
 function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems()}
 
@@ -440,7 +440,7 @@ function status(t){$('#status').textContent=t}
 let toastT;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
 const demoSave=()=>loc.set('fc-demo-data',{FAM,EV});
-const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver||null,items:e.items||[]});
+const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver&&e.driver!=='other'?e.driver:null,driver_other:e.driver==='other',items:e.items||[]});
 const memRow=(m,f)=>({id:m.id,circle_id:CIRCLE,family_id:f.id,name:m.name.trim()||'Senza nome',color:m.color,bday:m.bday||null,kid:!!m.kid});
 async function run(q,okMsg){
   if(DEMO){demoSave();return true}
@@ -474,7 +474,7 @@ function openEv(e,date){
   const chosen=new Set(e?.people||people().filter(p=>!hidden.has(p.id)).slice(0,1).map(p=>p.id));
   $('#ePeople').innerHTML=FAM.families.map(f=>f.members.map(m=>`<label style="--c:${esc(m.color)}"><input type="checkbox" value="${esc(m.id)}" ${chosen.has(m.id)?'checked':''} style="position:absolute;opacity:0"><i></i>${esc(m.name)}</label>`).join('')).join('')+
     FAM.families.map(f=>`<button type="button" class="btn ghost" data-allfam="${esc(f.id)}" style="min-height:40px">Tutta ${esc(f.name)}</button>`).join('');
-  $('#eDriver').innerHTML='<option value="">Non ancora deciso</option>'+people().filter(p=>!p.kid||p.id===e?.driver).map(p=>`<option value="${esc(p.id)}" ${e?.driver===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  $('#eDriver').innerHTML=`<option value="">Non ancora deciso</option><option value="other" ${e?.driver==='other'?'selected':''}>Altro (nonni, parenti…)</option>`+people().filter(p=>!p.kid||p.id===e?.driver).map(p=>`<option value="${esc(p.id)}" ${e?.driver===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
   syncPeople();
   draftItems=structuredClone(e?.items||[]);renderItems();
   $('#eDel').style.display=e?'':'none';
@@ -524,6 +524,7 @@ $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   sel=parse(e.date);view=new Date(sel.getFullYear(),sel.getMonth(),1);
   $('#evD').close();render();store.saveEvent(e);
 });
+$('#eDriver').addEventListener('change',()=>{if($('#eDriver').value==='other'&&!$('#eNotes').value)$('#eNotes').placeholder='Chi accompagna? Es. nonna Pina, numero...';});
 $('#eCancel').onclick=()=>$('#evD').close();
 $('#eDel').onclick=()=>{const id=editing;EV.list=EV.list.filter(x=>x.id!==id);$('#evD').close();render();store.deleteEvent(id)};
 
@@ -586,7 +587,7 @@ $('#addDay').onclick=()=>openEv(null,sel);
 document.addEventListener('keydown',ev=>{if(document.querySelector('dialog[open]')||ev.target.matches('input,textarea,select'))return;if(ev.key==='ArrowLeft')$('#prev').click();if(ev.key==='ArrowRight')$('#next').click()});
 
 function ics(){
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Calendario di famiglia//IT','CALSCALE:GREGORIAN'];
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Calendario famiglia//IT','CALSCALE:GREGORIAN'];
   const al=(FAM.settings.alerts||[30,15]);
   for(const p of people()){if(!p.bday)continue;const b=parse(p.bday);const ds=b.getFullYear()+pad(b.getMonth()+1)+pad(b.getDate());
     L.push('BEGIN:VEVENT','UID:bday-'+p.id+'@calendario-famiglia','DTSTAMP:'+key(today).replace(/-/g,'')+'T000000Z','DTSTART;VALUE=DATE:'+ds,'RRULE:FREQ=YEARLY','SUMMARY:Compleanno di '+p.name.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT');
@@ -630,7 +631,7 @@ async function load(){
     sb.from('events').select('*').eq('circle_id',CIRCLE)]);
   for(const r of [c,f,m,e])if(r.error)throw r.error;
   FAM={settings:{alerts:c.data.alerts||[30,15,7,1]},families:f.data.map(x=>({id:x.id,name:x.name,color:x.color,members:m.data.filter(p=>p.family_id===x.id).map(p=>({id:p.id,name:p.name,color:p.color,bday:p.bday||'',kid:p.kid,user_id:p.user_id}))}))};
-  EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver||'',items:r.items||[]}))};
+  EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver_other?'other':(r.driver||''),items:r.items||[]}))};
   loc.set('fc-cache',{FAM,EV,CIRCLE,ME});
   screen('appview');render();status('Aggiornato alle '+new Date().toTimeString().slice(0,5)+'.');
   if($('#setD').open&&!$('#setD').contains(document.activeElement))renderFams();
@@ -668,7 +669,7 @@ $('#gDemo').onclick=()=>startDemo();
 $('#jForm').addEventListener('submit',async ev=>{ev.preventDefault();const {error}=await sb.rpc('join_circle',{p_code:$('#jCode').value});
   if(error){$('#oMsg').textContent=/non valido|scaduto/i.test(error.message)?'Codice non valido o già usato. Chiedine uno nuovo.':error.message;return}
   try{sessionStorage.removeItem('fc-invito')}catch{}toast('Benvenuto in famiglia!');scheduleLoad(0)});
-$('#cForm').addEventListener('submit',async ev=>{ev.preventDefault();const {error}=await sb.rpc('create_circle',{p_name:'Calendario di famiglia',p_family:$('#cFam').value.trim(),p_color:$('#cColor').value});
+$('#cForm').addEventListener('submit',async ev=>{ev.preventDefault();const {error}=await sb.rpc('create_circle',{p_name:'Calendario famiglia',p_family:$('#cFam').value.trim(),p_color:$('#cColor').value});
   if(error){$('#oMsg').textContent=error.message;return}
   toast('Calendario creato! Aggiungi le persone da "Famiglie".');await load();renderFams();$('#setD').showModal()});
 $('#oOut').onclick=()=>sb.auth.signOut();
@@ -679,7 +680,7 @@ async function invite(f){const {data,error}=await sb.rpc('create_invite',{p_circ
   if(error){toast('Non puoi invitare in questa famiglia.');return}
   invLink=location.origin+'/?invito='+data;$('#invFor').textContent='Codice per entrare in '+f.name;$('#invCode').textContent=data;$('#invBox').hidden=false;$('#invShare').hidden=!navigator.share;$('#invBox').scrollIntoView({behavior:'smooth',block:'center'})}
 $('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(invLink);toast('Link copiato')}catch{toast('Copia il codice a mano: '+$('#invCode').textContent)}};
-$('#invShare').onclick=()=>navigator.share({title:'Calendario di famiglia',text:'Entra nel nostro calendario di famiglia: apri il link, crea il tuo account e sei dentro. Codice: '+$('#invCode').textContent,url:invLink}).catch(()=>{});
+$('#invShare').onclick=()=>navigator.share({title:'Calendario famiglia',text:'Entra nel nostro calendario di famiglia: apri il link, crea il tuo account e sei dentro. Codice: '+$('#invCode').textContent,url:invLink}).catch(()=>{});
 
 /* ---------- uscita ---------- */
 $('#logout').onclick=async()=>{

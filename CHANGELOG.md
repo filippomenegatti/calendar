@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-12-07)
+
+- Nuovo nome: "Calendario famiglia".
+- Nuovo tipo di evento: visita medica.
+- "Chi accompagna i bambini" ha l'opzione "Altro" (nonni, parenti…) con i dettagli nelle note.
+- Carattere Inter, più leggero e leggibile.
+
 ## 0.5.0 (2026-12-07)
 
 - "Bambino" nelle persone è ora un interruttore ben visibile, con una spiegazione di cosa fa.

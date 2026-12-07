@@ -1,4 +1,4 @@
-# Calendario di famiglia
+# Calendario famiglia
 
 Web app installabile (iPhone e Android) per il calendario condiviso di più famiglie: impegni di tutti, chi accompagna i bimbi, compleanni con promemoria simpatici e notifiche push.
 

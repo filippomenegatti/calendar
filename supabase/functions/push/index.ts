@@ -1,4 +1,4 @@
-// Funzione "push": invia le notifiche del Calendario di famiglia.
+// Funzione "push": invia le notifiche di Calendario famiglia.
 // Azioni (POST, corpo JSON):
 //   {action:"daily"}  ogni mattina, chiamata da pg_cron con l'intestazione x-cron-secret
 //   {action:"test"}   notifica di prova ai dispositivi dell'utente che la chiede (token di accesso)
@@ -61,7 +61,7 @@ function nextOccurrence(dateKey: string, today: Date) {
   if (nx < today) nx = new Date(Date.UTC(today.getUTCFullYear() + 1, b.getUTCMonth(), b.getUTCDate()));
   return { nx, n: Math.round((nx.getTime() - today.getTime()) / 864e5), years: nx.getUTCFullYear() - b.getUTCFullYear() };
 }
-type Ev = { id: string; circle_id: string; title: string; date: string; start_time: string | null; people: string[]; rep: string; kind: string; driver: string | null; items: { t: string; who?: string; done?: boolean }[] };
+type Ev = { id: string; circle_id: string; title: string; date: string; start_time: string | null; people: string[]; rep: string; kind: string; driver: string | null; driver_other: boolean; items: { t: string; who?: string; done?: boolean }[] };
 function occurs(e: Ev, d: Date) {
   const s = parse(e.date);
   if (d < s) return false;
@@ -91,7 +91,7 @@ async function daily() {
   const [circles, members, events, users, subs] = await Promise.all([
     sb.from("circles").select("id, alerts"),
     sb.from("members").select("id, circle_id, name, bday, kid, user_id"),
-    sb.from("events").select("id, circle_id, title, date, start_time, people, rep, kind, driver, items"),
+    sb.from("events").select("id, circle_id, title, date, start_time, people, rep, kind, driver, driver_other, items"),
     sb.from("circle_users").select("circle_id, user_id"),
     sb.from("push_subscriptions").select("endpoint, p256dh, auth, user_id"),
   ]);
@@ -139,6 +139,7 @@ async function daily() {
         const extra: string[] = [];
         if (e.driver === m.id) extra.push("accompagni tu");
         else if (e.driver) extra.push(`accompagna ${nameOf(e.driver)}`);
+        else if (e.driver_other) extra.push("accompagna qualcun altro, vedi note");
         const todo = (e.items ?? []).filter((i) => i.who === m.id && !i.done).map((i) => i.t);
         if (todo.length) extra.push(`porti: ${todo.join(", ")}`);
         return `${e.start_time ?? "Tutto il giorno"} ${e.title}${extra.length ? ` (${extra.join("; ")})` : ""}`;
