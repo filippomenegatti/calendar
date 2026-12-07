@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 (2026-12-07)
+
+- Viste Mese, Settimana e 3 giorni: settimana e 3 giorni a colonne con le ore, eventi sovrapposti affiancati, riga "tutto il giorno" con turni e compleanni, linea dell'ora attuale.
+- Tocca un orario libero per creare un evento a quell'ora; tocca il giorno in alto per vederne i dettagli.
+- Intestazione più pulita: Turni, Famiglie e "+ Evento" in alto, sotto la vista e la navigazione, poi le persone su una sola riga scorrevole.
+- "Colori per persona / per famiglia" spostato in Famiglie.
+- "Prossimi 14 giorni" solo nella vista Mese.
+
 ## 0.9.1 (2026-12-07)
 
 - "Famiglie e persone" riordinata in sezioni: Chi sei, Famiglie, Notifiche, Avvisi dei compleanni, account.

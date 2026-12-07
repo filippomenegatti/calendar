@@ -84,6 +84,16 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const after = await page.locator('#agenda li').count();
     check(after < before, 'filtro persone nasconde gli eventi');
 
+    // Viste settimana e 3 giorni
+    await page.click('#viewSeg [data-v="week"]');
+    check(await page.locator('.tg-col').count() === 7, 'vista settimana: 7 colonne');
+    await page.click('#viewSeg [data-v="3d"]');
+    check(await page.locator('.tg-col').count() === 3, 'vista 3 giorni: 3 colonne');
+    await page.click('#next');
+    check(await page.locator('.tg-col').count() === 3, 'avanti di 3 giorni');
+    await page.click('#viewSeg [data-v="month"]');
+    check(await page.locator('#grid .day').count() >= 28, 'ritorno alla vista mese');
+
     // Web app: manifest e service worker
     const mf = await page.evaluate(() => fetch('/manifest.webmanifest').then(r => r.json()));
     check(mf.display === 'standalone' && mf.icons.length >= 3, 'manifest valido con icone');

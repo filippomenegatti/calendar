@@ -8,6 +8,7 @@ Web app installabile (iPhone e Android) per il calendario condiviso di più fami
 
 - **Cerchia di famiglie**: un calendario condiviso tra più nuclei; ognuno entra con il proprio account e un codice invito.
 - **Permessi**: ognuno modifica le persone della propria famiglia; gli eventi sono condivisi.
+- **Viste**: mese, settimana e 3 giorni (con le ore).
 - **Filtro persone**: si mostrano o si nascondono gli impegni di una persona o di un'intera famiglia.
 - **Colori**: per persona, per famiglia, oppure personalizzato sul singolo evento.
 - **Eventi**: orario, persone, ripetizione (settimanale, mensile, annuale), tipo (impegno, visita medica, ricorrenza, scuola, casa), note.
