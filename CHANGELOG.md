@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 (2026-12-07)
+
+- Nuovo aspetto: blu notte con schede in ardesia e arancio come colore d'accento, titoli con le grazie (Noto Serif) ed etichette in maiuscoletto.
+- Intestazione con il giorno di oggi in un riquadro arancio.
+- Nuova icona dell'app negli stessi colori.
+
 ## 0.8.1 (2026-12-07)
 
 - Pulsante "Mostra" per vedere la password mentre la scrivi.
