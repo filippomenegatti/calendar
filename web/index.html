@@ -51,10 +51,11 @@ h1 small{display:block;font:600 12px/1.3 Inter,sans-serif;letter-spacing:.22em;t
 #setBtn,#shBtn{background:var(--paper);color:var(--ink);border:1px solid var(--rule)}
 .btn.ghost{background:transparent;border:1.5px solid var(--rule);color:var(--ink)}
 .btn.warn{background:transparent;color:#d33;border:1.5px solid currentColor}
-.who{display:flex;gap:6px;align-items:center;max-width:1280px;margin:12px auto 0;padding-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.who{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center;max-width:1280px;margin:12px auto 0;padding-bottom:14px}
 .who::-webkit-scrollbar{display:none}
 .who .sep{flex:none;width:1px;height:22px;background:var(--rule);margin:0 6px}
-.fam{display:contents}
+.fam{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+@media(max-width:600px){.who{flex-direction:column;align-items:stretch}.who .sep{display:none}.fam .chip.famname{min-width:0}}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px 0 8px;border-radius:999px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;flex:none;white-space:nowrap}
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .chip.off{background:transparent;color:var(--mute);text-decoration:line-through}
@@ -229,7 +230,7 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .tg-now{position:absolute;left:0;right:0;height:2px;background:var(--band);pointer-events:none}
 .tg-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--band)}
 .tg[style*="--n:7"] .tg-ev{padding:2px 3px;font-size:11px}
-@media(max-width:600px){.tg{--H:42px}.tg[style*="--n:7"] .tg-ev small{display:none}.tg[style*="--n:7"] .tg-day .dn{font-size:15px;width:28px;height:28px}.tg[style*="--n:7"] .tg-allc .pill{font-size:10px;padding:0 3px}.tg[style*="--n:7"] .tg-allc .pill b{display:none}}
+@media(max-width:600px){.tg{--H:38px}.tg[style*="--n:7"] .tg-ev small{display:none}.tg[style*="--n:7"] .tg-day .dn{font-size:15px;width:28px;height:28px}.tg[style*="--n:7"] .tg-allc .pill{font-size:10px;padding:0 3px}.tg[style*="--n:7"] .tg-allc .pill b{display:none}}
 /* turni */
 .shs{display:flex;flex-wrap:wrap;gap:3px}
 .sh{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 4px;border-radius:5px;background:var(--c);color:#fff;font-size:11px;font-weight:600;line-height:1}
@@ -532,7 +533,7 @@ function renderCols(){
   const days=Array.from({length:n},(_,i)=>off(start,i)),last=days[n-1];
   $('#mon').textContent=start.getMonth()===last.getMonth()?`${start.getDate()}–${last.getDate()} ${MESI[last.getMonth()].slice(0,3)} ${last.getFullYear()}`:`${start.getDate()} ${MESI[start.getMonth()].slice(0,3)} – ${last.getDate()} ${MESI[last.getMonth()].slice(0,3)}`;
   const per=days.map(d=>({d,ev:eventsOn(d),bd:bdays(d),sh:showShifts?shiftsOn(d):[]}));
-  let h0=7,h1=22;
+  let h0=8,h1=21;
   for(const x of per)for(const e of x.ev)if(e.start){h0=Math.min(h0,Math.floor(hm2m(e.start)/60));const en=e.end&&hm2m(e.end)>hm2m(e.start)?hm2m(e.end):Math.min(hm2m(e.start)+60,1440);h1=Math.max(h1,Math.ceil(en/60))}
   h1=Math.min(h1,24);const H=h1-h0;
   const head=days.map(d=>`<button class="tg-day ${+d===+today?'today':''} ${+d===+sel?'sel':''}" data-pick="${key(d)}"><span class="dw">${GIORNI[(d.getDay()+6)%7]}</span><span class="dn">${d.getDate()}</span></button>`).join('');
@@ -541,7 +542,7 @@ function renderCols(){
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
   const cols=per.map(x=>{
     const bad=conflicts(x.ev);
-    const evs=x.ev.filter(e=>e.start).map(e=>{const s=hm2m(e.start);let en=e.end?hm2m(e.end):s+60;if(en<=s)en=1440;return {e,s,en:Math.max(en,s+25)}}).sort((a,b)=>a.s-b.s||b.en-a.en);
+    const evs=x.ev.filter(e=>e.start).map(e=>{const s0=hm2m(e.start);let en=e.end?hm2m(e.end):s0+60;if(en<=s0)en=1440;const s=Math.min(s0,h1*60-50);return {e,s,en:Math.max(Math.min(en,h1*60),s+50)}}).sort((a,b)=>a.s-b.s||b.en-a.en);
     // corsie per gli eventi sovrapposti
     let group=[],gEnd=-1;const flush=()=>{const lanes=[];for(const g of group){let l=lanes.findIndex(end=>end<=g.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=g.en;g.l=l}for(const g of group)g.n=lanes.length;group=[]};
     for(const v of evs){if(v.s>=gEnd&&group.length)flush();group.push(v);gEnd=Math.max(gEnd,v.en)}flush();

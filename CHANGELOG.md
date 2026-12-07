@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 (2026-12-07)
+
+- Su telefono ogni famiglia sta sulla sua riga, senza scorrere di lato.
+- Settimana e 3 giorni: gli eventi molto presto o molto tardi (anche verso mezzanotte) si vedono per intero; ore più compatte (dalle 8 alle 21, si allarga da sola).
+
 ## 0.10.0 (2026-12-07)
 
 - Viste Mese, Settimana e 3 giorni: settimana e 3 giorni a colonne con le ore, eventi sovrapposti affiancati, riga "tutto il giorno" con turni e compleanni, linea dell'ora attuale.
