@@ -2,6 +2,8 @@
 
 Web app installabile (iPhone e Android) per il calendario condiviso di più famiglie: impegni di tutti, chi accompagna i bimbi, compleanni con promemoria simpatici e notifiche push.
 
+**App:** https://calendar.filippo-menegatti23.workers.dev (demo: `/?demo`)
+
 ## Funzioni
 
 - **Cerchia di famiglie**: un calendario condiviso tra più nuclei; ognuno entra con il proprio account e un codice invito.
