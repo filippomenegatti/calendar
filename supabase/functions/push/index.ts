@@ -88,14 +88,22 @@ const inText = (n: number) => n === 0 ? "oggi" : n === 1 ? "domani" : `tra ${n} 
 async function daily() {
   const todayKey = romeToday();
   const today = parse(todayKey), tomorrow = addDays(today, 1);
-  const [circles, members, events, users, subs] = await Promise.all([
+  const tomorrowKey = tomorrow.toISOString().slice(0, 10);
+  const [circles, members, events, users, subs, types, shifts] = await Promise.all([
     sb.from("circles").select("id, alerts"),
     sb.from("members").select("id, circle_id, name, bday, kid, user_id"),
     sb.from("events").select("id, circle_id, title, date, start_time, people, rep, kind, driver, driver_other, items"),
     sb.from("circle_users").select("circle_id, user_id"),
     sb.from("push_subscriptions").select("endpoint, p256dh, auth, user_id"),
+    sb.from("shift_types").select("id, name, start_time, end_time"),
+    sb.from("shifts").select("member_id, type_id").eq("date", tomorrowKey),
   ]);
-  for (const r of [circles, members, events, users, subs]) if (r.error) throw r.error;
+  for (const r of [circles, members, events, users, subs, types, shifts]) if (r.error) throw r.error;
+  const shiftLine = (memberId: string) => {
+    const sh = (shifts.data ?? []).find((x) => x.member_id === memberId);
+    const t = sh && (types.data ?? []).find((x) => x.id === sh.type_id);
+    return t ? `Turno: ${t.name}${t.start_time ? ` ${t.start_time.slice(0, 5)}-${(t.end_time ?? "").slice(0, 5)}` : ""}` : "";
+  };
   const subsOf = (u: string) => (subs.data as Sub[]).filter((s) => s.user_id === u);
   const out: { user: string; key: string; payload: Record<string, unknown> }[] = [];
 
@@ -146,7 +154,7 @@ async function daily() {
       });
       out.push({ user: m.user_id, key: `tomorrow`, payload: {
         title: mine.length === 1 ? "Domani hai un impegno" : `Domani hai ${mine.length} impegni`,
-        body: lines.join("\n"), tag: "domani", url: "/",
+        body: [shiftLine(m.id), ...lines].filter(Boolean).join("\n"), tag: "domani", url: "/",
       } });
     }
   }

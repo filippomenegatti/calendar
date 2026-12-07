@@ -58,6 +58,18 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const done = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.find(e => e.title === 'Pediatra Emma').items[0].done);
     check(done === true, 'voce spuntata e salvata');
 
+    // Turni: segna un turno e lo ritrova nel calendario
+    await page.click('#shBtn');
+    await page.selectOption('#shWho', { label: 'Marco' });
+    await page.locator('#shPal label', { hasText: 'Notte' }).click();
+    const dKey = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+    if (!(await page.locator(`#shGrid [data-sd="${dKey}"]`).count())) await page.click('#shNext');
+    await page.click(`#shGrid [data-sd="${dKey}"]`);
+    const sh = await page.evaluate(k => JSON.parse(localStorage.getItem('fc-demo-data')).SH.list.find(x => x.member_id === 'p3' && x.date === k), dKey);
+    check(sh && sh.type_id === 't3', 'turno salvato');
+    await page.click('#shClose');
+    check(await page.locator(`#grid [data-d="${dKey}"] .sh`).count() > 0, 'turno visibile nel calendario');
+
     // Nascondere una persona toglie i suoi eventi
     const before = await page.locator('#agenda li').count();
     await page.click('.chip[data-p="p3"]');

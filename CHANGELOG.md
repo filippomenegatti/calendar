@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (2026-12-07)
+
+- Turni di lavoro: nuovo pulsante "Turni" per segnare mattina, pomeriggio, notte, smonto e riposo toccando i giorni del mese.
+- Categorie di turno modificabili: nome, sigla, orario, colore; se ne possono aggiungere di nuove.
+- I turni compaiono nel calendario con la loro sigla e nella vista del giorno.
+- Avviso se un impegno cade mentre una persona (o chi accompagna) è di turno, anche di notte.
+- Il riepilogo serale delle notifiche indica il turno di domani.
+
 ## 0.6.1 (2026-12-07)
 
 - Nome breve "Calendario" sotto l'icona, per non vederlo tagliato.

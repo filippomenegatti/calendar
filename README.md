@@ -10,7 +10,8 @@ Web app installabile (iPhone e Android) per il calendario condiviso di più fami
 - **Permessi**: ognuno modifica le persone della propria famiglia; gli eventi sono condivisi.
 - **Filtro persone**: si mostrano o si nascondono gli impegni di una persona o di un'intera famiglia.
 - **Colori**: per persona, per famiglia, oppure personalizzato sul singolo evento.
-- **Eventi**: orario, persone, ripetizione (settimanale, mensile, annuale), tipo (impegno, ricorrenza, scuola, casa), note.
+- **Eventi**: orario, persone, ripetizione (settimanale, mensile, annuale), tipo (impegno, visita medica, ricorrenza, scuola, casa), note.
+- **Turni di lavoro**: mattina, pomeriggio, notte, smonto, riposo e categorie personalizzate; si segnano toccando i giorni, compaiono nel calendario e avvisano se un impegno cade durante il turno.
 - **Chi accompagna**: avviso se un impegno di un bambino non ha nessuno.
 - **Cose da portare o da fare**: lista con responsabile, da spuntare dalla vista del giorno.
 - **Promemoria compleanni e anniversari**: con messaggi simpatici ("ricordati il regalo!").
