@@ -20,6 +20,10 @@ docs/roadmap.md   Prossimi passi e idee
 CHANGELOG.md      Storico delle versioni
 ```
 
+## Rilasci
+
+Le versioni si pubblicano aggiornando il `CHANGELOG.md`: a ogni push su `main`, se la versione in cima non ha ancora un tag, viene creata la Release GitHub con le relative note.
+
 ## Provarla in locale
 
 Basta aprire `index.html` nel browser. Senza connessione al database condiviso i dati restano nel browser (localStorage).
