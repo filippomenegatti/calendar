@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (2026-12-07)
+
+- "Bambino" nelle persone è ora un interruttore ben visibile, con una spiegazione di cosa fa.
+- "Chi accompagna i bambini" compare solo se tra chi c'è c'è un bambino, e propone solo adulti.
+- Colore dell'evento a pallini: automatico, una delle persone scelte, la loro famiglia o un colore a piacere, con una frase che spiega il risultato.
+- Su telefono la scheda delle persone è su due righe ordinate.
+
 ## 0.4.0 (2026-12-07)
 
 - Rimossi i turni babysitter e le idee regalo (campo per persona e suggerimenti per età); restano i promemoria di compleanno.

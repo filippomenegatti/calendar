@@ -42,10 +42,16 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     await page.fill('#eTitle', 'Pediatra Emma');
     await page.click('#eAddItem');
     await page.fill('#eItems input[data-ik="0"]', 'Libretto vaccini');
+    check(await page.locator('#eDrvL').isHidden(), '"chi accompagna" nascosto senza bambini');
+    await page.locator('#ePeople label', { hasText: 'Emma' }).click();
+    check(await page.locator('#eDrvL').isVisible(), '"chi accompagna" visibile con un bambino');
+    check(await page.locator('#eDriver option', { hasText: 'Leo' }).count() === 0, 'i bambini non accompagnano');
     await page.selectOption('#eDriver', { label: 'Sara' });
+    await page.locator('#eSw label', { hasText: 'Emma' }).click();
     await page.click('#eSave');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.find(e => e.title === 'Pediatra Emma'));
     check(saved && saved.driver === 'p4' && saved.items[0].t === 'Libretto vaccini', 'evento salvato con accompagnatore e voce');
+    check(saved && saved.cm === 'p:p6', 'colore della persona scelta salvato');
 
     // Spunta una voce dalla lista del giorno
     await page.locator('#dayList [data-it]').first().check();

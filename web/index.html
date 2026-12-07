@@ -137,7 +137,23 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .acts .sp{margin-right:auto}
 .mem{display:grid;grid-template-columns:44px minmax(0,1fr) 9.5em auto auto;gap:8px;align-items:center;padding:6px 0}
-.mem label{font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.kidt{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--mute)}
+.kidt input{position:absolute;opacity:0;pointer-events:none}
+.kidt b{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--rule);display:grid;place-items:center;font-size:12px;line-height:1}
+.kidt:has(input:checked){background:var(--band);border-color:var(--band);color:#fff}
+.kidt:has(input:checked) b{border-color:#fff;background:#fff;color:var(--band)}
+.kidt:has(input:checked) b::after{content:'✓'}
+.kidt:has(input:focus-visible){outline:2px solid var(--band);outline-offset:2px}
+.kidt:has(input:disabled){cursor:default;opacity:.7}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1.5px solid var(--rule);font-weight:700;font-size:14px;cursor:pointer}
+.swatches input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.swatches i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.swatches i.fam{border-radius:7px}
+.swatches label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.swatches label:has(input:focus-visible){outline:2px solid var(--band);outline-offset:2px}
+.swatches input[type=color]{width:28px;height:28px;border-radius:50%}
+.hint{font-size:13px;font-weight:400;color:var(--mute);margin:0}
 .x{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--rule);background:transparent;font-size:20px;line-height:1}
 .fambox{border:1.5px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .famhead{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center}
@@ -146,7 +162,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 @media(max-width:600px){.top h1{font-size:30px;width:100%}.top .row{gap:10px}.nav{width:100%}.nav button{padding:0 10px}.mon{flex:1;min-width:0;font-size:21px}
 #addEv{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;min-height:56px;padding:0 22px;border-radius:28px;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #addDay{display:none}.mode{width:100%}.mode>span{display:none}.seg{flex:1}.seg button{flex:1;padding:0 6px;font-size:14px}.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:600px){.day{min-height:58px;align-items:center}.day .pill,.day .more{display:none}.dots{display:flex;justify-content:center}.mode{margin-left:0}.mem{grid-template-columns:44px minmax(0,1fr) auto}.mem input[type=date]{grid-column:2/4}.dow{padding:6px 2px;text-align:center}}
+@media(max-width:600px){.day{min-height:58px;align-items:center}.day .pill,.day .more{display:none}.dots{display:flex;justify-content:center}.mode{margin-left:0}.mem{grid-template-columns:44px minmax(0,1fr) auto 44px;row-gap:6px}.mem>[data-k=color]{grid-area:1/1}.mem>[data-k=name]{grid-area:1/2/2/4}.mem>:last-child{grid-area:1/4}.mem>[data-k=bday]{grid-area:2/2}.mem>.kidt{grid-area:2/3/3/5}.dow{padding:6px 2px;text-align:center}}
 @media(prefers-reduced-motion:no-preference){.day,.chip{transition:background .15s}}
 </style>
 </head>
@@ -244,14 +260,13 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
     <label class="f">Alle<input type="time" id="eEnd"></label>
   </div>
   <div class="f" style="font-weight:700;font-size:14px">Chi c'è<div class="picks" id="ePeople"></div></div>
-  <label class="f" id="eDrvL">Chi accompagna<select id="eDriver"></select></label>
+  <label class="f" id="eDrvL" hidden>Chi accompagna i bambini<select id="eDriver"></select><span class="hint">Chi li porta e li va a prendere, anche se poi non resta.</span></label>
   <div class="f" style="font-weight:700;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
   <div class="r2">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
     <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="school">Scuola</option><option value="home">Casa / scadenza</option></select></label>
-    <label class="f">Colore<select id="eCMode"><option value="">Automatico</option><option value="fam">Della famiglia</option><option value="own">Personalizzato</option></select></label>
-    <label class="f" id="eCWrap">Scegli<input type="color" id="eColor" value="#7a5cff"></label>
   </div>
+  <div class="f" style="font-weight:700;font-size:14px">Colore dell'evento<div class="swatches" id="eSw" role="radiogroup" aria-label="Colore dell'evento"></div><p class="hint" id="eSwHint"></p></div>
   <label class="f">Note<textarea id="eNotes" placeholder="Indirizzo, numero del dottore, dettagli..."></textarea></label>
   <div class="acts"><button type="button" class="btn warn sp" id="eDel">Elimina</button><button type="button" class="btn ghost" id="eCancel">Annulla</button><button class="btn" id="eSave">Salva</button></div>
 </form></dialog>
@@ -259,6 +274,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 <dialog id="setD"><div class="dlg">
   <h2>Famiglie e persone</h2>
   <div class="fambox" id="meBox"><label class="f">Sul calendario io sono<select id="meSel"></select></label><p class="lock">Serve per il riepilogo di domani e per non ricevere il promemoria del tuo compleanno.</p></div>
+  <p class="hint">Segna <b>Bambino</b> chi agli impegni non va da solo: quando c'è lui o lei, l'evento ti chiede chi lo accompagna.</p>
   <div id="fams"></div>
   <button class="btn ghost" id="addFam">+ Aggiungi famiglia</button>
   <div class="fambox" id="invBox" hidden><p style="margin:0;font-weight:700" id="invFor"></p><div class="codebox" id="invCode"></div><p class="lock">Valido una volta, per 14 giorni. Chi lo riceve apre il link, crea il suo account e si trova già nella famiglia giusta.</p><div class="acts"><button class="btn ghost" id="invCopy">Copia link</button><button class="btn" id="invShare">Condividi</button></div></div>
@@ -320,6 +336,8 @@ function evColor(e){
   if(e.color)return e.color;
   const ps=(e.people||[]).map(pById).filter(Boolean);
   if(!ps.length)return '#999';
+  if(e.cm?.startsWith('p:')){const p=pById(e.cm.slice(2));if(p)return mode==='family'?p.fam.color:p.color}
+  if(e.cm?.startsWith('f:')){const f=FAM.families.find(x=>x.id===e.cm.slice(2));if(f)return f.color}
   if(e.cm==='fam'||mode==='family')return ps[0].fam.color;
   if(ps.length>1&&ps.every(p=>p.fam.id===ps[0].fam.id))return ps[0].fam.color;
   return ps[0].color;
@@ -452,27 +470,55 @@ function openEv(e,date){
   $('#evH').textContent=e?'Modifica evento':'Nuovo evento';
   $('#eTitle').value=e?.title||'';$('#eDate').value=e?.date||key(date||sel);
   $('#eStart').value=e?.start||'';$('#eEnd').value=e?.end||'';$('#eRep').value=e?.rep||'';$('#eKind').value=e?.kind||'';$('#eNotes').value=e?.notes||'';
-  $('#eCMode').value=e?.color?'own':(e?.cm||'');$('#eColor').value=e?.color||'#7a5cff';
-  $('#eCWrap').style.visibility=$('#eCMode').value==='own'?'visible':'hidden';
+  colorSel=e?.color?'own':e?.cm==='fam'?(pById(e.people?.[0])?'f:'+pById(e.people[0]).fam.id:''):(e?.cm||'');ownColor=e?.color||'#7a5cff';
   const chosen=new Set(e?.people||people().filter(p=>!hidden.has(p.id)).slice(0,1).map(p=>p.id));
   $('#ePeople').innerHTML=FAM.families.map(f=>f.members.map(m=>`<label style="--c:${esc(m.color)}"><input type="checkbox" value="${esc(m.id)}" ${chosen.has(m.id)?'checked':''} style="position:absolute;opacity:0"><i></i>${esc(m.name)}</label>`).join('')).join('')+
     FAM.families.map(f=>`<button type="button" class="btn ghost" data-allfam="${esc(f.id)}" style="min-height:40px">Tutta ${esc(f.name)}</button>`).join('');
-  $('#eDriver').innerHTML='<option value="">Nessuno</option>'+people().map(p=>`<option value="${esc(p.id)}" ${e?.driver===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  $('#eDriver').innerHTML='<option value="">Non ancora deciso</option>'+people().filter(p=>!p.kid||p.id===e?.driver).map(p=>`<option value="${esc(p.id)}" ${e?.driver===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  syncPeople();
   draftItems=structuredClone(e?.items||[]);renderItems();
   $('#eDel').style.display=e?'':'none';
   $('#evD').showModal();$('#eTitle').focus();
 }
-$('#ePeople').addEventListener('click',ev=>{const b=ev.target.closest('[data-allfam]');if(!b)return;const f=FAM.families.find(x=>x.id===b.dataset.allfam);f.members.forEach(m=>{$(`#ePeople input[value="${m.id}"]`).checked=true})});
+$('#ePeople').addEventListener('click',ev=>{const b=ev.target.closest('[data-allfam]');if(!b)return;const f=FAM.families.find(x=>x.id===b.dataset.allfam);f.members.forEach(m=>{$(`#ePeople input[value="${m.id}"]`).checked=true});syncPeople()});
+$('#ePeople').addEventListener('change',syncPeople);
+let colorSel='',ownColor='#7a5cff';
+const chosenPeople=()=>[...document.querySelectorAll('#ePeople input:checked')].map(i=>pById(i.value)).filter(Boolean);
+function syncPeople(){
+  const ps=chosenPeople();
+  $('#eDrvL').hidden=!ps.some(p=>p.kid);
+  const fams=[...new Map(ps.map(p=>[p.fam.id,p.fam])).values()];
+  if(colorSel.startsWith('p:')&&!ps.some(p=>'p:'+p.id===colorSel))colorSel='';
+  if(colorSel.startsWith('f:')&&!fams.some(f=>'f:'+f.id===colorSel))colorSel='';
+  const auto=evColor({people:ps.map(p=>p.id)});
+  const opt=(v,c,label,cls='')=>`<label><input type="radio" name="esw" value="${esc(v)}" ${colorSel===v?'checked':''}><i class="${cls}" style="--c:${esc(c)}"></i>${esc(label)}</label>`;
+  $('#eSw').innerHTML=opt('',auto,'Automatico')+
+    (ps.length>1?ps.map(p=>opt('p:'+p.id,p.color,p.name)).join(''):'')+
+    fams.map(f=>opt('f:'+f.id,f.color,(fams.length>1||ps.length>1?'':'Famiglia ')+f.name,'fam')).join('')+
+    `<label><input type="radio" name="esw" value="own" ${colorSel==='own'?'checked':''}><input type="color" id="eColor" value="${esc(ownColor)}" aria-label="Colore a scelta">Altro</label>`;
+  swHint();
+}
+function swHint(){
+  const ps=chosenPeople(),v=colorSel;
+  $('#eSwHint').textContent=v==='own'?'Un colore solo per questo evento.'
+    :v.startsWith('p:')?`Prende il colore di ${pById(v.slice(2))?.name}.`
+    :v.startsWith('f:')?`Prende il colore della famiglia ${FAM.families.find(f=>f.id===v.slice(2))?.name}: utile per gli eventi di tutta la famiglia.`
+    :!ps.length?'Scegli prima chi c\'è.'
+    :ps.length===1?`Colore di ${ps[0].name}.`
+    :ps.every(p=>p.fam.id===ps[0].fam.id)?`Tutti della famiglia ${ps[0].fam.name}: colore della famiglia.`
+    :`Persone di famiglie diverse: colore di ${ps[0].name}, il primo della lista.`;
+}
+$('#eSw').addEventListener('change',ev=>{const t=ev.target;if(t.name==='esw')colorSel=t.value;else if(t.id==='eColor'){ownColor=t.value;colorSel='own';t.closest('label').querySelector('input[type=radio]').checked=true}swHint()});
+$('#eSw').addEventListener('input',ev=>{if(ev.target.id==='eColor'){ownColor=ev.target.value;colorSel='own';ev.target.closest('label').querySelector('input[type=radio]').checked=true;swHint()}});
 $('#eAddItem').onclick=()=>{draftItems.push({id:uid(),t:'',who:''});renderItems();$('#eItems .irow:last-child input').focus()};
 $('#eItems').addEventListener('input',ev=>{const t=ev.target;if(t.dataset.ik)draftItems[+t.dataset.ik].t=t.value;if(t.dataset.iw)draftItems[+t.dataset.iw].who=t.value});
 $('#eItems').addEventListener('change',ev=>{const t=ev.target;if(t.dataset.iw)draftItems[+t.dataset.iw].who=t.value});
 $('#eItems').addEventListener('click',ev=>{const b=ev.target.closest('[data-ix]');if(!b)return;draftItems.splice(+b.dataset.ix,1);renderItems()});
-$('#eCMode').addEventListener('change',()=>{$('#eCWrap').style.visibility=$('#eCMode').value==='own'?'visible':'hidden'});
 $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   const ps=[...document.querySelectorAll('#ePeople input:checked')].map(i=>i.value);
   if(!ps.length){$('#ePeople').scrollIntoView();return}
-  const cm=$('#eCMode').value;
-  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:cm==='fam'?'fam':'',color:cm==='own'?$('#eColor').value:'',driver:$('#eDriver').value,items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()}))};
+  const hasKid=ps.some(id=>pById(id)?.kid);
+  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:colorSel==='own'?'':colorSel,color:colorSel==='own'?ownColor:'',driver:hasKid?$('#eDriver').value:'',items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()}))};
   if(!e.title||!e.date)return;
   EV.list=EV.list.filter(x=>x.id!==e.id).concat(e);
   sel=parse(e.date);view=new Date(sel.getFullYear(),sel.getMonth(),1);
@@ -486,7 +532,7 @@ const PALETTE=['#3b6cff','#e8459b','#f2a900','#8a5cf6','#00a6d6','#ff5c7a','#14a
 function renderFams(){
   $('#fams').innerHTML=FAM.families.map(f=>`<div class="fambox" data-f="${esc(f.id)}">
     <div class="famhead"><input type="color" data-k="fcolor" value="${esc(f.color)}" aria-label="Colore famiglia" ${canEdit(f)?'':'disabled'}><input type="text" data-k="fname" value="${esc(f.name)}" aria-label="Nome famiglia" ${canEdit(f)?'':'disabled'}>${DEMO||ME.role==='admin'?'<button class="x" data-k="fdel" aria-label="Elimina famiglia">×</button>':'<span></span>'}</div>
-    ${f.members.map(m=>`<div class="mem" data-m="${esc(m.id)}"><input type="color" data-k="color" value="${esc(m.color)}" aria-label="Colore di ${esc(m.name)}" ${canEdit(f)?'':'disabled'}><input type="text" data-k="name" value="${esc(m.name)}" aria-label="Nome" ${canEdit(f)?'':'disabled'}><input type="date" data-k="bday" value="${esc(m.bday||'')}" aria-label="Compleanno" ${canEdit(f)?'':'disabled'}><label><input type="checkbox" data-k="kid" ${m.kid?'checked':''} ${canEdit(f)?'':'disabled'}>bimbo</label>${canEdit(f)?`<button class="x" data-k="mdel" aria-label="Togli ${esc(m.name)}">×</button>`:'<span></span>'}</div>`).join('')}
+    ${f.members.map(m=>`<div class="mem" data-m="${esc(m.id)}"><input type="color" data-k="color" value="${esc(m.color)}" aria-label="Colore di ${esc(m.name)}" ${canEdit(f)?'':'disabled'}><input type="text" data-k="name" value="${esc(m.name)}" aria-label="Nome" ${canEdit(f)?'':'disabled'}><input type="date" data-k="bday" value="${esc(m.bday||'')}" aria-label="Compleanno" ${canEdit(f)?'':'disabled'}><label class="kidt" title="Bambino: per i suoi impegni chiedo chi lo accompagna"><input type="checkbox" data-k="kid" ${m.kid?'checked':''} ${canEdit(f)?'':'disabled'}><b></b>Bambino</label>${canEdit(f)?`<button class="x" data-k="mdel" aria-label="Togli ${esc(m.name)}">×</button>`:'<span></span>'}</div>`).join('')}
     ${canEdit(f)?`<div class="acts" style="justify-content:flex-start"><button class="btn ghost" data-k="madd">+ Persona</button>${DEMO?'':`<button class="btn ghost" data-k="inv">Invita in ${esc(f.name)}</button>`}</div>`:'<p class="lock">Solo chi fa parte di questa famiglia può modificarla.</p>'}</div>`).join('');
   $('#addFam').hidden=!(DEMO||ME.role==='admin');
   $('#meBox').hidden=DEMO;
