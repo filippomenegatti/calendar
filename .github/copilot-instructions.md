@@ -4,7 +4,7 @@
 Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; ogni utente sceglie di quali persone vedere gli impegni. Colori per persona, per famiglia o personalizzati sul singolo evento. Promemoria per compleanni e anniversari con messaggi simpatici e idee regalo.
 
 ## Architettura (non cambiarla senza chiederlo)
-- La web app sta in `web/`: `index.html` (HTML, CSS e JavaScript inline), `sw.js`, `manifest.webmanifest`, `icons/`. Nessun build, nessun bundler: Cloudflare Pages pubblica la cartella `web/` così com'è.
+- La web app sta in `web/`: `index.html` (HTML, CSS e JavaScript inline), `sw.js`, `manifest.webmanifest`, `icons/`. Nessun build, nessun bundler: Cloudflare pubblica la cartella `web/` così com'è (vedi `wrangler.jsonc`).
 - Backend su Supabase: schema e permessi in `supabase/migrations/` (un nuovo file per ogni modifica, mai cambiare quelli già applicati), funzione notifiche in `supabase/functions/push/index.ts` (Deno).
 - Il client Supabase (`@supabase/supabase-js@2.45.4`, da jsDelivr) si carica solo fuori dalla modalità demo. La chiave nel codice è quella pubblicabile: la sicurezza sta nelle policy RLS.
 - Tutte le scritture passano dall'oggetto `store` in `web/index.html`, che in demo salva in `localStorage` (`fc-demo-data`). Ogni nuova funzione deve funzionare anche in demo (`/?demo`).

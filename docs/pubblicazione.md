@@ -1,15 +1,15 @@
 # Pubblicazione
 
-## 1. Cloudflare Pages (una volta sola)
+## 1. Cloudflare (una volta sola)
 
-1. Crea un account gratuito su https://dash.cloudflare.com
-2. Workers & Pages → Create → Pages → **Connect to Git** → autorizza GitHub e scegli `filippomenegatti/calendar`.
-3. Impostazioni di build:
-   - Production branch: `main`
-   - Framework preset: **None**
+La configurazione è in `wrangler.jsonc`: pubblica la cartella `web/` come Worker con soli file statici.
+
+1. https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Import a repository** → scegli `filippomenegatti/calendar`.
+2. Impostazioni:
+   - Project name: `calendar` (deve coincidere con `name` in `wrangler.jsonc`)
    - Build command: *(vuoto)*
-   - Build output directory: `web`
-4. Save and Deploy. L'indirizzo sarà simile a `https://calendar-xxx.pages.dev` (si può cambiare il nome del progetto o collegare un dominio).
+   - Deploy command: `npx wrangler deploy`
+3. **Deploy**. L'indirizzo sarà simile a `https://calendar.<tuo-sottodominio>.workers.dev`; da **Settings → Domains & Routes** puoi aggiungere un dominio tuo (es. `calendario.tuosito.it`).
 
 Da quel momento ogni push su `main` ripubblica l'app.
 

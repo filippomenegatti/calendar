@@ -1,0 +1,10 @@
+// Configurazione Cloudflare: pubblica la cartella web/ come sito statico (Worker solo con file statici).
+// A ogni push su main Cloudflare esegue "npx wrangler deploy".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "calendar",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./web"
+  }
+}

@@ -3,7 +3,7 @@
 ## Prossimo step
 - [x] Web app installabile con dati su Supabase (0.3.0)
 - [x] Gestione accessi per le due famiglie con codici invito (0.3.0)
-- [ ] Collegare Cloudflare Pages e configurare Supabase (vedi docs/pubblicazione.md)
+- [ ] Collegare Cloudflare e configurare Supabase (vedi docs/pubblicazione.md)
 - [ ] Inserire nomi e compleanni reali
 - [ ] Recupero password (serve un servizio email, es. Resend, collegato a Supabase)
 

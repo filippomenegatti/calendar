@@ -20,12 +20,12 @@ Web app installabile (iPhone e Android) per il calendario condiviso di più fami
 ## Architettura
 
 ```
-web/                     La web app pubblicata (Cloudflare Pages, cartella di output)
+web/                     La web app pubblicata su Cloudflare
   index.html             App completa: HTML, CSS e JavaScript inline
   sw.js                  Service worker: cache offline e notifiche push
   manifest.webmanifest   Installazione su telefono
   icons/                 Icone dell'app
-  _headers               Intestazioni HTTP per Cloudflare Pages
+  _headers               Intestazioni HTTP per Cloudflare
 supabase/
   migrations/            Schema del database, permessi (RLS), invio giornaliero (pg_cron)
   functions/push/        Funzione che calcola e invia le notifiche
@@ -35,7 +35,7 @@ docs/                    Roadmap e guida di pubblicazione
 
 - **Dati e accessi**: Supabase (progetto `calendario-famiglia`, regione Francoforte). Login con email e password.
 - **Notifiche**: chiavi VAPID generate e conservate sul server; `pg_cron` chiama la funzione `push` ogni giorno alle 07:00 UTC.
-- **Hosting**: Cloudflare Pages, pubblicazione automatica a ogni push su `main`.
+- **Hosting**: Cloudflare (Worker con file statici, configurato in `wrangler.jsonc`), pubblicazione automatica a ogni push su `main`.
 
 ## Sviluppo
 
