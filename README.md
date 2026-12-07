@@ -9,6 +9,10 @@ Calendario condiviso per più nuclei familiari: ogni famiglia ha i suoi componen
 - **Colori**: per persona, per famiglia, oppure personalizzato sul singolo evento.
 - **Eventi**: orario, persone coinvolte, ripetizione (settimanale, mensile, annuale), tipo (impegno, anniversario, scuola), note.
 - **Promemoria compleanni e anniversari**: conto alla rovescia con messaggi simpatici e idee regalo per età (avvisi configurabili: 60, 30, 15, 7, 3, 1 giorno prima o il giorno stesso).
+- **Chi accompagna**: per ogni evento si indica chi accompagna o chi se ne occupa; avviso se un impegno di un bambino non ha nessuno.
+- **Cose da portare o da fare**: lista con responsabile, da spuntare dalla vista del giorno.
+- **Turni babysitter**: conteggio annuale di chi ha tenuto i bimbi.
+- **Idee regalo** salvate per ogni persona e riproposte nei promemoria.
 - **Impegni sovrapposti**: segnala quando la stessa persona ha due impegni nello stesso orario.
 - **Esportazione .ics** dei compleanni con avvisi, da importare nel calendario del telefono.
 
@@ -17,6 +21,7 @@ Calendario condiviso per più nuclei familiari: ogni famiglia ha i suoi componen
 ```
 index.html        L'app completa (HTML, CSS e JavaScript in un unico file)
 docs/roadmap.md   Prossimi passi e idee
+tests/smoke.cjs   Test automatico dell'interfaccia
 CHANGELOG.md      Storico delle versioni
 .github/          Istruzioni per Copilot e workflow di rilascio
 ```
@@ -28,6 +33,14 @@ Le versioni si pubblicano aggiornando il `CHANGELOG.md`: a ogni push su `main`, 
 ## Provarla in locale
 
 Basta aprire `index.html` nel browser. Senza connessione al database condiviso i dati restano nel browser (localStorage).
+
+## Test
+
+```
+node tests/smoke.cjs
+```
+
+Richiede Playwright con Chromium. Controlla errori JavaScript, layout a 390px e 1280px, salvataggio eventi, accompagnatore, lista delle cose da portare e filtro persone.
 
 ## Versioni
 

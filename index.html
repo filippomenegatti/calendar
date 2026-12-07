@@ -80,6 +80,18 @@ aside{display:flex;flex-direction:column;gap:22px}
 .ag .p i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
 .warnmark{display:inline-block;background:#ffcf3d;color:#231b2e;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;margin-left:6px}
 .ag.cols{columns:2 300px;column-gap:28px}.ag.cols li{break-inside:avoid;border-top:0;border-bottom:1px solid var(--rule)}
+.ag .items li{display:block;border:0;padding:0;cursor:default}
+.items{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.items label{display:flex;align-items:center;gap:8px;min-height:36px;font-size:15px;cursor:pointer}
+.items input{width:20px;height:20px;accent-color:var(--band);flex:none}
+.items .done{text-decoration:line-through;color:var(--mute)}
+.items small{color:var(--mute)}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 44px;gap:8px;margin-bottom:8px}
+.mem .gift{grid-column:2/-1;min-height:40px;font-size:15px}
+.tally{display:flex;flex-direction:column;gap:8px}
+.tally div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;align-items:center;gap:10px;font-weight:700}
+.tally span{height:14px;border-radius:7px;background:var(--c)}
+.tally b{text-align:right;font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);margin:0}
 .daytitle{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
@@ -154,6 +166,10 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
       <div class="acts" style="margin-top:10px"><button class="btn ghost" id="ics">Copia compleanni per il telefono (.ics)</button></div>
       <p class="note" id="icsNote">Incolla il testo in un file <b>compleanni.ics</b> e aprilo: il calendario del telefono ti avviserà 30 e 15 giorni prima.</p>
     </div>
+    <div class="card">
+      <h2>Turni babysitter <small id="tallySub"></small></h2>
+      <div class="tally" id="tally"></div>
+    </div>
   </aside>
 </main>
 
@@ -166,13 +182,15 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
     <label class="f">Alle<input type="time" id="eEnd"></label>
   </div>
   <div class="f" style="font-weight:700;font-size:14px">Chi c'è<div class="picks" id="ePeople"></div></div>
+  <label class="f" id="eDrvL">Chi accompagna / chi se ne occupa<select id="eDriver"></select></label>
+  <div class="f" style="font-weight:700;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
   <div class="r2">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
-    <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="school">Scuola / scadenza</option></select></label>
+    <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="school">Scuola</option><option value="home">Casa / scadenza</option><option value="baby">Babysitter</option></select></label>
     <label class="f">Colore<select id="eCMode"><option value="">Automatico</option><option value="fam">Della famiglia</option><option value="own">Personalizzato</option></select></label>
     <label class="f" id="eCWrap">Scegli<input type="color" id="eColor" value="#7a5cff"></label>
   </div>
-  <label class="f">Note<textarea id="eNotes" placeholder="Cosa portare, chi accompagna..."></textarea></label>
+  <label class="f">Note<textarea id="eNotes" placeholder="Indirizzo, numero del dottore, dettagli..."></textarea></label>
   <div class="acts"><button type="button" class="btn warn sp" id="eDel">Elimina</button><button type="button" class="btn ghost" id="eCancel">Annulla</button><button class="btn" id="eSave">Salva</button></div>
 </form></dialog>
 
@@ -203,23 +221,26 @@ const iso=(dt)=>key(dt);
 const SAMPLE_FAM={settings:{alerts:[30,15,7,1]},families:[
  {id:'f1',name:'Noi due',color:'#ff7a45',members:[
   {id:'p1',name:'Io',color:'#3b6cff',bday:'1992-03-14'},
-  {id:'p2',name:'Lei',color:'#e8459b',bday:'1994-'+pad(off(today,29).getMonth()+1)+'-'+pad(off(today,29).getDate())}]},
+  {id:'p2',name:'Lei',color:'#e8459b',bday:'1994-'+pad(off(today,29).getMonth()+1)+'-'+pad(off(today,29).getDate()),gifts:'il libro di cucina giapponese che guardava in libreria, weekend alle terme'}]},
  {id:'f2',name:'Cognati',color:'#14a37f',members:[
   {id:'p3',name:'Marco',color:'#f2a900',bday:'1988-06-02'},
   {id:'p4',name:'Sara',color:'#8a5cf6',bday:'1990-09-21'},
   {id:'p5',name:'Leo',color:'#00a6d6',bday:'2021-'+pad(off(today,6).getMonth()+1)+'-'+pad(off(today,6).getDate()),kid:true},
-  {id:'p6',name:'Emma',color:'#ff5c7a',bday:'2018-'+pad(off(today,15).getMonth()+1)+'-'+pad(off(today,15).getDate()),kid:true}]}]};
+  {id:'p6',name:'Emma',color:'#ff5c7a',bday:'2018-'+pad(off(today,15).getMonth()+1)+'-'+pad(off(today,15).getDate()),kid:true,gifts:'kit di acquerelli, zaino con gli unicorni'}]}]};
 const SAMPLE_EV={list:[
  {id:'e1',title:'Palestra',date:iso(off(today,-6)),start:'19:00',end:'20:30',people:['p1'],rep:'w'},
- {id:'e2',title:'Nuoto Leo',date:iso(off(today,-5)),start:'17:00',end:'18:00',people:['p5','p4'],rep:'w'},
- {id:'e3',title:'Cena tutti insieme',date:iso(off(today,4)),start:'20:00',end:'23:00',people:['p1','p2','p3','p4','p5','p6']},
- {id:'e4',title:'Recita di Natale di Emma',date:iso(off(today,9)),start:'18:00',end:'19:30',people:['p6','p3','p4','p2'],kind:'school'},
+ {id:'e2',title:'Nuoto Leo',date:iso(off(today,-5)),start:'17:00',end:'18:00',people:['p5','p4'],rep:'w',driver:'p4',items:[{id:'i1',t:'Accappatoio e cuffia',who:'p4'}]},
+ {id:'e3',title:'Cena tutti insieme',date:iso(off(today,4)),start:'20:00',end:'23:00',people:['p1','p2','p3','p4','p5','p6'],driver:'p3',items:[{id:'i2',t:'Dolce',who:'p2'},{id:'i3',t:'Vino',who:'p3',done:true},{id:'i4',t:'Giochi per i bimbi',who:'p4'},{id:'i5',t:'Pane',who:'p1'}]},
+ {id:'e4',title:'Recita di Natale di Emma',date:iso(off(today,9)),start:'18:00',end:'19:30',people:['p6','p3','p4','p2'],kind:'school',driver:'p3'},
  {id:'e5',title:'Dentista',date:iso(off(today,2)),start:'09:30',end:'10:15',people:['p2']},
  {id:'e6',title:'Calcetto',date:iso(off(today,-7)),start:'20:00',end:'21:30',people:['p3'],rep:'w'},
  {id:'e7',title:'Riunione scuola',date:iso(off(today,2)),start:'17:30',end:'18:30',people:['p3','p4'],kind:'school'},
  {id:'e8',title:'Pagamento mensa',date:iso(off(today,11)),people:['p3'],kind:'school'},
  {id:'e9',title:'Anniversario Marco e Sara',date:'2015-'+pad(off(today,20).getMonth()+1)+'-'+pad(off(today,20).getDate()),people:['p3','p4'],rep:'y',kind:'ann'},
- {id:'e10',title:'Babysitter da noi',date:iso(off(today,4)),start:'19:30',end:'23:30',people:['p1','p5'],color:'#7a5cff'}]};
+ {id:'e10',title:'Leo dorme da noi',date:iso(off(today,8)),start:'20:45',end:'23:30',people:['p1','p2','p5'],kind:'baby',driver:'p1',color:'#7a5cff'},
+ {id:'e11',title:'Emma e Leo dagli zii',date:iso(off(today,-3)),start:'15:00',end:'19:00',people:['p2','p5','p6'],kind:'baby',driver:'p2'},
+ {id:'e12',title:'Festa di Tommaso (compagno di Emma)',date:iso(off(today,5)),start:'16:00',end:'18:30',people:['p6']},
+ {id:'e13',title:'Bollo auto',date:iso(off(today,12)),people:['p1'],rep:'y',kind:'home'}]};
 
 let FAM=structuredClone(SAMPLE_FAM),EV=structuredClone(SAMPLE_EV);
 let db=null,canWrite=true;
@@ -255,6 +276,8 @@ function conflicts(list){
     if(a.start<be&&b.start<ae&&a.people.some(p=>b.people.includes(p))){bad.add(a.id);bad.add(b.id)}}
   return bad;
 }
+const needsDriver=e=>e.kind!=='baby'&&!e.driver&&e.start&&(e.people||[]).some(id=>pById(id)?.kid);
+const KIND={school:'scuola',home:'casa',baby:'babysitter',ann:'ricorrenza'};
 const age=(p,d)=>d.getFullYear()-parse(p.bday).getFullYear();
 
 /* ---------- render ---------- */
@@ -276,7 +299,7 @@ function renderGrid(){
     const items=[...bd.map(p=>({bd:p})),...ev];
     const pills=items.slice(0,3).map(x=>x.bd
       ?`<span class="pill bday" style="--c:${esc(x.bd.color)}">Compleanno ${esc(x.bd.name)}</span>`
-      :`<span class="pill" style="--c:${esc(evColor(x))}">${x.start?`<b>${esc(x.start)}</b>`:''}${esc(x.title)}${bad.has(x.id)?'<span class="warnmark">!</span>':''}</span>`).join('');
+      :`<span class="pill" style="--c:${esc(evColor(x))}">${x.start?`<b>${esc(x.start)}</b>`:''}${esc(x.title)}${bad.has(x.id)||needsDriver(x)?'<span class="warnmark">!</span>':''}</span>`).join('');
     const dots=items.slice(0,6).map(x=>`<i style="--c:${esc(x.bd?x.bd.color:evColor(x))}"></i>`).join('');
     const cls=['day',d.getMonth()!==view.getMonth()?'out':'',+d===+today?'today':'',+d===+sel?'sel':''].join(' ');
     h+=`<button class="${cls}" data-d="${key(d)}" aria-label="${d.getDate()} ${MESI[d.getMonth()]}, ${items.length} impegni"><span class="num">${d.getDate()}</span>${pills}${items.length>3?`<span class="more">+${items.length-3} altri</span>`:''}<span class="dots">${dots}</span></button>`;
@@ -285,7 +308,7 @@ function renderGrid(){
 }
 function agendaRow(e,d,bad){
   const ps=(e.people||[]).map(pById).filter(Boolean);
-  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}</div><div class="p">${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}</div></div></li>`;
+  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}${needsDriver(e)?'<span class="warnmark">manca chi accompagna</span>':''}</div><div class="p">${KIND[e.kind]?`<span>${KIND[e.kind]}</span>`:''}${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}${e.driver&&pById(e.driver)?`<span>${e.kind==='baby'?'se ne occupa':'accompagna'} <b>${esc(pById(e.driver).name)}</b></span>`:''}${d&&e.items?.length?`<span>${e.items.filter(i=>i.done).length}/${e.items.length} cose pronte</span>`:''}</div>${!d&&e.items?.length?`<ul class="items">${e.items.map(i=>`<li><label><input type="checkbox" data-it="${esc(e.id)}|${esc(i.id)}" ${i.done?'checked':''}><span class="${i.done?'done':''}">${esc(i.t)}</span>${pById(i.who)?`<small>${esc(pById(i.who).name)}</small>`:''}</label></li>`).join('')}</ul>`:''}</div></li>`;
 }
 function renderDay(){
   const t=+sel===+today?'Oggi':(+sel===+off(today,1)?'Domani':GLONG[sel.getDay()]+' '+sel.getDate());
@@ -308,6 +331,7 @@ function giftIdea(a){
 }
 function msg(p,n,a,ann){
   const name=p.name;
+  if(!ann&&p.gifts&&n>1){const g=String(p.gifts).trim();return (n<=7?'Ultima settimana! ':n<=15?'Ricordati il regalo! ':'Un mese: c\u2019è tempo per scegliere bene. ')+'Le tue idee: '+g+'.'}
   if(ann){return n>=15?`Mancano ${n} giorni: prenota un ristorante o organizza qualcosa per loro.`:n>=7?'Una settimana: un biglietto scritto a mano fa sempre colpo.':n>1?'Ci siamo quasi, non dimenticare gli auguri!':n===1?'È domani!':'È oggi: fai gli auguri!'}
   if(n===0)return `Oggi ${name} compie ${a} anni. Chiamata, torta e foto di rito!`;
   if(n===1)return `Domani! Regalo incartato? Biglietto firmato da tutti?`;
@@ -333,7 +357,15 @@ function renderRems(){
   $('#remSub').textContent=`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`;
   $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)} <small style="font-weight:600;color:var(--mute);font-family:'Nunito Sans'">· ${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
 }
-function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems()}
+function renderTally(){
+  const y=today.getFullYear(),cnt={};
+  for(const e of EV.list){if(e.kind!=='baby'||!pById(e.driver))continue;
+    for(let d=new Date(y,0,1);d.getFullYear()===y;d=off(d,1))if(occurs(e,d))cnt[e.driver]=(cnt[e.driver]||0)+1}
+  const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...rows.map(r=>r[1]));
+  $('#tallySub').textContent='nel '+y;
+  $('#tally').innerHTML=rows.map(([id,n])=>{const p=pById(id);return `<div><span style="background:none;height:auto">${esc(p.name)}</span><span style="--c:${esc(p.color)};width:${Math.round(n/max*100)}%"></span><b>${n}</b></div>`}).join('')||'<p class="empty">Segna un evento come "Babysitter" e indica chi se ne occupa: qui vedrete i turni di ognuno.</p>';
+}
+function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems();renderTally()}
 
 /* ---------- saving ---------- */
 let saving=Promise.resolve();
@@ -346,7 +378,10 @@ function save(which){
 function status(t){$('#status').textContent=t}
 
 /* ---------- event dialog ---------- */
-let editing=null;
+let editing=null,draftItems=[];
+function renderItems(){
+  $('#eItems').innerHTML=draftItems.map((i,k)=>`<div class="irow"><input type="text" data-ik="${k}" value="${esc(i.t)}" placeholder="Es. torta, pannolini, regalo" aria-label="Voce"><select data-iw="${k}" aria-label="Chi"><option value="">Chiunque</option>${people().map(p=>`<option value="${esc(p.id)}" ${i.who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button type="button" class="x" data-ix="${k}" aria-label="Togli voce">×</button></div>`).join('');
+}
 function openEv(e,date){
   editing=e?e.id:null;
   $('#evH').textContent=e?'Modifica evento':'Nuovo evento';
@@ -357,16 +392,22 @@ function openEv(e,date){
   const chosen=new Set(e?.people||people().filter(p=>!hidden.has(p.id)).slice(0,1).map(p=>p.id));
   $('#ePeople').innerHTML=FAM.families.map(f=>f.members.map(m=>`<label style="--c:${esc(m.color)}"><input type="checkbox" value="${esc(m.id)}" ${chosen.has(m.id)?'checked':''} style="position:absolute;opacity:0"><i></i>${esc(m.name)}</label>`).join('')).join('')+
     FAM.families.map(f=>`<button type="button" class="btn ghost" data-allfam="${esc(f.id)}" style="min-height:40px">Tutta ${esc(f.name)}</button>`).join('');
+  $('#eDriver').innerHTML='<option value="">Nessuno</option>'+people().map(p=>`<option value="${esc(p.id)}" ${e?.driver===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+  draftItems=structuredClone(e?.items||[]);renderItems();
   $('#eDel').style.display=e?'':'none';
   $('#evD').showModal();$('#eTitle').focus();
 }
 $('#ePeople').addEventListener('click',ev=>{const b=ev.target.closest('[data-allfam]');if(!b)return;const f=FAM.families.find(x=>x.id===b.dataset.allfam);f.members.forEach(m=>{$(`#ePeople input[value="${m.id}"]`).checked=true})});
+$('#eAddItem').onclick=()=>{draftItems.push({id:uid(),t:'',who:''});renderItems();$('#eItems .irow:last-child input').focus()};
+$('#eItems').addEventListener('input',ev=>{const t=ev.target;if(t.dataset.ik)draftItems[+t.dataset.ik].t=t.value;if(t.dataset.iw)draftItems[+t.dataset.iw].who=t.value});
+$('#eItems').addEventListener('change',ev=>{const t=ev.target;if(t.dataset.iw)draftItems[+t.dataset.iw].who=t.value});
+$('#eItems').addEventListener('click',ev=>{const b=ev.target.closest('[data-ix]');if(!b)return;draftItems.splice(+b.dataset.ix,1);renderItems()});
 $('#eCMode').addEventListener('change',()=>{$('#eCWrap').style.visibility=$('#eCMode').value==='own'?'visible':'hidden'});
 $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   const ps=[...document.querySelectorAll('#ePeople input:checked')].map(i=>i.value);
   if(!ps.length){$('#ePeople').scrollIntoView();return}
   const cm=$('#eCMode').value;
-  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:cm==='fam'?'fam':'',color:cm==='own'?$('#eColor').value:''};
+  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:cm==='fam'?'fam':'',color:cm==='own'?$('#eColor').value:'',driver:$('#eDriver').value,items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()}))};
   if(!e.title||!e.date)return;
   EV.list=EV.list.filter(x=>x.id!==e.id).concat(e);
   sel=parse(e.date);view=new Date(sel.getFullYear(),sel.getMonth(),1);
@@ -380,7 +421,7 @@ const PALETTE=['#3b6cff','#e8459b','#f2a900','#8a5cf6','#00a6d6','#ff5c7a','#14a
 function renderFams(){
   $('#fams').innerHTML=FAM.families.map(f=>`<div class="fambox" data-f="${esc(f.id)}">
     <div class="famhead"><input type="color" data-k="fcolor" value="${esc(f.color)}" aria-label="Colore famiglia"><input type="text" data-k="fname" value="${esc(f.name)}" aria-label="Nome famiglia"><button class="x" data-k="fdel" aria-label="Elimina famiglia">×</button></div>
-    ${f.members.map(m=>`<div class="mem" data-m="${esc(m.id)}"><input type="color" data-k="color" value="${esc(m.color)}" aria-label="Colore di ${esc(m.name)}"><input type="text" data-k="name" value="${esc(m.name)}" aria-label="Nome"><input type="date" data-k="bday" value="${esc(m.bday||'')}" aria-label="Compleanno"><label><input type="checkbox" data-k="kid" ${m.kid?'checked':''}>bimbo</label><button class="x" data-k="mdel" aria-label="Togli ${esc(m.name)}">×</button></div>`).join('')}
+    ${f.members.map(m=>`<div class="mem" data-m="${esc(m.id)}"><input type="color" data-k="color" value="${esc(m.color)}" aria-label="Colore di ${esc(m.name)}"><input type="text" data-k="name" value="${esc(m.name)}" aria-label="Nome"><input type="date" data-k="bday" value="${esc(m.bday||'')}" aria-label="Compleanno"><label><input type="checkbox" data-k="kid" ${m.kid?'checked':''}>bimbo</label><button class="x" data-k="mdel" aria-label="Togli ${esc(m.name)}">×</button><input type="text" class="gift" data-k="gifts" value="${esc(m.gifts||'')}" placeholder="Idee regalo per ${esc(m.name)} (annotale durante l\u2019anno)" aria-label="Idee regalo"></div>`).join('')}
     <button class="btn ghost" data-k="madd" style="align-self:flex-start">+ Persona</button></div>`).join('');
   $('#alerts').innerHTML=[60,30,15,7,3,1,0].map(n=>`<label class="chip" style="--c:var(--band);background:transparent;border:1.5px solid var(--rule);color:var(--ink)"><input type="checkbox" data-al="${n}" ${(FAM.settings.alerts||[]).includes(n)?'checked':''}>${n===0?'il giorno stesso':n===1?'1 giorno prima':n+' giorni prima'}</label>`).join('');
 }
@@ -415,7 +456,8 @@ $('#grid').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');i
   if(+d===+sel&&!eventsOn(d).length&&!bdays(d).length){openEv(null,d);return}
   sel=d;if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);renderGrid();renderDay();
   if(matchMedia('(max-width:900px)').matches)$('#dayT').scrollIntoView({behavior:'smooth',block:'start'})});
-for(const id of ['#dayList','#agenda'])$(id).addEventListener('click',ev=>{const li=ev.target.closest('[data-e]');if(li)openEv(EV.list.find(e=>e.id===li.dataset.e))});
+$('#dayList').addEventListener('change',ev=>{const c=ev.target.closest('[data-it]');if(!c)return;const [eid,iid]=c.dataset.it.split('|');const e=EV.list.find(x=>x.id===eid);const it=e?.items?.find(x=>x.id===iid);if(!it)return;it.done=c.checked;save('ev');render()});
+for(const id of ['#dayList','#agenda'])$(id).addEventListener('click',ev=>{if(ev.target.closest('.items'))return;const li=ev.target.closest('[data-e]');if(li)openEv(EV.list.find(e=>e.id===li.dataset.e))});
 $('#addEv').onclick=()=>openEv(null,sel);
 $('#addDay').onclick=()=>openEv(null,sel);
 document.addEventListener('keydown',ev=>{if(document.querySelector('dialog[open]')||ev.target.matches('input,textarea,select'))return;if(ev.key==='ArrowLeft')$('#prev').click();if(ev.key==='ArrowRight')$('#next').click()});

@@ -12,8 +12,8 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 - Il salvataggio usa il database dell'artifact: `const db = await window.claude?.use?.('db')`. Può essere `null`: in quel caso si usa `localStorage`. La pagina deve funzionare anche aprendo il file direttamente nel browser.
 
 ## Modello dati
-- Documento `cal/families`: `{ settings: { alerts: number[] }, families: [{ id, name, color, members: [{ id, name, color, bday: 'YYYY-MM-DD', kid?: boolean }] }] }`
-- Documento `cal/events`: `{ list: [{ id, title, date: 'YYYY-MM-DD', start?: 'HH:MM', end?: 'HH:MM', people: string[], rep?: ''|'w'|'m'|'y', kind?: ''|'ann'|'school', notes?, cm?: ''|'fam', color?: '#rrggbb' }] }`
+- Documento `cal/families`: `{ settings: { alerts: number[] }, families: [{ id, name, color, members: [{ id, name, color, bday: 'YYYY-MM-DD', kid?: boolean, gifts?: string }] }] }`
+- Documento `cal/events`: `{ list: [{ id, title, date: 'YYYY-MM-DD', start?: 'HH:MM', end?: 'HH:MM', people: string[], rep?: ''|'w'|'m'|'y', kind?: ''|'ann'|'school'|'home'|'baby', notes?, cm?: ''|'fam', color?: '#rrggbb', driver?: personId, items?: [{ id, t, who?: personId, done?: boolean }] }] }`
 - Le preferenze personali (persone nascoste, modalità colori) stanno in `localStorage` (`fc-hidden`, `fc-mode`), non nel database.
 - Se aggiungi un campo, rendilo facoltativo e gestisci i dati vecchi che non lo hanno.
 
@@ -38,4 +38,4 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 - Messaggi di commit in italiano, all'imperativo, brevi (es. "Aggiungi campo chi accompagna agli eventi").
 
 ## Come verificare
-Apri `index.html` nel browser, controlla la console (nessun errore), prova a 390px e a 1280px, aggiungi e modifica un evento, ricarica e verifica che i dati restino.
+Esegui `node tests/smoke.cjs` (e aggiungi un controllo per ogni nuova funzione). Poi apri `index.html` nel browser, controlla la console (nessun errore), prova a 390px e a 1280px, aggiungi e modifica un evento, ricarica e verifica che i dati restino.
