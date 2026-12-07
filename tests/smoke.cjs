@@ -35,7 +35,6 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     if (width !== 1280) { await page.close(); continue; }
 
     check(await page.locator('#rems .rem').count() > 0, 'promemoria compleanni presenti');
-    check(await page.locator('#tally div').count() > 0, 'turni babysitter calcolati');
     check(await page.getByText('manca chi accompagna').count() > 0, 'avviso "manca chi accompagna"');
 
     // Nuovo evento con accompagnatore e una voce da portare

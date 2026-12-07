@@ -7,14 +7,13 @@ Web app installabile (iPhone e Android) per il calendario condiviso di più fami
 ## Funzioni
 
 - **Cerchia di famiglie**: un calendario condiviso tra più nuclei; ognuno entra con il proprio account e un codice invito.
-- **Permessi**: ognuno modifica le persone della propria famiglia; gli eventi sono condivisi; le idee regalo sono private.
+- **Permessi**: ognuno modifica le persone della propria famiglia; gli eventi sono condivisi.
 - **Filtro persone**: si mostrano o si nascondono gli impegni di una persona o di un'intera famiglia.
 - **Colori**: per persona, per famiglia, oppure personalizzato sul singolo evento.
-- **Eventi**: orario, persone, ripetizione (settimanale, mensile, annuale), tipo (impegno, ricorrenza, scuola, casa, babysitter), note.
+- **Eventi**: orario, persone, ripetizione (settimanale, mensile, annuale), tipo (impegno, ricorrenza, scuola, casa), note.
 - **Chi accompagna**: avviso se un impegno di un bambino non ha nessuno.
 - **Cose da portare o da fare**: lista con responsabile, da spuntare dalla vista del giorno.
-- **Turni babysitter**: conteggio annuale.
-- **Promemoria compleanni e anniversari**: con messaggi simpatici, idee regalo per età e le tue idee salvate.
+- **Promemoria compleanni e anniversari**: con messaggi simpatici ("ricordati il regalo!").
 - **Notifiche push** ogni mattina: compleanni (a 60/30/15/7/3/1 giorni o il giorno stesso, a scelta), anniversari, riepilogo degli impegni di domani.
 - **Funziona offline** con l'ultima copia scaricata; si aggiorna in tempo reale tra i telefoni.
 - **Demo** senza account: `/?demo`.

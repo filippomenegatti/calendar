@@ -71,21 +71,13 @@ function occurs(e: Ev, d: Date) {
   return s.getUTCDate() === d.getUTCDate() && s.getUTCMonth() === d.getUTCMonth();
 }
 
-function giftIdea(a: number) {
-  if (a <= 3) return "giochi sensoriali, libri cartonati, un pupazzo morbido";
-  if (a <= 6) return "costruzioni, travestimenti, un libro da leggere insieme la sera";
-  if (a <= 10) return "un kit da piccolo scienziato, giochi da tavolo, una gita speciale";
-  if (a <= 14) return "esperienze (escape room, concerto) più che oggetti";
-  return "un'esperienza da fare insieme batte qualsiasi pacchetto";
-}
-function bdayText(name: string, kid: boolean, n: number, age: number, gifts: string) {
+function bdayText(name: string, kid: boolean, n: number, age: number) {
   if (n === 0) return `Oggi ${name} compie ${age} anni. Chiamata, torta e foto di rito!`;
   if (n === 1) return "Domani! Regalo incartato? Biglietto firmato da tutti?";
-  if (gifts) return (n <= 7 ? "Ultima settimana! " : n <= 15 ? "Ricordati il regalo! " : "Un mese: c'è tempo per scegliere bene. ") + "Le tue idee: " + gifts;
   if (kid) {
-    if (n <= 7) return `Hai già il regalo? Idee per ${age} anni: ${giftIdea(age)}.`;
+    if (n <= 7) return `Una settimana ai suoi ${age} anni: hai già il regalo?`;
     if (n <= 15) return `Fra due settimane ${age} anni. Sentite i genitori per non fare doppioni.`;
-    return `È il momento di chiedere cosa desidera. A ${age} anni piacciono ${giftIdea(age)}.`;
+    return `Un mese ai ${age} anni: è il momento di chiedere ai genitori cosa desidera.`;
   }
   if (n <= 7) return "Ultima settimana: niente regali da benzinaio, eh.";
   if (n <= 15) return "Ricordati il regalo! Regalo di gruppo? Proponilo in famiglia.";
@@ -96,17 +88,15 @@ const inText = (n: number) => n === 0 ? "oggi" : n === 1 ? "domani" : `tra ${n} 
 async function daily() {
   const todayKey = romeToday();
   const today = parse(todayKey), tomorrow = addDays(today, 1);
-  const [circles, members, events, users, subs, gifts] = await Promise.all([
+  const [circles, members, events, users, subs] = await Promise.all([
     sb.from("circles").select("id, alerts"),
     sb.from("members").select("id, circle_id, name, bday, kid, user_id"),
     sb.from("events").select("id, circle_id, title, date, start_time, people, rep, kind, driver, items"),
     sb.from("circle_users").select("circle_id, user_id"),
     sb.from("push_subscriptions").select("endpoint, p256dh, auth, user_id"),
-    sb.from("gift_notes").select("user_id, member_id, text"),
   ]);
-  for (const r of [circles, members, events, users, subs, gifts]) if (r.error) throw r.error;
+  for (const r of [circles, members, events, users, subs]) if (r.error) throw r.error;
   const subsOf = (u: string) => (subs.data as Sub[]).filter((s) => s.user_id === u);
-  const giftOf = (u: string, m: string) => (gifts.data ?? []).find((g) => g.user_id === u && g.member_id === m)?.text?.trim() ?? "";
   const out: { user: string; key: string; payload: Record<string, unknown> }[] = [];
 
   for (const c of circles.data ?? []) {
@@ -124,7 +114,7 @@ async function daily() {
         if (u === m.user_id) continue; // niente promemoria del proprio compleanno
         out.push({ user: u, key: `bday:${m.id}:${n}`, payload: {
           title: `Compleanno di ${m.name} ${inText(n)}`,
-          body: `${nx.getUTCDate()} ${MESI[nx.getUTCMonth()]}. ${bdayText(m.name, m.kid, n, years, giftOf(u, m.id))}`,
+          body: `${nx.getUTCDate()} ${MESI[nx.getUTCMonth()]}. ${bdayText(m.name, m.kid, n, years)}`,
           tag: `bday-${m.id}`, url: "/",
         } });
       }
@@ -147,7 +137,7 @@ async function daily() {
       if (!mine.length) continue;
       const lines = mine.map((e) => {
         const extra: string[] = [];
-        if (e.driver === m.id) extra.push(e.kind === "baby" ? "te ne occupi tu" : "accompagni tu");
+        if (e.driver === m.id) extra.push("accompagni tu");
         else if (e.driver) extra.push(`accompagna ${nameOf(e.driver)}`);
         const todo = (e.items ?? []).filter((i) => i.who === m.id && !i.done).map((i) => i.t);
         if (todo.length) extra.push(`porti: ${todo.join(", ")}`);

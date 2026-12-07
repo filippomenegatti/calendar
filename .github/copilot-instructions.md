@@ -1,7 +1,7 @@
 # Istruzioni per Copilot: Calendario di famiglia
 
 ## Il progetto
-Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; ogni utente sceglie di quali persone vedere gli impegni. Colori per persona, per famiglia o personalizzati sul singolo evento. Promemoria per compleanni e anniversari con messaggi simpatici e idee regalo.
+Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; ogni utente sceglie di quali persone vedere gli impegni. Colori per persona, per famiglia o personalizzati sul singolo evento. Promemoria per compleanni e anniversari con messaggi simpatici.
 
 ## Architettura (non cambiarla senza chiederlo)
 - La web app sta in `web/`: `index.html` (HTML, CSS e JavaScript inline), `sw.js`, `manifest.webmanifest`, `icons/`. Nessun build, nessun bundler: Cloudflare pubblica la cartella `web/` così com'è (vedi `wrangler.jsonc`).
@@ -11,8 +11,8 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 - A ogni rilascio aggiorna `VERSION` in `web/sw.js`, altrimenti i telefoni restano sulla versione in cache.
 
 ## Modello dati (Supabase)
-- `circles` (cerchia, con `alerts int[]`), `families`, `circle_users` (utente, famiglia, ruolo `admin`/`member`), `members` (persone; `user_id` collega l'account), `events`, `gift_notes` (private per utente), `invites`, `push_subscriptions`.
-- Evento in JS: `{ id, title, date: 'YYYY-MM-DD', start?: 'HH:MM', end?: 'HH:MM', people: uuid[], rep: ''|'w'|'m'|'y', kind: ''|'ann'|'school'|'home'|'baby', notes, cm: ''|'fam', color: '' | '#rrggbb', driver?: uuid, items: [{ id, t, who?, done? }] }`; nel database `start_time`/`end_time` (vedi `evRow()`).
+- `circles` (cerchia, con `alerts int[]`), `families`, `circle_users` (utente, famiglia, ruolo `admin`/`member`), `members` (persone; `user_id` collega l'account), `events`, `invites`, `push_subscriptions`.
+- Evento in JS: `{ id, title, date: 'YYYY-MM-DD', start?: 'HH:MM', end?: 'HH:MM', people: uuid[], rep: ''|'w'|'m'|'y', kind: ''|'ann'|'school'|'home', notes, cm: ''|'fam', color: '' | '#rrggbb', driver?: uuid, items: [{ id, t, who?, done? }] }`; nel database `start_time`/`end_time` (vedi `evRow()`).
 - Permessi: ognuno modifica persone e dati della propria famiglia; l'admin tutto; gli eventi sono modificabili da tutta la cerchia. Se cambi i permessi, aggiorna sia le policy sia `canEdit()` nell'interfaccia.
 - Le preferenze personali (persone nascoste, modalità colori) stanno in `localStorage` (`fc-hidden`, `fc-mode`).
 

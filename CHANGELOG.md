@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (2026-12-07)
+
+- Rimossi i turni babysitter e le idee regalo (campo per persona e suggerimenti per età); restano i promemoria di compleanno.
+- Telefono: intestazione più ordinata, selettori a tutta larghezza, pulsante "+ Evento" fisso in basso a destra.
+- Barra di stato colorata anche nel tema scuro.
+
 ## 0.3.1 (2026-12-07)
 
 - Corretto: dopo l'accesso la schermata di benvenuto restava nascosta sotto quella di login.
