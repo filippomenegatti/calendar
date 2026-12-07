@@ -12,7 +12,7 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 
 ## Modello dati (Supabase)
 - `circles` (cerchia, con `alerts int[]`), `families`, `circle_users` (utente, famiglia, ruolo `admin`/`member`), `members` (persone; `user_id` collega l'account), `events`, `shift_types` (categorie di turno della cerchia: nome e sigla; `start_time`/`end_time`/`color` non più usati, il colore è quello della persona), `shifts` (un turno per persona al giorno: `member_id`, `date`, `type_id`), `invites`, `push_subscriptions`.
-- Evento in JS: `{ id, title, date: 'YYYY-MM-DD', start?: 'HH:MM', end?: 'HH:MM', people: uuid[], rep: ''|'w'|'m'|'y', kind: ''|'ann'|'med'|'school'|'home', notes, cm: ''|'fam'|'p:<id persona>'|'f:<id famiglia>', color: '' | '#rrggbb', driver?: uuid | 'other' (nel database `driver_other`), items: [{ id, t, who?, done? }] }`; nel database `start_time`/`end_time` (vedi `evRow()`).
+- Evento in JS: `{ id, title, date: 'YYYY-MM-DD', start?: 'HH:MM', end?: 'HH:MM', people: uuid[], rep: ''|'w'|'m'|'y', kind: ''|'ann'|'med'|'school'|'home', notes, cm: ''|'fam'|'p:<id persona>'|'f:<id famiglia>', color: '' | '#rrggbb', driver?: uuid | 'other' (nel database `driver_other`), remind: number[] (minuti di anticipo; il server li controlla ogni 5 minuti con l'azione `reminders` della funzione `push`), items: [{ id, t, who?, done? }] }`; nel database `start_time`/`end_time` (vedi `evRow()`).
 - Permessi: ognuno modifica persone e dati della propria famiglia; l'admin tutto; gli eventi sono modificabili da tutta la cerchia. Se cambi i permessi, aggiorna sia le policy sia `canEdit()` nell'interfaccia.
 - Le preferenze personali (persone nascoste, modalità colori) stanno in `localStorage` (`fc-hidden`, `fc-mode`).
 

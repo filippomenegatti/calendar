@@ -147,7 +147,9 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 .kidt:has(input:disabled){cursor:default;opacity:.7}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1.5px solid var(--rule);font-weight:600;font-size:14px;cursor:pointer}
-.swatches input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.swatches input[type=radio],.swatches input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}
+.swatches.rem label{padding:0 12px}
+.swatches.rem label:has(input:checked){background:var(--band);border-color:var(--band);color:#fff;box-shadow:none}
 .swatches i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .swatches i.fam{border-radius:7px}
 .swatches label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
@@ -284,6 +286,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <div class="f" style="font-weight:600;font-size:14px">Chi c'è<div class="picks" id="ePeople"></div></div>
   <label class="f" id="eDrvL" hidden>Chi accompagna i bambini<select id="eDriver"></select><span class="hint">Chi li porta e li va a prendere, anche se poi non resta. Con "Altro" scrivi chi nelle note.</span></label>
   <div class="f" style="font-weight:600;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
+  <div class="f" style="font-weight:600;font-size:14px">Avvisami<div class="swatches" id="eRem" aria-label="Promemoria"></div><p class="hint">Arriva a te e a chi c'è, se ha collegato il suo account in Famiglie. Per gli eventi senza orario conta dalle 9 di mattina.</p></div>
   <div class="r2">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
     <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="med">Visita medica</option><option value="school">Scuola</option><option value="home">Casa / scadenza</option></select></label>
@@ -400,6 +403,8 @@ function conflicts(list){
   return bad;
 }
 const needsDriver=e=>!e.driver&&e.start&&(e.people||[]).some(id=>pById(id)?.kid);
+const REMS=[[0,'All\'inizio'],[15,'15 min prima'],[60,'1 ora prima'],[120,'2 ore prima'],[1440,'1 giorno prima'],[10080,'1 settimana prima']];
+const remText=e=>(e.remind||[]).length?'avviso '+e.remind.slice().sort((a,b)=>a-b).map(m=>(REMS.find(r=>r[0]===m)?.[1]||m+' min').toLowerCase()).join(', '):'';
 const KIND={med:'visita medica',school:'scuola',home:'casa',ann:'ricorrenza'};
 const stById=id=>SH.types.find(t=>t.id===id);
 let showShifts=loc.get('fc-show-shifts',true);
@@ -436,7 +441,7 @@ function renderGrid(){
 }
 function agendaRow(e,d,bad){
   const ps=(e.people||[]).map(pById).filter(Boolean);
-  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}${needsDriver(e)?'<span class="warnmark">manca chi accompagna</span>':''}</div><div class="p">${KIND[e.kind]?`<span>${KIND[e.kind]}</span>`:''}${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}${e.driver==='other'?'<span>accompagna <b>qualcun altro</b> (vedi note)</span>':e.driver&&pById(e.driver)?`<span>accompagna <b>${esc(pById(e.driver).name)}</b></span>`:''}${d&&e.items?.length?`<span>${e.items.filter(i=>i.done).length}/${e.items.length} cose pronte</span>`:''}</div>${!d&&e.items?.length?`<ul class="items">${e.items.map(i=>`<li><label><input type="checkbox" data-it="${esc(e.id)}|${esc(i.id)}" ${i.done?'checked':''}><span class="${i.done?'done':''}">${esc(i.t)}</span>${pById(i.who)?`<small>${esc(pById(i.who).name)}</small>`:''}</label></li>`).join('')}</ul>`:''}</div></li>`;
+  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}${needsDriver(e)?'<span class="warnmark">manca chi accompagna</span>':''}</div><div class="p">${KIND[e.kind]?`<span>${KIND[e.kind]}</span>`:''}${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}${e.driver==='other'?'<span>accompagna <b>qualcun altro</b> (vedi note)</span>':e.driver&&pById(e.driver)?`<span>accompagna <b>${esc(pById(e.driver).name)}</b></span>`:''}${d&&e.items?.length?`<span>${e.items.filter(i=>i.done).length}/${e.items.length} cose pronte</span>`:''}${!d&&remText(e)?`<span>${esc(remText(e))}</span>`:''}</div>${!d&&e.items?.length?`<ul class="items">${e.items.map(i=>`<li><label><input type="checkbox" data-it="${esc(e.id)}|${esc(i.id)}" ${i.done?'checked':''}><span class="${i.done?'done':''}">${esc(i.t)}</span>${pById(i.who)?`<small>${esc(pById(i.who).name)}</small>`:''}</label></li>`).join('')}</ul>`:''}</div></li>`;
 }
 function renderDay(){
   const t=+sel===+today?'Oggi':(+sel===+off(today,1)?'Domani':GLONG[sel.getDay()]+' '+sel.getDate());
@@ -485,7 +490,7 @@ function status(t){$('#status').textContent=t}
 let toastT;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
 const demoSave=()=>loc.set('fc-demo-data',{FAM,EV,SH});
-const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver&&e.driver!=='other'?e.driver:null,driver_other:e.driver==='other',items:e.items||[]});
+const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver&&e.driver!=='other'?e.driver:null,driver_other:e.driver==='other',items:e.items||[],remind:e.remind||[]});
 const memRow=(m,f)=>({id:m.id,circle_id:CIRCLE,family_id:f.id,name:m.name.trim()||'Senza nome',color:m.color,bday:m.bday||null,kid:!!m.kid});
 async function run(q,okMsg){
   if(DEMO){demoSave();return true}
@@ -526,6 +531,9 @@ function openEv(e,date){
   $('#eDriver').innerHTML=`<option value="">Non ancora deciso</option><option value="other" ${e?.driver==='other'?'selected':''}>Altro (nonni, parenti…)</option>`+people().filter(p=>!p.kid||p.id===e?.driver).map(p=>`<option value="${esc(p.id)}" ${e?.driver===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
   syncPeople();
   draftItems=structuredClone(e?.items||[]);renderItems();
+  const rem=new Set(e?e.remind||[]:[60]);
+  $('#eRem').className='swatches rem';
+  $('#eRem').innerHTML=REMS.map(([m,l])=>`<label><input type="checkbox" value="${m}" ${rem.has(m)?'checked':''}>${l}</label>`).join('');
   $('#eDel').style.display=e?'':'none';
   $('#evD').showModal();$('#eTitle').focus();
 }
@@ -567,13 +575,14 @@ $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   const ps=[...document.querySelectorAll('#ePeople input:checked')].map(i=>i.value);
   if(!ps.length){$('#ePeople').scrollIntoView();return}
   const hasKid=ps.some(id=>pById(id)?.kid);
-  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:colorSel==='own'?'':colorSel,color:colorSel==='own'?ownColor:'',driver:hasKid?$('#eDriver').value:'',items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()}))};
+  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:colorSel==='own'?'':colorSel,color:colorSel==='own'?ownColor:'',driver:hasKid?$('#eDriver').value:'',items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()})),remind:[...document.querySelectorAll('#eRem input:checked')].map(i=>+i.value)};
   if(!e.title||!e.date)return;
   EV.list=EV.list.filter(x=>x.id!==e.id).concat(e);
   sel=parse(e.date);view=new Date(sel.getFullYear(),sel.getMonth(),1);
   $('#evD').close();render();store.saveEvent(e);
 });
 $('#eDriver').addEventListener('change',()=>{if($('#eDriver').value==='other'&&!$('#eNotes').value)$('#eNotes').placeholder='Chi accompagna? Es. nonna Pina, numero...';});
+$('#eRem').addEventListener('change',ev=>{const on=[...document.querySelectorAll('#eRem input:checked')];if(on.length>4){ev.target.checked=false;toast('Al massimo 4 avvisi per evento.')}});
 $('#eCancel').onclick=()=>$('#evD').close();
 $('#eDel').onclick=()=>{const id=editing;EV.list=EV.list.filter(x=>x.id!==id);$('#evD').close();render();store.deleteEvent(id)};
 
@@ -741,7 +750,7 @@ async function load(){
   for(const r of [c,f,m,e,st,sh])if(r.error)throw r.error;
   SH={types:st.data.map(t=>({id:t.id,name:t.name,abbr:t.abbr,start:(t.start_time||'').slice(0,5),end:(t.end_time||'').slice(0,5),color:t.color})),list:sh.data};
   FAM={settings:{alerts:c.data.alerts||[30,15,7,1]},families:f.data.map(x=>({id:x.id,name:x.name,color:x.color,members:m.data.filter(p=>p.family_id===x.id).map(p=>({id:p.id,name:p.name,color:p.color,bday:p.bday||'',kid:p.kid,user_id:p.user_id}))}))};
-  EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver_other?'other':(r.driver||''),items:r.items||[]}))};
+  EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver_other?'other':(r.driver||''),items:r.items||[],remind:r.remind||[]}))};
   loc.set('fc-cache',{FAM,EV,SH,CIRCLE,ME});
   screen('appview');render();status('Aggiornato alle '+new Date().toTimeString().slice(0,5)+'.');
   if($('#setD').open&&!$('#setD').contains(document.activeElement))renderFams();
@@ -814,7 +823,8 @@ async function pushUI(){
   let sub=null;try{sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription()}catch{}
   const active=sub&&Notification.permission==='granted';
   on.hidden=!!active;test.hidden=!active;
-  msg.textContent=Notification.permission==='denied'?'Hai bloccato le notifiche: riattivale dalle impostazioni del telefono per questa app.':active?'Attive su questo dispositivo. Arrivano ogni mattina verso le 8.':'Compleanni, anniversari e il riepilogo di domani, ogni mattina.';
+  const linked=people().some(p=>p.user_id&&p.user_id===ME.id);
+  msg.textContent=Notification.permission==='denied'?'Hai bloccato le notifiche: riattivale dalle impostazioni del telefono per questa app.':(active?'Attive su questo dispositivo: compleanni ogni mattina verso le 8, promemoria degli eventi all\'ora scelta.':'Compleanni, anniversari, riepilogo di domani e promemoria dei singoli eventi.')+(linked?'':' Scegli chi sei in «Sul calendario io sono» per ricevere anche i promemoria dei tuoi impegni.');
 }
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 $('#nOn').onclick=async()=>{

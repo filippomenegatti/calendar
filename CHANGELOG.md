@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (2026-12-07)
+
+- Promemoria per i singoli eventi: all'inizio, 15 minuti, 1 o 2 ore, 1 giorno o 1 settimana prima (fino a 4 per evento; per i nuovi eventi è proposto "1 ora prima").
+- Arrivano a chi ha creato l'evento e alle persone coinvolte che hanno collegato il proprio account; per i bambini a chi accompagna.
+- Il server controlla i promemoria ogni 5 minuti, anche per gli eventi che si ripetono.
+- Le iscrizioni alle notifiche non più valide (app reinstallata) vengono tolte da sole.
+
 ## 0.7.1 (2026-12-07)
 
 - Turni senza orari: basta nome e sigla.

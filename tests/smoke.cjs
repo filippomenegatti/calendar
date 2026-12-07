@@ -52,6 +52,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.find(e => e.title === 'Pediatra Emma'));
     check(saved && saved.driver === 'p4' && saved.items[0].t === 'Libretto vaccini', 'evento salvato con accompagnatore e voce');
     check(saved && saved.cm === 'p:p6', 'colore della persona scelta salvato');
+    check(saved && JSON.stringify(saved.remind) === '[60]', 'promemoria predefinito 1 ora prima');
 
     // Spunta una voce dalla lista del giorno
     await page.locator('#dayList [data-it]').first().check();
