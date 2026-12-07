@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 (2026-12-07)
+
+- Pulsante "Mostra" per vedere la password mentre la scrivi.
+- Finestra di conferma quando l'account è stato creato.
+- Campi email e password con lo stesso stile degli altri.
+
 ## 0.8.0 (2026-12-07)
 
 - Promemoria per i singoli eventi: all'inizio, 15 minuti, 1 o 2 ore, 1 giorno o 1 settimana prima (fino a 4 per evento; per i nuovi eventi è proposto "1 ora prima").
