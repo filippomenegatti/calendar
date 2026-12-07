@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 (2026-12-07)
+
+- "Famiglie e persone" riordinata in sezioni: Chi sei, Famiglie, Notifiche, Avvisi dei compleanni, account.
+- Ogni persona è una riga compatta (colore, nome, compleanno, bambino) che si apre al tocco per modificarla.
+- Pulsanti più piccoli e discreti; avvisi dei compleanni come pillole da accendere.
+
 ## 0.9.0 (2026-12-07)
 
 - Nuovo aspetto: blu notte con schede in ardesia e arancio come colore d'accento, titoli con le grazie (Noto Serif) ed etichette in maiuscoletto.
