@@ -2,7 +2,16 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5f4f">
+<meta name="description" content="Il calendario condiviso delle nostre famiglie">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Famiglia">
 <title>Calendario di famiglia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
@@ -22,7 +31,7 @@ h1,h2,h3,.num{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;lette
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #4c7dff;outline-offset:2px}
-.top{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0}
+.top{background:var(--band);color:var(--bandink);padding:calc(18px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
 .top .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1280px;margin:0 auto}
 .top h1{font-size:clamp(30px,4vw,44px);line-height:1.05;flex:1 1 auto}
 .nav{display:flex;align-items:center;gap:6px}
@@ -92,6 +101,25 @@ aside{display:flex;flex-direction:column;gap:22px}
 .tally div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;align-items:center;gap:10px;font-weight:700}
 .tally span{height:14px;border-radius:7px;background:var(--c)}
 .tally b{text-align:right;font-variant-numeric:tabular-nums}
+.gate{min-height:100svh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 24px;background:var(--band)}
+.gate .card{width:min(440px,100%);display:flex;flex-direction:column;gap:14px;padding:24px}
+.gate h1{font-size:34px;line-height:1.05;color:var(--ink)}
+.gate p{margin:0}
+.gate .sub{color:var(--mute)}
+.gate hr{border:0;border-top:1px solid var(--rule);margin:4px 0;width:100%}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;font-weight:700;min-height:44px;padding:0}
+.msg{color:#c63f33;font-weight:700;min-height:1.5em}
+.msg.ok{color:#14805f}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.inst{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1280px;margin:16px auto 0;padding:12px 16px;border-radius:16px;background:var(--soft);font-weight:600}
+.inst p{margin:0;flex:1 1 240px}
+.codebox{font-family:Fredoka,sans-serif;font-size:30px;letter-spacing:.08em;text-align:center;padding:8px;border:2px dashed var(--rule);border-radius:12px}
+input:disabled,select:disabled,button:disabled{opacity:.55;cursor:not-allowed}
+.lock{font-size:13px;color:var(--mute);margin:0}
+main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 .empty{color:var(--mute);margin:0}
 .daytitle{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
@@ -123,6 +151,41 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 </style>
 </head>
 <body>
+<section class="gate" id="gate" hidden>
+  <form class="card" id="gForm">
+    <h1>Calendario di famiglia</h1>
+    <p class="sub">Gli impegni di tutti, i compleanni da non dimenticare, chi accompagna i bimbi.</p>
+    <div class="tabs" role="group" aria-label="Accesso"><button type="button" id="tIn" aria-pressed="true">Accedi</button><button type="button" id="tUp" aria-pressed="false">Crea account</button></div>
+    <label class="f">Email<input type="email" id="gEmail" autocomplete="email" required></label>
+    <label class="f">Password<input type="password" id="gPass" autocomplete="current-password" minlength="6" required></label>
+    <button class="btn" id="gGo">Accedi</button>
+    <p class="msg" id="gMsg" role="status"></p>
+    <hr>
+    <button type="button" class="link" id="gDemo">Prova la demo senza account</button>
+  </form>
+</section>
+
+<section class="gate" id="onb" hidden>
+  <div class="card">
+    <h1>Benvenuto!</h1>
+    <p class="sub">Entra nel calendario della tua famiglia con il codice che ti hanno mandato, oppure creane uno nuovo.</p>
+    <form id="jForm" style="display:flex;flex-direction:column;gap:10px">
+      <label class="f">Codice invito<input type="text" id="jCode" autocapitalize="characters" autocomplete="off" placeholder="Es. K7QX2M9A" required></label>
+      <button class="btn">Entra</button>
+    </form>
+    <hr>
+    <form id="cForm" style="display:flex;flex-direction:column;gap:10px">
+      <p style="font-weight:700">Oppure crea il calendario</p>
+      <label class="f">La tua famiglia<input type="text" id="cFam" required placeholder="Es. Noi due"></label>
+      <label class="f">Colore della famiglia<input type="color" id="cColor" value="#ff7a45"></label>
+      <button class="btn ghost">Crea il calendario</button>
+    </form>
+    <p class="msg" id="oMsg" role="status"></p>
+    <button type="button" class="link" id="oOut">Esci</button>
+  </div>
+</section>
+
+<div id="appview" hidden>
 <header class="top">
   <div class="row">
     <h1>Calendario di famiglia</h1>
@@ -134,6 +197,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
     </div>
     <button class="btn light" id="addEv">+ Evento</button>
   </div>
+  <div class="inst" id="inst" hidden><p id="instTxt"></p><button class="btn" id="instBtn" hidden>Installa</button><button class="btn ghost" id="instX" style="color:inherit">Non ora</button></div>
   <div class="who">
     <div id="who" style="display:contents"></div>
     <div class="mode"><span>Colori</span>
@@ -149,7 +213,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 <main>
   <section>
     <div class="grid" id="grid"></div>
-    <p class="note">Esempio: nomi, compleanni ed eventi sono di prova, cambiali da "Famiglie". Tocca un giorno per aggiungere un evento. <span id="status"></span></p>
+    <p class="note"><span id="demoNote" hidden>Demo: nomi, compleanni ed eventi sono di prova e restano su questo dispositivo. </span>Tocca un giorno per aggiungere un evento. <span id="status"></span></p>
     <div class="card" id="agCard" style="margin-top:22px">
       <h2>Prossimi 14 giorni</h2>
       <ul class="ag cols" id="agenda"></ul>
@@ -163,8 +227,8 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
     <div class="card">
       <h2>Da ricordare <small id="remSub"></small></h2>
       <div id="rems"></div>
-      <div class="acts" style="margin-top:10px"><button class="btn ghost" id="ics">Copia compleanni per il telefono (.ics)</button></div>
-      <p class="note" id="icsNote">Incolla il testo in un file <b>compleanni.ics</b> e aprilo: il calendario del telefono ti avviserà 30 e 15 giorni prima.</p>
+      <div class="acts" style="margin-top:10px"><button class="btn ghost" id="ics">Scarica i compleanni per un altro calendario (.ics)</button></div>
+      <p class="note" id="icsNote">Per averli anche in Google Calendar o nel calendario dell’iPhone, con gli stessi avvisi.</p>
     </div>
     <div class="card">
       <h2>Turni babysitter <small id="tallySub"></small></h2>
@@ -172,6 +236,8 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
     </div>
   </aside>
 </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="evD"><form class="dlg" id="evF" method="dialog">
   <h2 id="evH">Nuovo evento</h2>
@@ -196,11 +262,14 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 
 <dialog id="setD"><div class="dlg">
   <h2>Famiglie e persone</h2>
+  <div class="fambox" id="meBox"><label class="f">Sul calendario io sono<select id="meSel"></select></label><p class="lock">Serve per il riepilogo di domani e per non ricevere il promemoria del tuo compleanno.</p></div>
   <div id="fams"></div>
   <button class="btn ghost" id="addFam">+ Aggiungi famiglia</button>
+  <div class="fambox" id="invBox" hidden><p style="margin:0;font-weight:700" id="invFor"></p><div class="codebox" id="invCode"></div><p class="lock">Valido una volta, per 14 giorni. Chi lo riceve apre il link, crea il suo account e si trova già nella famiglia giusta.</p><div class="acts"><button class="btn ghost" id="invCopy">Copia link</button><button class="btn" id="invShare">Condividi</button></div></div>
+  <div class="fambox" id="pushBox"><p style="margin:0;font-weight:700">Notifiche su questo dispositivo</p><p class="lock" id="nMsg">Compleanni, anniversari e il riepilogo di domani, ogni mattina.</p><div class="acts" style="justify-content:flex-start"><button class="btn" id="nOn">Attiva notifiche</button><button class="btn ghost" id="nTest" hidden>Invia una prova</button></div></div>
   <div class="f" style="font-weight:700;font-size:14px">Avvisami dei compleanni
     <div class="alerts" id="alerts"></div></div>
-  <div class="acts"><button class="btn" id="setClose">Fatto</button></div>
+  <div class="acts"><p class="lock sp" id="acct"></p><button class="btn ghost" id="logout">Esci</button><button class="btn" id="setClose">Fatto</button></div>
 </div></dialog>
 
 <script>
@@ -210,7 +279,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
-const uid=()=>Math.random().toString(36).slice(2,9);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
+const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 const GLONG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
@@ -242,8 +312,9 @@ const SAMPLE_EV={list:[
  {id:'e12',title:'Festa di Tommaso (compagno di Emma)',date:iso(off(today,5)),start:'16:00',end:'18:30',people:['p6']},
  {id:'e13',title:'Bollo auto',date:iso(off(today,12)),people:['p1'],rep:'y',kind:'home'}]};
 
-let FAM=structuredClone(SAMPLE_FAM),EV=structuredClone(SAMPLE_EV);
-let db=null,canWrite=true;
+let FAM={settings:{alerts:[30,15,7,1]},families:[]},EV={list:[]};
+let sb=null,DEMO=false,CIRCLE=null,ME={role:'admin',family_id:null,id:null,email:''};
+const canEdit=f=>DEMO||ME.role==='admin'||ME.family_id===f.id;
 let view=new Date(today.getFullYear(),today.getMonth(),1),sel=new Date(today);
 const loc={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let hidden=new Set(loc.get('fc-hidden',[])),mode=loc.get('fc-mode','person');
@@ -367,15 +438,31 @@ function renderTally(){
 }
 function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems();renderTally()}
 
-/* ---------- saving ---------- */
-let saving=Promise.resolve();
-function save(which){
-  loc.set('fc-fam',FAM);loc.set('fc-ev',EV);
-  if(!db||!canWrite)return;
-  const body=which==='fam'?FAM:EV;const path=which==='fam'?'cal/families':'cal/events';
-  saving=saving.then(()=>db.doc(path).set(JSON.parse(JSON.stringify(body)))).then(()=>status('Salvato, visibile a tutta la famiglia.')).catch(e=>{if(e?.code==='invalid_argument'){canWrite=false;status('Hai accesso in sola lettura: le modifiche restano su questo dispositivo.')}else status('Non salvato online, riprova tra poco.')});
-}
+/* ---------- salvataggio ---------- */
 function status(t){$('#status').textContent=t}
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
+const demoSave=()=>loc.set('fc-demo-data',{FAM,EV});
+const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver||null,items:e.items||[]});
+const memRow=(m,f)=>({id:m.id,circle_id:CIRCLE,family_id:f.id,name:m.name.trim()||'Senza nome',color:m.color,bday:m.bday||null,kid:!!m.kid});
+async function run(q,okMsg){
+  if(DEMO){demoSave();return true}
+  const {error}=await q;
+  if(error){console.error(error);toast(/row-level|permission/i.test(error.message)?'Non hai il permesso per questa modifica.':navigator.onLine?'Non salvato: '+error.message:'Sei offline: modifica non salvata.');scheduleLoad(0);return false}
+  if(okMsg)toast(okMsg);return true;
+}
+const store={
+  saveEvent:e=>run(DEMO?0:sb.from('events').upsert(evRow(e))),
+  deleteEvent:id=>run(DEMO?0:sb.from('events').delete().eq('id',id)),
+  saveFamily:f=>run(DEMO?0:sb.from('families').update({name:f.name.trim()||'Famiglia',color:f.color}).eq('id',f.id)),
+  addFamily:f=>run(DEMO?0:sb.from('families').insert({id:f.id,circle_id:CIRCLE,name:f.name,color:f.color})),
+  deleteFamily:id=>run(DEMO?0:sb.from('families').delete().eq('id',id)),
+  saveMember:(m,f)=>run(DEMO?0:sb.from('members').upsert(memRow(m,f))),
+  deleteMember:id=>run(DEMO?0:sb.from('members').delete().eq('id',id)),
+  saveGift:(id,t)=>run(DEMO?0:sb.from('gift_notes').upsert({user_id:ME.id,member_id:id,text:t||''})),
+  saveAlerts:a=>run(DEMO?0:sb.from('circles').update({alerts:a}).eq('id',CIRCLE)),
+  async linkMe(id){if(DEMO)return;await sb.from('members').update({user_id:null}).eq('user_id',ME.id);if(id)await run(sb.from('members').update({user_id:ME.id}).eq('id',id),'Fatto!');scheduleLoad(0)},
+};
 
 /* ---------- event dialog ---------- */
 let editing=null,draftItems=[];
@@ -411,18 +498,24 @@ $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   if(!e.title||!e.date)return;
   EV.list=EV.list.filter(x=>x.id!==e.id).concat(e);
   sel=parse(e.date);view=new Date(sel.getFullYear(),sel.getMonth(),1);
-  $('#evD').close();save('ev');render();
+  $('#evD').close();render();store.saveEvent(e);
 });
 $('#eCancel').onclick=()=>$('#evD').close();
-$('#eDel').onclick=()=>{EV.list=EV.list.filter(x=>x.id!==editing);$('#evD').close();save('ev');render()};
+$('#eDel').onclick=()=>{const id=editing;EV.list=EV.list.filter(x=>x.id!==id);$('#evD').close();render();store.deleteEvent(id)};
 
 /* ---------- families dialog ---------- */
 const PALETTE=['#3b6cff','#e8459b','#f2a900','#8a5cf6','#00a6d6','#ff5c7a','#14a37f','#ff7a45','#5b6b7a'];
 function renderFams(){
   $('#fams').innerHTML=FAM.families.map(f=>`<div class="fambox" data-f="${esc(f.id)}">
-    <div class="famhead"><input type="color" data-k="fcolor" value="${esc(f.color)}" aria-label="Colore famiglia"><input type="text" data-k="fname" value="${esc(f.name)}" aria-label="Nome famiglia"><button class="x" data-k="fdel" aria-label="Elimina famiglia">×</button></div>
-    ${f.members.map(m=>`<div class="mem" data-m="${esc(m.id)}"><input type="color" data-k="color" value="${esc(m.color)}" aria-label="Colore di ${esc(m.name)}"><input type="text" data-k="name" value="${esc(m.name)}" aria-label="Nome"><input type="date" data-k="bday" value="${esc(m.bday||'')}" aria-label="Compleanno"><label><input type="checkbox" data-k="kid" ${m.kid?'checked':''}>bimbo</label><button class="x" data-k="mdel" aria-label="Togli ${esc(m.name)}">×</button><input type="text" class="gift" data-k="gifts" value="${esc(m.gifts||'')}" placeholder="Idee regalo per ${esc(m.name)} (annotale durante l\u2019anno)" aria-label="Idee regalo"></div>`).join('')}
-    <button class="btn ghost" data-k="madd" style="align-self:flex-start">+ Persona</button></div>`).join('');
+    <div class="famhead"><input type="color" data-k="fcolor" value="${esc(f.color)}" aria-label="Colore famiglia" ${canEdit(f)?'':'disabled'}><input type="text" data-k="fname" value="${esc(f.name)}" aria-label="Nome famiglia" ${canEdit(f)?'':'disabled'}>${DEMO||ME.role==='admin'?'<button class="x" data-k="fdel" aria-label="Elimina famiglia">×</button>':'<span></span>'}</div>
+    ${f.members.map(m=>`<div class="mem" data-m="${esc(m.id)}"><input type="color" data-k="color" value="${esc(m.color)}" aria-label="Colore di ${esc(m.name)}" ${canEdit(f)?'':'disabled'}><input type="text" data-k="name" value="${esc(m.name)}" aria-label="Nome" ${canEdit(f)?'':'disabled'}><input type="date" data-k="bday" value="${esc(m.bday||'')}" aria-label="Compleanno" ${canEdit(f)?'':'disabled'}><label><input type="checkbox" data-k="kid" ${m.kid?'checked':''} ${canEdit(f)?'':'disabled'}>bimbo</label>${canEdit(f)?`<button class="x" data-k="mdel" aria-label="Togli ${esc(m.name)}">×</button>`:'<span></span>'}<input type="text" class="gift" data-k="gifts" value="${esc(m.gifts||'')}" placeholder="Idee regalo per ${esc(m.name)} (solo tu le vedi)" aria-label="Idee regalo"></div>`).join('')}
+    ${canEdit(f)?`<div class="acts" style="justify-content:flex-start"><button class="btn ghost" data-k="madd">+ Persona</button>${DEMO?'':`<button class="btn ghost" data-k="inv">Invita in ${esc(f.name)}</button>`}</div>`:'<p class="lock">Solo chi fa parte di questa famiglia può modificarla. Le idee regalo sono tue e restano private.</p>'}</div>`).join('');
+  $('#addFam').hidden=!(DEMO||ME.role==='admin');
+  $('#meBox').hidden=DEMO;
+  $('#meSel').innerHTML='<option value="">Non sono in elenco</option>'+FAM.families.filter(f=>f.id===ME.family_id||ME.role==='admin').flatMap(f=>f.members).map(m=>`<option value="${esc(m.id)}" ${m.user_id===ME.id?'selected':''}>${esc(m.name)}</option>`).join('');
+  $('#acct').textContent=DEMO?'Modalità demo':'Accesso come '+ME.email;
+  $('#logout').textContent=DEMO?'Esci dalla demo':'Esci';
+  pushUI();
   $('#alerts').innerHTML=[60,30,15,7,3,1,0].map(n=>`<label class="chip" style="--c:var(--band);background:transparent;border:1.5px solid var(--rule);color:var(--ink)"><input type="checkbox" data-al="${n}" ${(FAM.settings.alerts||[]).includes(n)?'checked':''}>${n===0?'il giorno stesso':n===1?'1 giorno prima':n+' giorni prima'}</label>`).join('');
 }
 $('#fams').addEventListener('input',ev=>{const t=ev.target,k=t.dataset.k;if(!k)return;
@@ -430,17 +523,23 @@ $('#fams').addEventListener('input',ev=>{const t=ev.target,k=t.dataset.k;if(!k)r
   if(k==='fname')f.name=t.value;else if(k==='fcolor')f.color=t.value;
   else{const m=f.members.find(x=>x.id===t.closest('[data-m]').dataset.m);m[k]=t.type==='checkbox'?t.checked:t.value}
   render();});
-$('#fams').addEventListener('change',()=>save('fam'));
+$('#fams').addEventListener('change',ev=>{const t=ev.target,k=t.dataset.k;if(!k)return;
+  const f=FAM.families.find(x=>x.id===t.closest('[data-f]').dataset.f);
+  if(k==='fname'||k==='fcolor'){store.saveFamily(f);return}
+  const m=f.members.find(x=>x.id===t.closest('[data-m]').dataset.m);
+  if(k==='gifts')store.saveGift(m.id,m.gifts);else store.saveMember(m,f)});
+$('#meSel').addEventListener('change',ev=>store.linkMe(ev.target.value));
 $('#fams').addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const k=t.dataset.k;
   const f=FAM.families.find(x=>x.id===t.closest('[data-f]').dataset.f);
-  if(k==='madd'){const used=people().length;f.members.push({id:uid(),name:'Nuova persona',color:PALETTE[used%PALETTE.length],bday:''})}
-  if(k==='mdel'){const id=t.closest('[data-m]').dataset.m;f.members=f.members.filter(m=>m.id!==id)}
-  if(k==='fdel'){if(t.dataset.sure){FAM.families=FAM.families.filter(x=>x!==f)}else{t.dataset.sure=1;t.textContent='sicuro?';t.style.width='auto';t.style.padding='0 8px';return}}
-  save('fam');renderFams();render();});
-$('#addFam').onclick=()=>{FAM.families.push({id:uid(),name:'Nuova famiglia',color:PALETTE[FAM.families.length%PALETTE.length],members:[]});save('fam');renderFams();render()};
-$('#alerts').addEventListener('change',()=>{FAM.settings.alerts=[...document.querySelectorAll('#alerts input:checked')].map(i=>+i.dataset.al);save('fam');render()});
+  if(k==='inv'){invite(f);return}
+  if(k==='madd'){const used=people().length;const m={id:uid(),name:'Nuova persona',color:PALETTE[used%PALETTE.length],bday:''};f.members.push(m);store.saveMember(m,f)}
+  if(k==='mdel'){const id=t.closest('[data-m]').dataset.m;if(!t.dataset.sure){t.dataset.sure=1;t.textContent='ok?';return}f.members=f.members.filter(m=>m.id!==id);store.deleteMember(id)}
+  if(k==='fdel'){if(t.dataset.sure){FAM.families=FAM.families.filter(x=>x!==f);store.deleteFamily(f.id)}else{t.dataset.sure=1;t.textContent='sicuro?';t.style.width='auto';t.style.padding='0 8px';return}}
+  renderFams();render();});
+$('#addFam').onclick=()=>{const FPAL=['#14a37f','#5b6b7a','#ff7a45','#8a5cf6'];const f={id:uid(),name:'Nuova famiglia',color:FPAL[FAM.families.length%FPAL.length],members:[]};FAM.families.push(f);store.addFamily(f);renderFams();render()};
+$('#alerts').addEventListener('change',()=>{FAM.settings.alerts=[...document.querySelectorAll('#alerts input:checked')].map(i=>+i.dataset.al);store.saveAlerts(FAM.settings.alerts);render()});
 $('#setBtn').onclick=()=>{renderFams();$('#setD').showModal()};
-$('#setClose').onclick=()=>$('#setD').close();
+$('#setClose').onclick=()=>{$('#setD').close();$('#invBox').hidden=true};
 
 /* ---------- main events ---------- */
 $('#who').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
@@ -456,7 +555,7 @@ $('#grid').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');i
   if(+d===+sel&&!eventsOn(d).length&&!bdays(d).length){openEv(null,d);return}
   sel=d;if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);renderGrid();renderDay();
   if(matchMedia('(max-width:900px)').matches)$('#dayT').scrollIntoView({behavior:'smooth',block:'start'})});
-$('#dayList').addEventListener('change',ev=>{const c=ev.target.closest('[data-it]');if(!c)return;const [eid,iid]=c.dataset.it.split('|');const e=EV.list.find(x=>x.id===eid);const it=e?.items?.find(x=>x.id===iid);if(!it)return;it.done=c.checked;save('ev');render()});
+$('#dayList').addEventListener('change',ev=>{const c=ev.target.closest('[data-it]');if(!c)return;const [eid,iid]=c.dataset.it.split('|');const e=EV.list.find(x=>x.id===eid);const it=e?.items?.find(x=>x.id===iid);if(!it)return;it.done=c.checked;render();store.saveEvent(e)});
 for(const id of ['#dayList','#agenda'])$(id).addEventListener('click',ev=>{if(ev.target.closest('.items'))return;const li=ev.target.closest('[data-e]');if(li)openEv(EV.list.find(e=>e.id===li.dataset.e))});
 $('#addEv').onclick=()=>openEv(null,sel);
 $('#addDay').onclick=()=>openEv(null,sel);
@@ -471,25 +570,145 @@ function ics(){
     L.push('END:VEVENT')}
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
-$('#ics').onclick=async()=>{try{await navigator.clipboard.writeText(ics());$('#ics').textContent='Copiato!'}catch{$('#icsNote').textContent='Il browser non permette di copiare qui: chiedi a Claude di inserire i compleanni nel tuo Google Calendar.'}};
+$('#ics').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));a.download='compleanni.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 
-render();
+/* ---------- schermate ---------- */
+function screen(name){for(const id of ['gate','onb','appview'])$('#'+id).hidden=id!==name;$('#demoNote').hidden=!DEMO}
+const qs=new URLSearchParams(location.search);
+if(qs.get('invito')){try{sessionStorage.setItem('fc-invito',qs.get('invito'))}catch{}history.replaceState(null,'',location.pathname)}
+const pendingCode=()=>{try{return sessionStorage.getItem('fc-invito')||''}catch{return ''}};
 
-/* ---------- shared storage ---------- */
-const lf=loc.get('fc-fam',null),le=loc.get('fc-ev',null);
-if(lf?.families)FAM=lf;if(le?.list)EV=le;if(!FAM.settings)FAM.settings={alerts:[30,15,7,1]};
-render();
-(async()=>{
-  try{db=await window.claude?.use?.('db')}catch{db=null}
-  if(!db){status('Salvato solo su questo dispositivo.');return}
-  try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;if(w===false){canWrite=false}}catch{}
-  const timer=setTimeout(()=>status('Il calendario condiviso non risponde ancora, mostro la copia locale.'),10000);
-  const sub=(path,apply)=>db.doc(path).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);
-    if(s.exists){const d=s.data();if(apply(d)){loc.set('fc-fam',FAM);loc.set('fc-ev',EV);render()}}
-    status(canWrite?'Condiviso con chi ha il link.':'Sola lettura: chiedi a chi l’ha creato di darti accesso da Collaboratore.')},()=>{clearTimeout(timer);status('Calendario condiviso non raggiungibile ora.')});
-  sub('cal/families',d=>{if(!Array.isArray(d?.families))return false;FAM={settings:{alerts:[30,15,7,1],...(d.settings||{})},families:d.families};return true});
-  sub('cal/events',d=>{if(!Array.isArray(d?.list))return false;EV={list:d.list};return true});
-})();
+/* ---------- demo ---------- */
+function startDemo(){
+  DEMO=true;loc.set('fc-demo',true);
+  const d=loc.get('fc-demo-data',null);
+  FAM=d?.FAM?.families?d.FAM:structuredClone(SAMPLE_FAM);EV=d?.EV?.list?d.EV:structuredClone(SAMPLE_EV);
+  screen('appview');render();
+}
+
+/* ---------- supabase ---------- */
+function loadLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>ko(new Error('Libreria non caricata'));document.head.append(s)})}
+let loadT=null,channel=null;
+function scheduleLoad(ms=400){clearTimeout(loadT);loadT=setTimeout(()=>load().catch(e=>{console.error(e);status('Non riesco ad aggiornare: sei offline?')}),ms)}
+async function load(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){screen('gate');return}
+  ME.id=session.user.id;ME.email=session.user.email||'';
+  const cu=await sb.from('circle_users').select('circle_id,family_id,role,user_id').eq('user_id',ME.id).order('joined_at');
+  if(cu.error)throw cu.error;
+  if(!cu.data.length){screen('onb');if(pendingCode())$('#jCode').value=pendingCode();return}
+  const mine=cu.data[0];CIRCLE=mine.circle_id;ME.role=mine.role;ME.family_id=mine.family_id;
+  if(pendingCode()){try{sessionStorage.removeItem('fc-invito')}catch{}toast('Fai già parte di un calendario di famiglia.')}
+  const [c,f,m,e,g]=await Promise.all([
+    sb.from('circles').select('alerts').eq('id',CIRCLE).single(),
+    sb.from('families').select('id,name,color,sort,created_at').eq('circle_id',CIRCLE).order('sort').order('created_at'),
+    sb.from('members').select('id,family_id,name,color,bday,kid,user_id,sort,created_at').eq('circle_id',CIRCLE).order('sort').order('created_at'),
+    sb.from('events').select('*').eq('circle_id',CIRCLE),
+    sb.from('gift_notes').select('member_id,text').eq('user_id',ME.id)]);
+  for(const r of [c,f,m,e,g])if(r.error)throw r.error;
+  const gifts=Object.fromEntries(g.data.map(x=>[x.member_id,x.text]));
+  FAM={settings:{alerts:c.data.alerts||[30,15,7,1]},families:f.data.map(x=>({id:x.id,name:x.name,color:x.color,members:m.data.filter(p=>p.family_id===x.id).map(p=>({id:p.id,name:p.name,color:p.color,bday:p.bday||'',kid:p.kid,user_id:p.user_id,gifts:gifts[p.id]||''}))}))};
+  EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver||'',items:r.items||[]}))};
+  loc.set('fc-cache',{FAM,EV,CIRCLE,ME});
+  screen('appview');render();status('Aggiornato alle '+new Date().toTimeString().slice(0,5)+'.');
+  if($('#setD').open&&!$('#setD').contains(document.activeElement))renderFams();
+  if(!channel){
+    channel=sb.channel('cerchia-'+CIRCLE);
+    for(const t of ['events','members','families'])channel.on('postgres_changes',{event:'*',schema:'public',table:t,filter:'circle_id=eq.'+CIRCLE},()=>scheduleLoad());
+    channel.on('postgres_changes',{event:'*',schema:'public',table:'circles',filter:'id=eq.'+CIRCLE},()=>scheduleLoad()).subscribe();
+  }
+}
+async function boot(){
+  if(qs.has('demo')||loc.get('fc-demo',false)){startDemo();return}
+  const cache=loc.get('fc-cache',null);
+  if(cache?.FAM){({FAM,EV,CIRCLE}=cache);ME={...ME,...cache.ME};screen('appview');render();status('Copia salvata su questo telefono, sto aggiornando…')}
+  try{await loadLib()}catch{if(!cache)screen('gate');$('#gMsg').textContent='Sei offline: riapri l’app quando hai connessione.';return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){channel=null;screen('gate')}});
+  scheduleLoad(0);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sb&&!DEMO)scheduleLoad(200)});
+
+/* ---------- accesso ---------- */
+let signUp=false;
+function setTab(up){signUp=up;$('#tIn').setAttribute('aria-pressed',!up);$('#tUp').setAttribute('aria-pressed',up);$('#gGo').textContent=up?'Crea account':'Accedi';$('#gPass').autocomplete=up?'new-password':'current-password';$('#gMsg').textContent=''}
+$('#tIn').onclick=()=>setTab(false);$('#tUp').onclick=()=>setTab(true);
+$('#gForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('#gMsg');m.className='msg';m.textContent='Un attimo…';
+  if(!sb){try{await loadLib();sb=window.supabase.createClient(SB_URL,SB_KEY)}catch{m.textContent='Sei offline.';return}}
+  const email=$('#gEmail').value.trim(),password=$('#gPass').value;
+  const {data,error}=signUp?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(error){m.textContent=/invalid login/i.test(error.message)?'Email o password sbagliate.':/already registered/i.test(error.message)?'Questa email ha già un account: usa Accedi.':error.message;return}
+  if(signUp&&!data.session){m.className='msg ok';m.textContent='Account creato: conferma dalla mail che ti è arrivata, poi accedi.';setTab(false);return}
+  m.textContent='';scheduleLoad(0)});
+$('#gDemo').onclick=()=>startDemo();
+
+/* ---------- prima volta: invito o nuovo calendario ---------- */
+$('#jForm').addEventListener('submit',async ev=>{ev.preventDefault();const {error}=await sb.rpc('join_circle',{p_code:$('#jCode').value});
+  if(error){$('#oMsg').textContent=/non valido|scaduto/i.test(error.message)?'Codice non valido o già usato. Chiedine uno nuovo.':error.message;return}
+  try{sessionStorage.removeItem('fc-invito')}catch{}toast('Benvenuto in famiglia!');scheduleLoad(0)});
+$('#cForm').addEventListener('submit',async ev=>{ev.preventDefault();const {error}=await sb.rpc('create_circle',{p_name:'Calendario di famiglia',p_family:$('#cFam').value.trim(),p_color:$('#cColor').value});
+  if(error){$('#oMsg').textContent=error.message;return}
+  toast('Calendario creato! Aggiungi le persone da "Famiglie".');await load();renderFams();$('#setD').showModal()});
+$('#oOut').onclick=()=>sb.auth.signOut();
+
+/* ---------- inviti ---------- */
+let invLink='';
+async function invite(f){const {data,error}=await sb.rpc('create_invite',{p_circle:CIRCLE,p_family:f.id});
+  if(error){toast('Non puoi invitare in questa famiglia.');return}
+  invLink=location.origin+'/?invito='+data;$('#invFor').textContent='Codice per entrare in '+f.name;$('#invCode').textContent=data;$('#invBox').hidden=false;$('#invShare').hidden=!navigator.share;$('#invBox').scrollIntoView({behavior:'smooth',block:'center'})}
+$('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(invLink);toast('Link copiato')}catch{toast('Copia il codice a mano: '+$('#invCode').textContent)}};
+$('#invShare').onclick=()=>navigator.share({title:'Calendario di famiglia',text:'Entra nel nostro calendario di famiglia: apri il link, crea il tuo account e sei dentro. Codice: '+$('#invCode').textContent,url:invLink}).catch(()=>{});
+
+/* ---------- uscita ---------- */
+$('#logout').onclick=async()=>{
+  $('#setD').close();
+  if(DEMO){DEMO=false;loc.set('fc-demo',false);FAM={settings:{alerts:[30,15,7,1]},families:[]};EV={list:[]};if(!sb){await boot();return}scheduleLoad(0);return}
+  try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager?.getSubscription();if(sub){await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch{}
+  try{localStorage.removeItem('fc-cache')}catch{}
+  if(channel){sb.removeChannel(channel);channel=null}
+  await sb.auth.signOut();
+};
+
+/* ---------- notifiche push ---------- */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function pushUI(){
+  const box=$('#pushBox');box.hidden=DEMO;if(DEMO)return;
+  const msg=$('#nMsg'),on=$('#nOn'),test=$('#nTest');
+  if(!pushOK()){on.hidden=true;test.hidden=true;msg.textContent=isIOS&&!standalone?'Su iPhone le notifiche funzionano solo dall’app installata: tocca Condividi, poi «Aggiungi alla schermata Home», e apri il calendario da lì.':'Questo browser non supporta le notifiche.';return}
+  let sub=null;try{sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription()}catch{}
+  const active=sub&&Notification.permission==='granted';
+  on.hidden=!!active;test.hidden=!active;
+  msg.textContent=Notification.permission==='denied'?'Hai bloccato le notifiche: riattivale dalle impostazioni del telefono per questa app.':active?'Attive su questo dispositivo. Arrivano ogni mattina verso le 8.':'Compleanni, anniversari e il riepilogo di domani, ogni mattina.';
+}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+$('#nOn').onclick=async()=>{
+  try{
+    if(await Notification.requestPermission()!=='granted'){pushUI();return}
+    const reg=await navigator.serviceWorker.ready;
+    const {data,error}=await sb.from('app_public').select('value').eq('name','vapid_public').single();if(error)throw error;
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.value)});
+    const j=sub.toJSON();
+    if(await run(sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id}),'Notifiche attivate!'))pushUI();
+  }catch(e){console.error(e);toast('Non riesco ad attivare le notifiche: '+e.message)}
+};
+$('#nTest').onclick=async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(SB_URL+'/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:'{"action":"test"}'}).then(r=>r.json()).catch(()=>({error:'offline'}));
+  toast(r.sent?'Inviata! Dovrebbe arrivare tra pochi secondi.':'Non inviata: '+(r.error||'errore'));
+};
+
+/* ---------- installazione ---------- */
+let deferred=null;
+function instUI(text,btn){if(standalone||loc.get('fc-inst-no',0)>Date.now())return;$('#instTxt').textContent=text;$('#instBtn').hidden=!btn;$('#inst').hidden=false}
+window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();deferred=ev;instUI('Installa il calendario sul telefono: si apre come un’app e ti manda le notifiche.',true)});
+$('#instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#inst').hidden=true};
+$('#instX').onclick=()=>{$('#inst').hidden=true;loc.set('fc-inst-no',Date.now()+14*864e5)};
+if(isIOS&&!standalone)instUI('Per installarlo su iPhone: tocca Condividi, poi «Aggiungi alla schermata Home». Così ricevi anche le notifiche.',false);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('SW',e));
+
+boot();
 }
 </script>
 </body>

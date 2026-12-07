@@ -1,58 +1,56 @@
 # Calendario di famiglia
 
-Calendario condiviso per più nuclei familiari: ogni famiglia ha i suoi componenti e ognuno sceglie di quali persone vedere gli impegni.
+Web app installabile (iPhone e Android) per il calendario condiviso di più famiglie: impegni di tutti, chi accompagna i bimbi, compleanni con promemoria simpatici e notifiche push.
 
 ## Funzioni
 
-- **Famiglie e persone**: nome, colore, data di compleanno, segno "bimbo".
-- **Filtro persone**: si mostrano o si nascondono gli impegni di una persona o di un'intera famiglia (la scelta resta salvata sul dispositivo).
+- **Cerchia di famiglie**: un calendario condiviso tra più nuclei; ognuno entra con il proprio account e un codice invito.
+- **Permessi**: ognuno modifica le persone della propria famiglia; gli eventi sono condivisi; le idee regalo sono private.
+- **Filtro persone**: si mostrano o si nascondono gli impegni di una persona o di un'intera famiglia.
 - **Colori**: per persona, per famiglia, oppure personalizzato sul singolo evento.
-- **Eventi**: orario, persone coinvolte, ripetizione (settimanale, mensile, annuale), tipo (impegno, anniversario, scuola), note.
-- **Promemoria compleanni e anniversari**: conto alla rovescia con messaggi simpatici e idee regalo per età (avvisi configurabili: 60, 30, 15, 7, 3, 1 giorno prima o il giorno stesso).
-- **Chi accompagna**: per ogni evento si indica chi accompagna o chi se ne occupa; avviso se un impegno di un bambino non ha nessuno.
+- **Eventi**: orario, persone, ripetizione (settimanale, mensile, annuale), tipo (impegno, ricorrenza, scuola, casa, babysitter), note.
+- **Chi accompagna**: avviso se un impegno di un bambino non ha nessuno.
 - **Cose da portare o da fare**: lista con responsabile, da spuntare dalla vista del giorno.
-- **Turni babysitter**: conteggio annuale di chi ha tenuto i bimbi.
-- **Idee regalo** salvate per ogni persona e riproposte nei promemoria.
-- **Impegni sovrapposti**: segnala quando la stessa persona ha due impegni nello stesso orario.
-- **Esportazione .ics** dei compleanni con avvisi, da importare nel calendario del telefono.
+- **Turni babysitter**: conteggio annuale.
+- **Promemoria compleanni e anniversari**: con messaggi simpatici, idee regalo per età e le tue idee salvate.
+- **Notifiche push** ogni mattina: compleanni (a 60/30/15/7/3/1 giorni o il giorno stesso, a scelta), anniversari, riepilogo degli impegni di domani.
+- **Funziona offline** con l'ultima copia scaricata; si aggiorna in tempo reale tra i telefoni.
+- **Demo** senza account: `/?demo`.
 
-## Struttura
-
-```
-index.html        L'app completa (HTML, CSS e JavaScript in un unico file)
-docs/roadmap.md   Prossimi passi e idee
-tests/smoke.cjs   Test automatico dell'interfaccia
-CHANGELOG.md      Storico delle versioni
-.github/          Istruzioni per Copilot e workflow di rilascio
-```
-
-## Rilasci
-
-Le versioni si pubblicano aggiornando il `CHANGELOG.md`: a ogni push su `main`, se la versione in cima non ha ancora un tag, viene creata la Release GitHub con le relative note.
-
-## Provarla in locale
-
-Basta aprire `index.html` nel browser. Senza connessione al database condiviso i dati restano nel browser (localStorage).
-
-## Test
+## Architettura
 
 ```
-node tests/smoke.cjs
+web/                     La web app pubblicata (Cloudflare Pages, cartella di output)
+  index.html             App completa: HTML, CSS e JavaScript inline
+  sw.js                  Service worker: cache offline e notifiche push
+  manifest.webmanifest   Installazione su telefono
+  icons/                 Icone dell'app
+  _headers               Intestazioni HTTP per Cloudflare Pages
+supabase/
+  migrations/            Schema del database, permessi (RLS), invio giornaliero (pg_cron)
+  functions/push/        Funzione che calcola e invia le notifiche
+tests/smoke.cjs          Test automatico dell'interfaccia (modalità demo)
+docs/                    Roadmap e guida di pubblicazione
 ```
 
-Richiede Playwright con Chromium. Controlla errori JavaScript, layout a 390px e 1280px, salvataggio eventi, accompagnatore, lista delle cose da portare e filtro persone.
+- **Dati e accessi**: Supabase (progetto `calendario-famiglia`, regione Francoforte). Login con email e password.
+- **Notifiche**: chiavi VAPID generate e conservate sul server; `pg_cron` chiama la funzione `push` ogni giorno alle 07:00 UTC.
+- **Hosting**: Cloudflare Pages, pubblicazione automatica a ogni push su `main`.
+
+## Sviluppo
+
+```
+node tests/smoke.cjs     # richiede Playwright con Chromium
+```
+
+Per provarla in locale servi la cartella `web/` con un server qualsiasi (es. `npx serve web`) e apri `http://localhost:3000/?demo`.
+
+Le modifiche al database vanno in un nuovo file in `supabase/migrations/`; quelle alla funzione in `supabase/functions/push/`.
 
 ## Versioni
 
-Le versioni si pubblicano aggiornando `CHANGELOG.md`: a ogni push su `main` il workflow `.github/workflows/release.yml` legge l'ultima versione (`## x.y.z`) e, se il tag `vx.y.z` non esiste, crea tag e Release con le note di quella sezione.
+Le versioni si pubblicano aggiornando `CHANGELOG.md`: a ogni push su `main` il workflow `.github/workflows/release.yml` legge l'ultima versione (`## x.y.z`) e, se il tag `vx.y.z` non esiste, crea tag e Release con le note di quella sezione. Ricorda di aggiornare anche `VERSION` in `web/sw.js`.
 
-## Dati
+## Pubblicazione
 
-Quando è pubblicata come artifact di Claude, l'app salva due documenti nel database condiviso:
-
-| Documento      | Contenuto                                         |
-|----------------|---------------------------------------------------|
-| `cal/families` | `settings.alerts` e l'elenco `families` con i componenti |
-| `cal/events`   | `list`, l'elenco degli eventi                     |
-
-Versione pubblicata: https://claude.ai/artifact/VtU5BoZVrLcqBZ5HbFb9ZX
+Vedi [docs/pubblicazione.md](docs/pubblicazione.md).

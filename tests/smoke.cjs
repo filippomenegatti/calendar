@@ -1,8 +1,21 @@
 // Test rapido: apre index.html, controlla errori, larghezza e le funzioni principali.
-// Uso: node tests/smoke.cjs   (richiede Playwright con Chromium)
+// Uso: node tests/smoke.cjs   (richiede Playwright con Chromium). Prova la modalità demo di web/index.html.
 const { chromium } = require('playwright');
 const path = require('path');
-const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const http = require('http');
+const fs = require('fs');
+// Piccolo server locale per la cartella web/ (serve http per il service worker)
+const root = path.resolve(__dirname, '..', 'web');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  let f = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+}).listen(0);
+const url = () => `http://localhost:${server.address().port}/?demo`;
 const fail = [];
 const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (!ok) fail.push(msg); };
 
@@ -12,7 +25,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(url);
+    await page.goto(url());
     await page.waitForTimeout(500);
     check(errors.length === 0, `${width}px: nessun errore JavaScript ${errors.join(' | ')}`);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -30,12 +43,12 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     await page.fill('#eItems input[data-ik="0"]', 'Libretto vaccini');
     await page.selectOption('#eDriver', { label: 'Sara' });
     await page.click('#eSave');
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-ev')).list.find(e => e.title === 'Pediatra Emma'));
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.find(e => e.title === 'Pediatra Emma'));
     check(saved && saved.driver === 'p4' && saved.items[0].t === 'Libretto vaccini', 'evento salvato con accompagnatore e voce');
 
     // Spunta una voce dalla lista del giorno
     await page.locator('#dayList [data-it]').first().check();
-    const done = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-ev')).list.find(e => e.title === 'Pediatra Emma').items[0].done);
+    const done = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.find(e => e.title === 'Pediatra Emma').items[0].done);
     check(done === true, 'voce spuntata e salvata');
 
     // Nascondere una persona toglie i suoi eventi
@@ -43,9 +56,16 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     await page.click('.chip[data-p="p3"]');
     const after = await page.locator('#agenda li').count();
     check(after < before, 'filtro persone nasconde gli eventi');
+
+    // Web app: manifest e service worker
+    const mf = await page.evaluate(() => fetch('/manifest.webmanifest').then(r => r.json()));
+    check(mf.display === 'standalone' && mf.icons.length >= 3, 'manifest valido con icone');
+    const swOk = await page.evaluate(() => navigator.serviceWorker.ready.then(r => !!r.active));
+    check(swOk, "service worker attivo");
     await page.close();
   }
   await browser.close();
+  server.close();
   if (fail.length) { console.log(`\n${fail.length} controlli falliti`); process.exit(1); }
   console.log('\nTutti i controlli superati');
 })();

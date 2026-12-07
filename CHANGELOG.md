@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-12-07)
+
+- Web app installabile su iPhone e Android: icona, schermo intero, funzionamento offline.
+- Account con email e password; dati condivisi su Supabase con aggiornamento in tempo reale.
+- Cerchia di famiglie con codici invito; ognuno modifica solo la propria famiglia.
+- Idee regalo private per ogni utente.
+- Notifiche push ogni mattina: compleanni, anniversari, riepilogo degli impegni di domani.
+- "Sul calendario io sono": collega l'account alla propria persona.
+- Esportazione dei compleanni come file .ics scaricabile.
+- Modalità demo senza account (`/?demo`).
+
 ## 0.2.0 (2026-12-07)
 
 - Eventi: campo "Chi accompagna / chi se ne occupa", con avviso quando un impegno di un bambino non ha accompagnatore.
