@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (2026-12-07)
+
+- Nome breve "Calendario" sotto l'icona, per non vederlo tagliato.
+
 ## 0.6.0 (2026-12-07)
 
 - Nuovo nome: "Calendario famiglia".
