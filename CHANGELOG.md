@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-07)
+
+- Corretto: dopo l'accesso la schermata di benvenuto restava nascosta sotto quella di login.
+- Corretto: il banner "Installa" compariva anche quando non serviva.
+
 ## 0.3.0 (2026-12-07)
 
 - Web app installabile su iPhone e Android: icona, schermo intero, funzionamento offline.

@@ -30,6 +30,8 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     check(errors.length === 0, `${width}px: nessun errore JavaScript ${errors.join(' | ')}`);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     check(sw <= width, `${width}px: nessuno scroll orizzontale (${sw}px)`);
+    const shown = await page.evaluate(() => ['gate', 'onb', 'appview'].filter(id => getComputedStyle(document.getElementById(id)).display !== 'none'));
+    check(shown.length === 1 && shown[0] === 'appview', `${width}px: si vede solo il calendario (${shown})`);
     if (width !== 1280) { await page.close(); continue; }
 
     check(await page.locator('#rems .rem').count() > 0, 'promemoria compleanni presenti');
