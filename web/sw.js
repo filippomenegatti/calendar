@@ -1,6 +1,6 @@
 // Service worker del Calendario di famiglia: funzionamento offline e notifiche push.
 // Cambia VERSION a ogni rilascio per aggiornare la cache.
-const VERSION = 'v0.7.0';
+const VERSION = 'v0.7.1';
 const CACHE = 'calendario-' + VERSION;
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];

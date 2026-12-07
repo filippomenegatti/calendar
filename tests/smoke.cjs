@@ -69,6 +69,13 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     check(sh && sh.type_id === 't3', 'turno salvato');
     await page.click('#shClose');
     check(await page.locator(`#grid [data-d="${dKey}"] .sh`).count() > 0, 'turno visibile nel calendario');
+    await page.click('#shBtn');
+    await page.locator('label:has(#shShow)').click();
+    await page.click('#shClose');
+    check(await page.locator('#grid .sh').count() === 0, 'turni nascosti con il flag');
+    await page.click('#shBtn');
+    await page.locator('label:has(#shShow)').click();
+    await page.click('#shClose');
 
     // Nascondere una persona toglie i suoi eventi
     const before = await page.locator('#agenda li').count();

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 (2026-12-07)
+
+- Turni senza orari: basta nome e sigla.
+- Il colore dei turni è quello della persona (o della famiglia, se i colori sono "per famiglia").
+- Nella finestra Turni c'è "Mostra i turni nel calendario" per farli vedere o nasconderli nel calendario principale.
+- Tolto l'avviso "di turno" sugli impegni, che dipendeva dagli orari.
+
 ## 0.7.0 (2026-12-07)
 
 - Turni di lavoro: nuovo pulsante "Turni" per segnare mattina, pomeriggio, notte, smonto e riposo toccando i giorni del mese.
