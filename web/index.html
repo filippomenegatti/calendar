@@ -863,7 +863,7 @@ function startDemo(){
 }
 
 /* ---------- supabase ---------- */
-function loadLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>ko(new Error('Libreria non caricata'));document.head.append(s)})}
+function loadLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?sri=1';s.integrity='sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>ko(new Error('Libreria non caricata'));document.head.append(s)})}
 let loadT=null,channel=null;
 function scheduleLoad(ms=400){clearTimeout(loadT);loadT=setTimeout(()=>load().catch(e=>{console.error(e);status('Non riesco ad aggiornare: sei offline?')}),ms)}
 async function load(){

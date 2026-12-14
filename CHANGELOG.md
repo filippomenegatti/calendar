@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2 (2026-12-14)
+
+- Sicurezza: la libreria Supabase scaricata dal CDN viene verificata con un hash di integrità (SRI); se il file venisse alterato non viene eseguito.
+
 ## 0.10.1 (2026-12-07)
 
 - Su telefono ogni famiglia sta sulla sua riga, senza scorrere di lato.

@@ -1,9 +1,9 @@
 // Service worker del Calendario di famiglia: funzionamento offline e notifiche push.
 // Cambia VERSION a ogni rilascio per aggiornare la cache.
-const VERSION = 'v0.10.1';
+const VERSION = 'v0.10.2';
 const CACHE = 'calendario-' + VERSION;
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?sri=1'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (e) => {
   // File statici, font e libreria: copia salvata subito, aggiornata in background
   e.respondWith(caches.match(req).then((hit) => {
     const net = fetch(req).then((res) => {
-      if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      if (res.ok || (res.type === 'opaque' && !url.hostname.endsWith('jsdelivr.net'))) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
     }).catch(() => hit);
     return hit || net;
