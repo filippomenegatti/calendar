@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.1 (2026-12-18)
+
+- Titoli degli eventi leggibili anche nelle colonne strette: in Settimana e 3 giorni vanno a capo (anche a metà parola, come in Google Calendar) invece di troncarsi dopo due lettere.
+- Su telefono: colonna delle ore più stretta e ore più alte nella Settimana, così ogni evento ha più spazio per il titolo.
+- Mese su telefono: al posto dei pallini colorati si vedono i titoli brevi degli eventi (fino a tre per giorno, poi "+N").
+- Eventi "tutto il giorno" su due righe invece di una.
+
 ## 0.13.0 (2026-12-17)
 
 - Tipi di evento ridotti a tre: **Impegno**, **Visita medica** e **Promemoria**. I dettagli si scrivono nelle note del singolo evento.
