@@ -45,7 +45,7 @@ h1 small{display:block;font:600 12px/1.3 Inter,sans-serif;letter-spacing:.22em;t
 .nav button,.btn{min-height:40px;border-radius:12px;border:0;padding:0 14px;font-weight:600}
 .nav button{background:var(--paper);color:var(--ink);border:1px solid var(--rule);min-width:44px}
 .nav button:hover{background:var(--soft)}
-.mon{font-family:Inter,sans-serif;font-size:18px;font-weight:600;min-width:9em;text-align:center;text-transform:capitalize}
+.mon{font-family:Inter,sans-serif;font-size:18px;font-weight:600;min-width:9em;text-align:center}.mon::first-letter,.shnav b::first-letter{text-transform:uppercase}
 .btn{background:var(--band);color:var(--onband)}
 .btn.light{background:var(--band);color:var(--onband)}
 #setBtn,#shBtn{background:var(--paper);color:var(--ink);border:1px solid var(--rule)}
@@ -89,7 +89,7 @@ aside{display:flex;flex-direction:column;gap:22px}
 .rem:first-of-type{border-top:0;padding-top:2px}
 .cd{grid-row:span 2;width:62px;height:62px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;text-align:center;line-height:1;font-family:Inter,sans-serif;font-weight:500}
 .cd span{font-size:26px}.cd small{font-size:12px;display:block;margin-top:2px}
-.rem h3{font-size:17px}
+.rem h3{font-size:16px;font-weight:600;letter-spacing:0}.rem h3 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
 .rem p{margin:0;color:var(--mute);font-size:15px}
 .ag{list-style:none;margin:0;padding:0}
 .ag li{display:grid;grid-template-columns:minmax(4.2em,max-content) minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--rule);cursor:pointer}
@@ -238,7 +238,7 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .tg-gut{position:relative}
 .tg-gut span{position:absolute;right:6px;font-size:11px;color:var(--mute);transform:translateY(-50%);font-variant-numeric:tabular-nums}
 .tg-col{position:relative;border-left:1px solid var(--rule);height:calc(var(--h) * var(--H));background-image:linear-gradient(to bottom,var(--rule) 1px,transparent 1px);background-size:100% var(--H);cursor:pointer}
-.tg-col.today{background-color:rgba(240,150,90,.06)}
+.tg-col.today{background-color:rgba(120,160,230,.06)}
 .tg-ev{position:absolute;border-radius:7px;padding:2px 5px;background:color-mix(in srgb,var(--c) 30%,var(--paper));border-left:3px solid var(--c);overflow:hidden;font-size:12px;line-height:1.25;cursor:pointer;color:var(--ink)}
 .tg-ev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tg-ev small{color:var(--mute);font-variant-numeric:tabular-nums}
@@ -257,10 +257,10 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .shpal label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .shpal label:has(input:focus-visible){outline:2px solid var(--band);outline-offset:2px}
 .shpal .sh{min-width:26px;height:26px;font-size:12px}
-.shnav{display:flex;align-items:center;gap:8px}.shnav b{flex:1;text-align:center;font-weight:500;text-transform:capitalize}
+.shnav{display:flex;align-items:center;gap:8px}.shnav b{flex:1;text-align:center;font-weight:600}
 .shnav button{min-width:44px;min-height:40px;border-radius:10px;border:1.5px solid var(--rule);background:transparent;font-size:20px}
 .shgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.shgrid .dw{font-size:12px;color:var(--mute);text-align:center}
+.shgrid .dw{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:center}
 .shgrid button{min-height:52px;border-radius:10px;border:1.5px solid var(--rule);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;padding:2px}
 .shgrid button.out{visibility:hidden}
 .shgrid button.today{border-color:var(--ink)}
@@ -367,7 +367,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <div class="f" style="font-weight:600;font-size:14px">Chi c'è<div class="picks" id="ePeople"></div></div>
   <label class="f" id="eDrvL" hidden>Chi accompagna i bambini<select id="eDriver"></select><span class="hint">Chi li porta e li va a prendere, anche se poi non resta. Con "Altro" scrivi chi nelle note.</span></label>
   <div class="f" style="font-weight:600;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
-  <div class="f" style="font-weight:600;font-size:14px">Avvisami<div class="swatches" id="eRem" aria-label="Promemoria"></div><p class="hint">Arriva a te e a chi c'è, se ha collegato il suo account in Famiglie. Per gli eventi senza orario conta dalle 9 di mattina.</p></div>
+  <div class="f" style="font-weight:600;font-size:14px">Avvisami<div class="swatches" id="eRem" aria-label="Promemoria"></div><p class="hint">Arriva a chi c'è o accompagna (se ha collegato il suo account), a chi l'ha creato e, se l'ha scelto in Famiglie, al resto della famiglia. Per gli eventi senza orario conta dalle 9 di mattina.</p></div>
   <div class="r2">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
     <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="med">Visita medica</option><option value="school">Scuola</option><option value="home">Casa / scadenza</option></select></label>
@@ -439,7 +439,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.11.0';
+const APP_V='v0.11.1';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -626,7 +626,7 @@ function renderRems(){
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ${nx.getFullYear()-b.getFullYear()} anni`,m:msg({name:''},n,0,true)})}
   items.sort((a,b)=>a.n-b.n);
   $('#remSub').textContent=`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`;
-  $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)} <small style="font-weight:600;color:var(--mute);font-family:Inter">· ${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
+  $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)}<small>${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
 }
 function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems()}
 
@@ -1113,7 +1113,7 @@ function diagText(){const L=[`Calendario famiglia ${APP_V} · report del ${new D
   const mark={ok:'[ok]',warn:'[!]',bad:'[X]',info:'[i]'};
   for(const [st,t,d] of DG.dev)L.push(`${mark[st]} ${t}${d?' — '+d:''}`);
   const r=DG.srv;if(r&&!r.error){
-    L.push('','ACCOUNT');for(const u of r.users)L.push(`- ${u.person||'(nessuna persona)'}${u.me?' (tu)':''}: ${u.subscriptions.length} dispositivi con notifiche, ultimo utilizzo ${ago(u.last_active)}, promemoria ${SCOPE[u.scope]||u.scope}${u.devices.length?', usata su '+u.devices.map(d=>d.label+' '+d.version).join(', '):''}`);
+    L.push('','ACCOUNT');for(const u of r.users)L.push(`- ${u.person||'(nessuna persona)'}${u.me?' (tu)':''}: ${u.subscriptions.length} ${u.subscriptions.length===1?'dispositivo':'dispositivi'} con notifiche, ultimo utilizzo ${ago(u.last_active)}, promemoria ${SCOPE[u.scope]||u.scope}${u.devices.length?', usata su '+u.devices.map(d=>d.label+' '+d.version).join(', '):''}`);
     L.push('','CONTROLLI AUTOMATICI');for(const j of r.jobs)L.push(`- ${j.name}: ultimo ${ago(j.last_start)} (${j.last_status}), ${j.runs_24h} in 24h, ${j.failed_24h} errori`);
     L.push('','PROSSIMI PROMEMORIA');if(!r.upcoming.length)L.push('- nessuno');for(const x of r.upcoming)L.push(`- ${ago(x.at)} ${x.title} → ${x.to.map(t=>t.label+(t.devices?'':' (nessun dispositivo)')).join(', ')||'nessuno'}`);
     L.push('','ULTIME NOTIFICHE');if(!r.log.length)L.push('- nessuna');for(const x of r.log)L.push(`- ${ago(x.sent_at)} ${KINDN[x.kind]||x.kind}: ${x.title} → ${x.to}: ${x.status}${x.detail?' ('+x.detail+')':''}`)}

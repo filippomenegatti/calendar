@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1 (2026-12-17)
+
+- Grafica più uniforme: "Da ricordare" con titolo e data su due righe, come gli altri elenchi; giorni della settimana dei Turni uguali a quelli del calendario; mesi in minuscolo nelle date ("14–20 dic"); colonna di oggi in Settimana e 3 giorni con una velatura blu al posto di quella grigia.
+- Testo di "Avvisami" aggiornato: spiega chi riceve il promemoria.
+- Report della diagnostica: "1 dispositivo" al singolare.
+
 ## 0.11.0 (2026-12-17)
 
 - Nuova **Diagnostica** (Famiglie › Notifiche › Diagnostica): controlla questo dispositivo (app installata, permesso, iscrizione, registrazione sul server, persona collegata), mostra per ogni account i dispositivi con notifiche attive e l'ultimo utilizzo, lo stato dei controlli automatici, i promemoria dei prossimi 7 giorni con chi li riceverà e le ultime notifiche con l'esito. "Copia report" per condividerla.
