@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.3 (2026-12-17)
+
+- La X per chiudere c'è anche in Turni e nella finestra dell'evento, come in Famiglie e Diagnostica.
+- Famiglie: l'email ha la sua riga e i pulsanti Esci e Fatto stanno sotto, affiancati.
+- "Promemoria degli eventi" è una sezione a sé, con la stessa scelta a pulsanti di "Colori degli eventi": I miei, Famiglia, Tutti, con la spiegazione di ciascuna.
+
 ## 0.11.2 (2026-12-17)
 
 - Famiglie: l'email in fondo non si sovrappone più ai pulsanti Esci e Fatto; se non c'è spazio va su una riga sua.

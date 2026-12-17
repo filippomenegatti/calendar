@@ -208,7 +208,7 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .lbtn:hover{background:var(--soft)}
 .lbtn.warn{color:#ff8a7a}
 .set .acct{flex-direction:row;align-items:center;gap:10px;border-top:1px solid var(--rule);padding-top:14px}
-.set .acct{flex-wrap:wrap;justify-content:flex-end}.set .acct .sp{flex:1 1 14em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.set .acct .btn{flex:none}
+.set .acct{flex-wrap:wrap;justify-content:flex-end}.set .acct .sp{flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.set .acct .btn{flex:none}
 /* diagnostica */
 .chks{display:flex;flex-direction:column;gap:2px}
 .chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;align-items:start;padding:6px 0;font-size:14px}
@@ -358,7 +358,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
 <div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="evD"><form class="dlg" id="evF" method="dialog">
-  <h2 id="evH">Nuovo evento</h2>
+  <div class="dhead"><h2 id="evH">Nuovo evento</h2><button type="button" class="x sm" id="evX" aria-label="Chiudi">×</button></div>
   <label class="f">Titolo<input type="text" id="eTitle" required placeholder="Es. Pediatra, Cena dai suoceri"></label>
   <div class="r2">
     <label class="f">Giorno<input type="date" id="eDate" required></label>
@@ -381,7 +381,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
 <dialog id="okD"><div class="dlg okd"><div class="big" aria-hidden="true">✓</div><h2 id="okT">Account creato!</h2><p id="okP"></p><button class="btn" id="okGo" style="align-self:stretch">Continua</button></div></dialog>
 
 <dialog id="shD"><div class="dlg">
-  <h2>Turni di lavoro</h2>
+  <div class="dhead"><h2>Turni di lavoro</h2><button type="button" class="x sm" id="shX" aria-label="Chiudi">×</button></div>
   <label class="kidt" style="align-self:flex-start"><input type="checkbox" id="shShow"><b></b>Mostra i turni nel calendario</label>
   <label class="f">Di chi<select id="shWho"></select></label>
   <div class="f" style="font-weight:600;font-size:14px">Scegli il turno, poi tocca i giorni<div class="shpal" id="shPal" role="radiogroup" aria-label="Turno da segnare"></div><p class="hint">Tocca di nuovo un giorno per togliere il turno.</p></div>
@@ -408,8 +408,10 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <section id="pushBox"><p class="sec">Notifiche</p>
     <p class="lock" id="nMsg">Compleanni, anniversari e il riepilogo di domani, ogni mattina.</p>
     <div class="acts" style="justify-content:flex-start"><button class="btn sm" id="nOn">Attiva notifiche</button><button class="btn ghost sm" id="nTest" hidden>Invia una prova</button><button class="btn ghost sm" id="nDiag">Diagnostica</button></div>
-    <label class="row1" id="nScopeRow"><span>Promemoria degli eventi</span><select id="nScope"><option value="mine">Solo i miei</option><option value="family">Mia famiglia</option><option value="all">Tutti</option></select></label>
-    <p class="lock" id="nScopeHint">I tuoi sono gli eventi in cui ci sei, accompagni o porti qualcosa, e quelli che hai creato tu.</p>
+  </section>
+  <section id="nScopeBox"><p class="sec">Promemoria degli eventi</p>
+    <div class="seg" role="group" aria-label="Promemoria degli eventi" id="nScope" style="align-self:flex-start"><button data-sc="mine" aria-pressed="false">I miei</button><button data-sc="family" aria-pressed="true">Famiglia</button><button data-sc="all" aria-pressed="false">Tutti</button></div>
+    <p class="lock" id="nScopeHint"></p>
   </section>
   <section><p class="sec">Colori degli eventi</p>
     <div class="seg" role="group" aria-label="Colori degli eventi" style="align-self:flex-start"><button id="mPerson" aria-pressed="true">Per persona</button><button id="mFamily" aria-pressed="false">Per famiglia</button></div>
@@ -440,7 +442,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.11.2';
+const APP_V='v0.11.3';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -764,7 +766,8 @@ function renderShTypes(){
   $('#shTypes').innerHTML=SH.types.map(t=>`<div class="strow" data-st="${esc(t.id)}"><input type="text" data-s="name" value="${esc(t.name)}" aria-label="Nome" maxlength="30"><input type="text" data-s="abbr" value="${esc(t.abbr)}" aria-label="Sigla" maxlength="3"><button type="button" class="x" data-s="del" aria-label="Elimina ${esc(t.name)}">×</button></div>`).join('');
 }
 $('#shBtn').onclick=()=>openShifts();
-$('#shClose').onclick=()=>$('#shD').close();
+$('#shClose').onclick=$('#shX').onclick=()=>$('#shD').close();
+$('#evX').onclick=()=>$('#eCancel').click();
 $('#shWho').addEventListener('change',()=>{renderShPal();renderShGrid()});
 $('#shShow').addEventListener('change',ev=>{showShifts=ev.target.checked;loc.set('fc-show-shifts',showShifts);render()});
 $('#shPrev').onclick=()=>{shView=new Date(shView.getFullYear(),shView.getMonth()-1,1);renderShGrid()};
@@ -989,9 +992,9 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 async function pushUI(){
   const box=$('#pushBox'),msg=$('#nMsg'),on=$('#nOn'),test=$('#nTest');
-  box.hidden=false;$('#nScopeRow').hidden=$('#nScopeHint').hidden=DEMO;
+  box.hidden=false;$('#nScopeBox').hidden=DEMO;
   if(DEMO){on.hidden=test.hidden=true;msg.textContent='In modalità demo le notifiche non partono.';return}
-  $('#nScope').value=ME.scope||'family';
+  scopeUI();
   if(!pushOK()){on.hidden=true;test.hidden=true;msg.textContent=isIOS&&!standalone?'Su iPhone le notifiche funzionano solo dall’app installata: tocca Condividi, poi «Aggiungi alla schermata Home», e apri il calendario da lì.':'Questo browser non supporta le notifiche.';return}
   const sub=await curSub();
   const active=sub&&Notification.permission==='granted';
@@ -1049,7 +1052,10 @@ async function fn(action){const {data:{session}}=await sb.auth.getSession();
 async function sendTest(){const r=await fn('test');
   toast(r.sent?'Inviata! Dovrebbe arrivare tra pochi secondi.':'Non inviata: '+(r.error||r.detail||'errore'));return r}
 $('#nTest').onclick=sendTest;
-$('#nScope').addEventListener('change',async ev=>{const v=ev.target.value;if(await run(sb.rpc('set_remind_scope',{p_scope:v}),'Preferenza salvata'))ME.scope=v;else ev.target.value=ME.scope||'family'});
+const SCOPEH={mine:'Ricevi i promemoria degli eventi in cui ci sei, accompagni o porti qualcosa, e di quelli che crei tu.',family:'Ricevi i promemoria dei tuoi eventi e di quelli delle persone della tua famiglia.',all:'Ricevi i promemoria di tutti gli eventi del calendario, di ogni famiglia.'};
+function scopeUI(){const v=ME.scope||'family';document.querySelectorAll('#nScope [data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));$('#nScopeHint').textContent=SCOPEH[v]}
+$('#nScope').addEventListener('click',async ev=>{const v=ev.target.closest('[data-sc]')?.dataset.sc;if(!v||v===ME.scope)return;const old=ME.scope;ME.scope=v;scopeUI();
+  if(!await run(sb.rpc('set_remind_scope',{p_scope:v}),'Preferenza salvata')){ME.scope=old;scopeUI()}});
 
 /* ---------- diagnostica ---------- */
 const SCOPE={mine:'solo i suoi',family:'della sua famiglia',all:'di tutti'};
