@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.2 (2026-12-17)
+
+- Famiglie: l'email in fondo non si sovrappone più ai pulsanti Esci e Fatto; se non c'è spazio va su una riga sua.
+- "Promemoria degli eventi": scelte più brevi (Solo i miei, Mia famiglia, Tutti) e la riga va a capo con i caratteri grandi del telefono.
+
 ## 0.11.1 (2026-12-17)
 
 - Grafica più uniforme: "Da ricordare" con titolo e data su due righe, come gli altri elenchi; giorni della settimana dei Turni uguali a quelli del calendario; mesi in minuscolo nelle date ("14–20 dic"); colonna di oggi in Settimana e 3 giorni con una velatura blu al posto di quella grigia.
