@@ -128,6 +128,7 @@ aside{display:flex;flex-direction:column;gap:22px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--raised);color:var(--ink);border:1px solid var(--rule);padding:12px 18px;border-radius:14px;font-weight:600;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .inst{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1280px;margin:16px auto 0;padding:12px 16px;border-radius:16px;background:var(--soft);font-weight:600}
 .inst p{margin:0;flex:1 1 240px}
+.inst.slim{padding:10px 14px;font-size:14px;gap:8px 10px;margin-top:12px}.inst.slim .btn{min-height:38px;font-size:14px;padding:0 12px;border-radius:10px}
 .codebox{font-family:Inter,sans-serif;font-size:30px;letter-spacing:.08em;text-align:center;padding:8px;border:2px dashed var(--rule);border-radius:12px}
 input:disabled,select:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 .lock{font-size:13px;color:var(--mute);margin:0}
@@ -207,6 +208,20 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .lbtn:hover{background:var(--soft)}
 .lbtn.warn{color:#ff8a7a}
 .set .acct{flex-direction:row;align-items:center;gap:10px;border-top:1px solid var(--rule);padding-top:14px}
+/* diagnostica */
+.chks{display:flex;flex-direction:column;gap:2px}
+.chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;align-items:start;padding:6px 0;font-size:14px}
+.chk i{grid-row:span 2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;margin-top:1px;background:var(--raised);color:var(--mute)}
+.chk.ok i{background:#1f4d3a;color:#7fe0ad}.chk.warn i{background:#4d3a1f;color:#f5c26b}.chk.bad i{background:#5a2530;color:#ff9a9a}
+.chk b{font-weight:600}.chk small{color:var(--mute);font-size:13px;line-height:1.35}
+.dgu{border:1px solid var(--rule);border-radius:14px;padding:8px 12px;background:var(--bg)}
+.dgu h3{margin:4px 0 2px;font-size:15px;font-weight:600}.dgu h3 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
+.dglist{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:14px;background:var(--bg);overflow:hidden}
+.dgr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:2px 10px;padding:8px 12px;font-size:14px;border-top:1px solid var(--rule)}
+.dgr:first-child{border-top:0}
+.dgr .t{color:var(--mute);font-size:13px;grid-row:span 2}.dgr small{color:var(--mute);font-size:13px}
+.dgr .ok{color:#7fe0ad}.dgr .bad{color:#ff9a9a}.dgr .warn{color:#f5c26b}
+.dglist .empty{padding:10px 12px;color:var(--mute);font-size:14px}
 /* vista a colonne (settimana, 3 giorni) */
 .tg{border:1px solid var(--rule);border-radius:18px;overflow:hidden;background:var(--paper);--H:46px}
 .tg-row{display:grid;grid-template-columns:44px repeat(var(--n),minmax(0,1fr))}
@@ -303,6 +318,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
     <div class="tools"><button class="tbtn" id="shBtn">Turni</button><button class="tbtn" id="setBtn">Famiglie</button><button class="btn" id="addEv">+ Evento</button></div>
   </div>
   <div class="inst" id="inst" hidden><p id="instTxt"></p><button class="btn" id="instBtn" hidden>Installa</button><button class="btn ghost" id="instX" style="color:inherit">Non ora</button></div>
+  <div class="inst slim" id="nbar" hidden><p id="nbarTxt"></p><button class="btn" id="nbarGo">Attiva</button><button class="btn ghost" id="nbarX" style="color:inherit">Non ora</button></div>
   <div class="bar">
     <div class="seg" id="viewSeg" role="group" aria-label="Vista"><button data-v="month">Mese</button><button data-v="week">Settimana</button><button data-v="3d">3 giorni</button></div>
     <div class="nav">
@@ -390,7 +406,9 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   </section>
   <section id="pushBox"><p class="sec">Notifiche</p>
     <p class="lock" id="nMsg">Compleanni, anniversari e il riepilogo di domani, ogni mattina.</p>
-    <div class="acts" style="justify-content:flex-start"><button class="btn sm" id="nOn">Attiva notifiche</button><button class="btn ghost sm" id="nTest" hidden>Invia una prova</button></div>
+    <div class="acts" style="justify-content:flex-start"><button class="btn sm" id="nOn">Attiva notifiche</button><button class="btn ghost sm" id="nTest" hidden>Invia una prova</button><button class="btn ghost sm" id="nDiag">Diagnostica</button></div>
+    <label class="row1" id="nScopeRow"><span>Promemoria degli eventi</span><select id="nScope"><option value="mine">Solo i miei</option><option value="family">Della mia famiglia</option><option value="all">Di tutti</option></select></label>
+    <p class="lock" id="nScopeHint">I tuoi sono gli eventi in cui ci sei, accompagni o porti qualcosa, e quelli che hai creato tu.</p>
   </section>
   <section><p class="sec">Colori degli eventi</p>
     <div class="seg" role="group" aria-label="Colori degli eventi" style="align-self:flex-start"><button id="mPerson" aria-pressed="true">Per persona</button><button id="mFamily" aria-pressed="false">Per famiglia</button></div>
@@ -402,6 +420,17 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <section class="acct"><p class="lock sp" id="acct"></p><button class="btn ghost sm" id="logout">Esci</button><button class="btn sm" id="setClose">Fatto</button></section>
 </div></dialog>
 
+<dialog id="dgD"><div class="dlg set">
+  <div class="dhead"><h2>Diagnostica</h2><button class="x sm" id="dgX" aria-label="Chiudi">×</button></div>
+  <section><p class="sec">Questo dispositivo</p><div class="chks" id="dgDev"></div>
+    <div class="acts" style="justify-content:flex-start"><button class="btn sm" id="dgFix">Ripara le notifiche</button><button class="btn ghost sm" id="dgTest">Invia una prova</button></div></section>
+  <section id="dgUsersBox"><p class="sec">Account della famiglia</p><div class="chks" id="dgUsers" style="gap:10px"></div></section>
+  <section id="dgJobsBox"><p class="sec">Controlli automatici del server</p><div class="chks" id="dgJobs"></div></section>
+  <section id="dgUpBox"><p class="sec">Prossimi promemoria · 7 giorni</p><div class="dglist" id="dgUp"></div><p class="lock">✓ lo riceverà · ✕ non ha nessun dispositivo con le notifiche attive</p></section>
+  <section id="dgLogBox"><p class="sec">Ultime notifiche</p><div class="dglist" id="dgLog"></div></section>
+  <section class="acct"><p class="lock sp" id="dgWhen"></p><button class="btn ghost sm" id="dgCopy">Copia report</button><button class="btn sm" id="dgClose">Fatto</button></section>
+</div></dialog>
+
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -410,6 +439,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
+const APP_V='v0.11.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -870,10 +900,10 @@ async function load(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){screen('gate');return}
   ME.id=session.user.id;ME.email=session.user.email||'';
-  const cu=await sb.from('circle_users').select('circle_id,family_id,role,user_id').eq('user_id',ME.id).order('joined_at');
+  const cu=await sb.from('circle_users').select('circle_id,family_id,role,user_id,remind_scope').eq('user_id',ME.id).order('joined_at');
   if(cu.error)throw cu.error;
   if(!cu.data.length){screen('onb');if(pendingCode())$('#jCode').value=pendingCode();return}
-  const mine=cu.data[0];CIRCLE=mine.circle_id;ME.role=mine.role;ME.family_id=mine.family_id;
+  const mine=cu.data[0];CIRCLE=mine.circle_id;ME.role=mine.role;ME.family_id=mine.family_id;ME.scope=mine.remind_scope||'family';
   if(pendingCode()){try{sessionStorage.removeItem('fc-invito')}catch{}toast('Fai già parte di un calendario di famiglia.')}
   const [c,f,m,e,st,sh]=await Promise.all([
     sb.from('circles').select('alerts').eq('id',CIRCLE).single(),
@@ -895,6 +925,7 @@ async function load(){
     for(const t of ['events','members','families','shifts','shift_types'])channel.on('postgres_changes',{event:'*',schema:'public',table:t,filter:'circle_id=eq.'+CIRCLE},()=>scheduleLoad());
     channel.on('postgres_changes',{event:'*',schema:'public',table:'circles',filter:'id=eq.'+CIRCLE},()=>scheduleLoad()).subscribe();
   }
+  pushHeal();
 }
 async function boot(){
   if(qs.has('demo')||loc.get('fc-demo',false)){startDemo();return}
@@ -956,31 +987,145 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 async function pushUI(){
-  const box=$('#pushBox');box.hidden=DEMO;if(DEMO)return;
-  const msg=$('#nMsg'),on=$('#nOn'),test=$('#nTest');
+  const box=$('#pushBox'),msg=$('#nMsg'),on=$('#nOn'),test=$('#nTest');
+  box.hidden=false;$('#nScopeRow').hidden=$('#nScopeHint').hidden=DEMO;
+  if(DEMO){on.hidden=test.hidden=true;msg.textContent='In modalità demo le notifiche non partono.';return}
+  $('#nScope').value=ME.scope||'family';
   if(!pushOK()){on.hidden=true;test.hidden=true;msg.textContent=isIOS&&!standalone?'Su iPhone le notifiche funzionano solo dall’app installata: tocca Condividi, poi «Aggiungi alla schermata Home», e apri il calendario da lì.':'Questo browser non supporta le notifiche.';return}
-  let sub=null;try{sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription()}catch{}
+  const sub=await curSub();
   const active=sub&&Notification.permission==='granted';
   on.hidden=!!active;test.hidden=!active;
   const linked=people().some(p=>p.user_id&&p.user_id===ME.id);
   msg.textContent=Notification.permission==='denied'?'Hai bloccato le notifiche: riattivale dalle impostazioni del telefono per questa app.':(active?'Attive su questo dispositivo: compleanni ogni mattina verso le 8, promemoria degli eventi all\'ora scelta.':'Compleanni, anniversari, riepilogo di domani e promemoria dei singoli eventi.')+(linked?'':' Scegli chi sei in «Sul calendario io sono» per ricevere anche i promemoria dei tuoi impegni.');
 }
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function curSub(){try{const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch{return null}}
+const devId=()=>{let id=loc.get('fc-dev','');if(!id){id=crypto.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now().toString(36);loc.set('fc-dev',id)}return id};
+function devLabel(){const u=navigator.userAgent;
+  const os=/iphone/i.test(u)?'iPhone':/ipad/i.test(u)||isIOS?'iPad':/android/i.test(u)?'Android':/mac os/i.test(u)?'Mac':/windows/i.test(u)?'Windows':/linux/i.test(u)?'Linux':'Dispositivo';
+  const br=/edg\//i.test(u)?'Edge':/samsungbrowser/i.test(u)?'Samsung Internet':/firefox|fxios/i.test(u)?'Firefox':/crios|chrome/i.test(u)?'Chrome':/safari/i.test(u)?'Safari':'browser';
+  return os+' · '+(standalone?'app installata':br)}
+async function onServer(sub){const {data}=await sb.from('push_subscriptions').select('endpoint,last_ok,last_error,fails').eq('endpoint',sub.endpoint).maybeSingle();return data}
+async function savePushSub(sub){const j=sub.toJSON();
+  const {error}=await sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id,device_id:devId()});
+  if(error)throw error;loc.set('fc-push-ep',j.endpoint)}
+// Attiva (o ripara) le notifiche: chiede il permesso se serve, rifà l'iscrizione se il server l'ha scartata, la registra
+async function enablePush(ask=true){
+  if(ask&&Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return false;
+  if(Notification.permission!=='granted')return false;
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  // era registrata ma il server l'ha tolta: il servizio push l'ha data per scaduta, quindi se ne crea una nuova
+  if(sub&&loc.get('fc-push-ep','')===sub.endpoint&&!(await onServer(sub))){await sub.unsubscribe().catch(()=>{});sub=null}
+  if(!sub){const {data,error}=await sb.from('app_public').select('value').eq('name','vapid_public').single();if(error)throw error;
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.value)})}
+  await savePushSub(sub);return true}
+async function touchDevice(){const sub=await curSub();
+  await sb.rpc('touch_device',{p_id:devId(),p_label:devLabel(),p_standalone:standalone,p_permission:'Notification' in window?Notification.permission:'n/d',p_endpoint:sub?.endpoint||null,p_version:APP_V})}
+// A ogni apertura (al massimo ogni 10 minuti): se il permesso c'è, rimette a posto l'iscrizione da solo
+let healT=0;
+async function pushHeal(){
+  if(DEMO||!sb||Date.now()-healT<10*60e3)return;healT=Date.now();
+  if(pushOK()&&Notification.permission==='granted')try{await enablePush(false)}catch(e){console.warn('notifiche',e)}
+  try{await touchDevice()}catch(e){console.warn('dispositivo',e)}
+  nbarUI();
+}
+async function nbarUI(){
+  const bar=$('#nbar');
+  if(DEMO||!sb||!pushOK()||(isIOS&&!standalone)||loc.get('fc-nbar-no',0)>Date.now()){bar.hidden=true;return}
+  const perm=Notification.permission,sub=await curSub();
+  if(perm==='granted'&&sub){bar.hidden=true;return}
+  $('#nbarTxt').textContent=perm==='denied'?'Le notifiche sono bloccate su questo dispositivo: niente promemoria né compleanni. Riattivale dalle impostazioni del telefono.':'Le notifiche non sono attive su questo dispositivo: attivale per ricevere promemoria e compleanni.';
+  $('#nbarGo').hidden=perm==='denied';bar.hidden=false}
+$('#nbarGo').onclick=async()=>{try{if(await enablePush()){toast('Notifiche attivate!');touchDevice().catch(()=>{})}else toast('Permesso non concesso.')}catch(e){toast('Non riesco ad attivarle: '+e.message)}nbarUI()};
+$('#nbarX').onclick=()=>{$('#nbar').hidden=true;loc.set('fc-nbar-no',Date.now()+7*864e5)};
 $('#nOn').onclick=async()=>{
-  try{
-    if(await Notification.requestPermission()!=='granted'){pushUI();return}
-    const reg=await navigator.serviceWorker.ready;
-    const {data,error}=await sb.from('app_public').select('value').eq('name','vapid_public').single();if(error)throw error;
-    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.value)});
-    const j=sub.toJSON();
-    if(await run(sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id}),'Notifiche attivate!'))pushUI();
-  }catch(e){console.error(e);toast('Non riesco ad attivare le notifiche: '+e.message)}
-};
-$('#nTest').onclick=async()=>{
-  const {data:{session}}=await sb.auth.getSession();
-  const r=await fetch(SB_URL+'/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:'{"action":"test"}'}).then(r=>r.json()).catch(()=>({error:'offline'}));
-  toast(r.sent?'Inviata! Dovrebbe arrivare tra pochi secondi.':'Non inviata: '+(r.error||'errore'));
-};
+  try{if(await enablePush()){toast('Notifiche attivate!');touchDevice().catch(()=>{})}}
+  catch(e){console.error(e);toast('Non riesco ad attivare le notifiche: '+e.message)}
+  pushUI();nbarUI()};
+async function fn(action){const {data:{session}}=await sb.auth.getSession();
+  return fetch(SB_URL+'/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session?.access_token},body:JSON.stringify({action})}).then(r=>r.json()).catch(()=>({error:'sei offline'}))}
+async function sendTest(){const r=await fn('test');
+  toast(r.sent?'Inviata! Dovrebbe arrivare tra pochi secondi.':'Non inviata: '+(r.error||r.detail||'errore'));return r}
+$('#nTest').onclick=sendTest;
+$('#nScope').addEventListener('change',async ev=>{const v=ev.target.value;if(await run(sb.rpc('set_remind_scope',{p_scope:v}),'Preferenza salvata'))ME.scope=v;else ev.target.value=ME.scope||'family'});
+
+/* ---------- diagnostica ---------- */
+const SCOPE={mine:'solo i suoi',family:'della sua famiglia',all:'di tutti'};
+const KINDN={reminder:'Promemoria',bday:'Compleanno',ann:'Anniversario',tomorrow:'Riepilogo di domani',test:'Prova'};
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+function ago(t){if(!t)return 'mai';const d=new Date(t),s=(Date.now()-d)/1e3;
+  if(s>=0&&s<60)return 'adesso';if(s>=0&&s<3600)return Math.round(s/60)+' min fa';
+  const k=key(d);if(k===key(new Date()))return 'oggi alle '+hm(d);if(k===key(off(new Date(),-1)))return 'ieri alle '+hm(d);if(k===key(off(new Date(),1)))return 'domani alle '+hm(d);
+  return GIORNI[(d.getDay()+6)%7].toLowerCase()+' '+d.getDate()+' '+MESI[d.getMonth()].slice(0,3)+' '+hm(d)}
+const chk=(st,t,d)=>`<div class="chk ${st}"><i>${st==='ok'?'✓':st==='bad'?'✕':st==='warn'?'!':'i'}</i><b>${esc(t)}</b><small>${esc(d||'')}</small></div>`;
+let DG={dev:[],srv:null};
+async function deviceChecks(){
+  const c=[['info','Versione '+APP_V,devLabel()]];
+  if(isIOS&&!standalone)c.push(['bad','Aperta da Safari','Su iPhone le notifiche arrivano solo all’app sulla schermata Home: Condividi › Aggiungi alla schermata Home, poi aprila da lì.']);
+  else c.push([standalone?'ok':'warn',standalone?'Aperta come app installata':'Aperta nel browser',standalone?'':'Funziona, ma installata è più affidabile.']);
+  if(!pushOK()){c.push(['bad','Notifiche non supportate qui','Questo browser non riceve notifiche push.']);return c}
+  const perm=Notification.permission;
+  c.push([perm==='granted'?'ok':perm==='denied'?'bad':'warn',perm==='granted'?'Permesso notifiche concesso':perm==='denied'?'Notifiche bloccate':'Permesso non ancora dato',
+    perm==='denied'?(isIOS?'Impostazioni › Notifiche › Calendario: attiva «Consenti notifiche».':'Tieni premuta l’icona › Info app › Notifiche: attivale. Poi premi Ripara.'):perm==='granted'?'':'Premi «Ripara le notifiche».']);
+  let reg=null;try{reg=await navigator.serviceWorker.getRegistration()}catch{}
+  c.push([reg?.active?'ok':'bad',reg?.active?'Servizio in background attivo':'Servizio in background non attivo',reg?.active?'':'Chiudi e riapri l’app.']);
+  const sub=await curSub();
+  c.push([sub?'ok':'bad',sub?'Iscritto alle notifiche push':'Non iscritto alle notifiche push',sub?'':'Senza iscrizione il server non può raggiungere questo dispositivo.']);
+  if(!DEMO&&sb){let row=null;if(sub)try{row=await onServer(sub)}catch{}
+    c.push([row?'ok':'bad',row?'Registrato sul server':'Non registrato sul server',row?(row.last_ok?'Ultima notifica consegnata '+ago(row.last_ok):'Nessuna notifica consegnata finora')+(row.last_error?' · ultimo errore: '+row.last_error:''):'Premi «Ripara le notifiche».']);
+    const me=people().find(p=>p.user_id&&p.user_id===ME.id);
+    c.push([me?'ok':'warn',me?'Sul calendario sei '+me.name:'Non sei collegato a nessuna persona',me?'':'Famiglie › Chi sei: senza, non ricevi il riepilogo di domani né i promemoria degli eventi in cui sei coinvolto.'])}
+  return c}
+function renderDiag(){
+  $('#dgDev').innerHTML=DG.dev.map(x=>chk(...x)).join('');
+  const r=DG.srv,demo=DEMO||!sb;
+  for(const id of ['#dgUsersBox','#dgJobsBox','#dgUpBox','#dgLogBox'])$(id).hidden=demo;
+  $('#dgFix').hidden=$('#dgTest').hidden=demo;
+  if(demo){$('#dgWhen').textContent='Modalità demo: niente dati del server.';return}
+  if(!r){$('#dgUsers').innerHTML='<p class="lock">Carico i dati del server…</p>';$('#dgJobs').innerHTML=$('#dgUp').innerHTML=$('#dgLog').innerHTML='';$('#dgWhen').textContent='';return}
+  if(r.error){$('#dgUsers').innerHTML=`<p class="lock">Non riesco a leggere i dati del server: ${esc(r.error)}</p>`;return}
+  $('#dgUsers').innerHTML=r.users.map(u=>{const n=u.subscriptions.length;
+    return `<div class="dgu"><h3>${esc(u.person||u.email)}${u.me?' (tu)':''}<span>${esc(u.person?u.email:'')}</span></h3>
+    ${chk(u.person?'ok':'warn',u.person?'Collegato a '+u.person:'Non collegato a nessuna persona',u.person?'':'Riceve solo i promemoria degli eventi che crea'+(u.scope==='mine'?'':' e quelli '+SCOPE[u.scope]))}
+    ${chk(n?'ok':'bad',n?n+(n>1?' dispositivi':' dispositivo')+' con notifiche attive':'Nessun dispositivo con notifiche attive',n?u.subscriptions.map(x=>(x.device||'dispositivo')+(x.last_ok?', ultima consegna '+ago(x.last_ok):', nessuna consegna ancora')+(x.last_error?' (errore: '+x.last_error+')':'')).join(' · '):'Le notifiche per questo account non arrivano da nessuna parte: deve aprire l’app e premere «Attiva notifiche».')}
+    ${chk('info','Ultimo utilizzo '+ago(u.last_active),'Promemoria degli eventi: '+(SCOPE[u.scope]||u.scope).replace('suoi','suoi eventi')+(u.devices.length?' · usata su: '+u.devices.map(d=>d.label+(d.version?' '+d.version:'')).join(', '):''))}</div>`}).join('');
+  const JN={'calendario-promemoria-eventi':['Promemoria degli eventi','ogni 5 minuti',15*60e3],'calendario-notifiche-giornaliere':['Compleanni e riepilogo','ogni mattina',26*3600e3]};
+  $('#dgJobs').innerHTML=r.jobs.map(j=>{const [n,f,max]=JN[j.name]||[j.name,j.schedule,864e5];const fresh=j.last_start&&Date.now()-new Date(j.last_start)<max;
+    const st=j.active&&j.last_status==='succeeded'&&fresh&&!j.failed_24h?'ok':'bad';
+    return chk(st,n+' ('+f+')','Ultimo controllo '+ago(j.last_start)+' · '+j.runs_24h+' nelle ultime 24 ore'+(j.failed_24h?', '+j.failed_24h+' con errore':', nessun errore')+(j.active?'':' · DISATTIVATO'))}).join('')
+    +(r.http?.errors?chk('warn',r.http.errors+' risposte del server con errore',r.http.last_error||''):'');
+  $('#dgUp').innerHTML=r.upcoming.length?r.upcoming.map(x=>`<div class="dgr"><span class="t">${esc(ago(x.at))}</span><b>${esc(x.title)}</b><small>${x.to.length?x.to.map(t=>`<span class="${t.devices?'ok':'bad'}">${esc(t.label)} ${t.devices?'✓':'✕'}</span>`).join(' · '):'<span class="warn">nessun destinatario</span>'}</small></div>`).join('')
+    :`<p class="empty">Nessun promemoria nei prossimi 7 giorni${r.events_with_reminders?'':': nessun evento ha «Avvisami» impostato'}.</p>`;
+  const ST={sent:['ok','consegnata'],no_device:['bad','non consegnata: nessun dispositivo attivo'],failed:['bad','non consegnata'],unknown:['warn','esito non registrato (versione precedente)']};
+  $('#dgLog').innerHTML=r.log.length?r.log.map(x=>{const [c,t]=ST[x.status]||['warn',x.status];
+    const pend=x.status!=='sent'&&x.retry_until&&new Date(x.retry_until)>Date.now()?' · riprovo fino '+ago(x.retry_until).replace(/^oggi /,''):'';
+    return `<div class="dgr"><span class="t">${esc(ago(x.sent_at))}</span><b>${esc((KINDN[x.kind]||x.kind)+': '+(x.title||''))}</b><small>a ${esc(x.to)} · <span class="${c}">${esc(t)}</span>${x.status==='sent'?' ('+x.delivered+' di '+x.devices+')':''}${esc(pend)}${x.status==='failed'&&x.detail?' · '+esc(x.detail):''}</small></div>`}).join('')
+    :'<p class="empty">Ancora nessuna notifica registrata.</p>';
+  $('#dgWhen').textContent='Aggiornata '+ago(r.now);
+}
+async function openDiag(){
+  DG={dev:[],srv:null};renderDiag();if(!$('#dgD').open)$('#dgD').showModal();
+  DG.dev=await deviceChecks();renderDiag();
+  if(!DEMO&&sb){DG.srv=await fn('diag');renderDiag()}
+}
+function diagText(){const L=[`Calendario famiglia ${APP_V} · report del ${new Date().toLocaleString('it-IT')}`,'','QUESTO DISPOSITIVO'];
+  const mark={ok:'[ok]',warn:'[!]',bad:'[X]',info:'[i]'};
+  for(const [st,t,d] of DG.dev)L.push(`${mark[st]} ${t}${d?' — '+d:''}`);
+  const r=DG.srv;if(r&&!r.error){
+    L.push('','ACCOUNT');for(const u of r.users)L.push(`- ${u.person||'(nessuna persona)'}${u.me?' (tu)':''}: ${u.subscriptions.length} dispositivi con notifiche, ultimo utilizzo ${ago(u.last_active)}, promemoria ${SCOPE[u.scope]||u.scope}${u.devices.length?', usata su '+u.devices.map(d=>d.label+' '+d.version).join(', '):''}`);
+    L.push('','CONTROLLI AUTOMATICI');for(const j of r.jobs)L.push(`- ${j.name}: ultimo ${ago(j.last_start)} (${j.last_status}), ${j.runs_24h} in 24h, ${j.failed_24h} errori`);
+    L.push('','PROSSIMI PROMEMORIA');if(!r.upcoming.length)L.push('- nessuno');for(const x of r.upcoming)L.push(`- ${ago(x.at)} ${x.title} → ${x.to.map(t=>t.label+(t.devices?'':' (nessun dispositivo)')).join(', ')||'nessuno'}`);
+    L.push('','ULTIME NOTIFICHE');if(!r.log.length)L.push('- nessuna');for(const x of r.log)L.push(`- ${ago(x.sent_at)} ${KINDN[x.kind]||x.kind}: ${x.title} → ${x.to}: ${x.status}${x.detail?' ('+x.detail+')':''}`)}
+  return L.join('\n')}
+$('#nDiag').onclick=openDiag;
+$('#dgX').onclick=$('#dgClose').onclick=()=>$('#dgD').close();
+$('#dgFix').onclick=async()=>{const b=$('#dgFix');b.disabled=true;
+  try{if(!pushOK())toast('Questo browser non supporta le notifiche.');else if(await enablePush()){await touchDevice().catch(()=>{});await sendTest()}else toast(Notification.permission==='denied'?'Notifiche bloccate: riattivale dalle impostazioni del telefono.':'Permesso non concesso.')}
+  catch(e){toast('Non riesco a ripararle: '+e.message)}
+  b.disabled=false;pushUI();nbarUI();openDiag()};
+$('#dgTest').onclick=async()=>{await sendTest();setTimeout(openDiag,2500)};
+$('#dgCopy').onclick=async()=>{const t=diagText();try{await navigator.clipboard.writeText(t);toast('Report copiato')}catch{if(navigator.share)navigator.share({title:'Diagnostica calendario',text:t}).catch(()=>{});else toast('Copia non riuscita')}};
 
 /* ---------- installazione ---------- */
 let deferred=null;

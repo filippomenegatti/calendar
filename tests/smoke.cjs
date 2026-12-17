@@ -99,6 +99,21 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     check(mf.display === 'standalone' && mf.icons.length >= 3, 'manifest valido con icone');
     const swOk = await page.evaluate(() => navigator.serviceWorker.ready.then(r => !!r.active));
     check(swOk, "service worker attivo");
+    const swV = /VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'))[1];
+    const appV = /const APP_V='([^']+)'/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))[1];
+    check(swV === appV, `versione app e service worker uguali (${appV} / ${swV})`);
+
+    // Diagnostica: si apre da Famiglie, mostra i controlli del dispositivo e nasconde i dati del server in demo
+    await page.click('#setBtn');
+    await page.click('#nDiag');
+    await page.waitForTimeout(400);
+    check(await page.locator('#dgD').evaluate(d => d.open), 'diagnostica aperta');
+    check(await page.locator('#dgDev .chk').count() >= 4, 'controlli del dispositivo presenti');
+    check(await page.locator('#dgUsersBox').isHidden() && await page.locator('#dgLogBox').isHidden(), 'in demo niente dati del server');
+    check(/Versione v/.test(await page.locator('#dgDev').textContent()), 'versione mostrata nella diagnostica');
+    await page.click('#dgClose');
+    await page.click('#setClose');
+    check(errors.length === 0, `nessun errore dopo la diagnostica ${errors.join(' | ')}`);
     await page.close();
   }
   await browser.close();

@@ -11,7 +11,7 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 - A ogni rilascio aggiorna `VERSION` in `web/sw.js`, altrimenti i telefoni restano sulla versione in cache.
 
 ## Modello dati (Supabase)
-- `circles` (cerchia, con `alerts int[]`), `families`, `circle_users` (utente, famiglia, ruolo `admin`/`member`), `members` (persone; `user_id` collega l'account), `events`, `shift_types` (categorie di turno della cerchia: nome e sigla; `start_time`/`end_time`/`color` non più usati, il colore è quello della persona), `shifts` (un turno per persona al giorno: `member_id`, `date`, `type_id`), `invites`, `push_subscriptions`.
+- `circles` (cerchia, con `alerts int[]`), `families`, `circle_users` (utente, famiglia, ruolo `admin`/`member`), `members` (persone; `user_id` collega l'account), `events`, `shift_types` (categorie di turno della cerchia: nome e sigla; `start_time`/`end_time`/`color` non più usati, il colore è quello della persona), `shifts` (un turno per persona al giorno: `member_id`, `date`, `type_id`), `invites`, `push_subscriptions` (con `device_id`, `last_ok`, `last_error`), `devices` (ogni dispositivo che apre l'app, aggiornato con la RPC `touch_device`), `notification_log` (solo server: una riga per notifica con `status` `sent`/`no_device`/`failed`/`unknown`, `payload` e `retry_until` per i nuovi tentativi). `circle_users.remind_scope` (`mine`/`family`/`all`, si cambia con la RPC `set_remind_scope`) decide di quali eventi ricevere i promemoria.
 - Evento in JS: `{ id, title, date: 'YYYY-MM-DD', start?: 'HH:MM', end?: 'HH:MM', people: uuid[], rep: ''|'w'|'m'|'y', kind: ''|'ann'|'med'|'school'|'home', notes, cm: ''|'fam'|'p:<id persona>'|'f:<id famiglia>', color: '' | '#rrggbb', driver?: uuid | 'other' (nel database `driver_other`), remind: number[] (minuti di anticipo; il server li controlla ogni 5 minuti con l'azione `reminders` della funzione `push`), items: [{ id, t, who?, done? }] }`; nel database `start_time`/`end_time` (vedi `evRow()`).
 - Permessi: ognuno modifica persone e dati della propria famiglia; l'admin tutto; gli eventi sono modificabili da tutta la cerchia. Se cambi i permessi, aggiorna sia le policy sia `canEdit()` nell'interfaccia.
 - Le preferenze personali (persone nascoste, modalità colori) stanno in `localStorage` (`fc-hidden`, `fc-mode`).
@@ -20,7 +20,8 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 - Tutto ciò che arriva dai dati (nomi, titoli, colori, id) va passato a `esc()` prima di finire in una stringa HTML, oppure impostato con `textContent`.
 - Date: usa sempre le funzioni locali `key()` e `parse()`. Mai `toISOString()` né `new Date('YYYY-MM-DD')` (interpretano in UTC e sbagliano giorno).
 - Database: scrivi solo dopo un'azione dell'utente, mai da `render()`. Gli aggiornamenti in tempo reale richiamano `scheduleLoad()`: non aprire altri canali realtime.
-- Notifiche: i testi stanno nella funzione `push`; mantieni lo stesso tono dei messaggi dell'interfaccia.
+- Notifiche: i testi stanno nella funzione `push`; mantieni lo stesso tono dei messaggi dell'interfaccia. Invia sempre con `deliver()` (registra l'esito e permette i nuovi tentativi), mai con `send()` diretto. La diagnostica in app usa l'azione `diag` della funzione e la funzione SQL `diag_server` (solo service role).
+- `APP_V` in `web/index.html` deve essere uguale a `VERSION` in `web/sw.js` (il test lo controlla).
 - Il codice JS sta in un unico blocco `{ ... }` in fondo al `<body>`: dichiara prima di usare.
 - Stile: funzioni brevi, rendering con template string e `map().join('')`, nessuna libreria se non serve davvero.
 

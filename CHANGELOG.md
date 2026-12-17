@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0 (2026-12-17)
+
+- Nuova **Diagnostica** (Famiglie › Notifiche › Diagnostica): controlla questo dispositivo (app installata, permesso, iscrizione, registrazione sul server, persona collegata), mostra per ogni account i dispositivi con notifiche attive e l'ultimo utilizzo, lo stato dei controlli automatici, i promemoria dei prossimi 7 giorni con chi li riceverà e le ultime notifiche con l'esito. "Copia report" per condividerla.
+- Le notifiche non consegnate non vanno più perse: prima venivano segnate come inviate anche se chi le doveva ricevere non aveva nessun dispositivo attivo. Ora il server salva l'esito e le ritenta (promemoria fino all'inizio dell'evento, compleanni e riepilogo fino alle 21) appena c'è un dispositivo.
+- Le notifiche si riparano da sole: a ogni apertura, se il permesso c'è, l'app rifà l'iscrizione scartata (per esempio dopo aver reinstallato l'app) e la registra di nuovo.
+- Avviso sulla pagina principale quando le notifiche non sono attive su quel dispositivo.
+- Nuova preferenza "Promemoria degli eventi": solo i miei, della mia famiglia (predefinito) o di tutti. Prima i promemoria arrivavano solo a chi era collegato alle persone dell'evento o l'aveva creato.
+- Notifiche inviate con priorità alta, così Android non le ritarda col telefono a riposo.
+
 ## 0.10.2 (2026-12-14)
 
 - Sicurezza: la libreria Supabase scaricata dal CDN viene verificata con un hash di integrità (SRI); se il file venisse alterato non viene eseguito.

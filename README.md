@@ -16,7 +16,8 @@ Web app installabile (iPhone e Android) per il calendario condiviso di più fami
 - **Chi accompagna**: avviso se un impegno di un bambino non ha nessuno.
 - **Cose da portare o da fare**: lista con responsabile, da spuntare dalla vista del giorno.
 - **Promemoria compleanni e anniversari**: con messaggi simpatici ("ricordati il regalo!").
-- **Promemoria per evento**: all'inizio, 15 minuti, 1-2 ore, 1 giorno o 1 settimana prima.
+- **Promemoria per evento**: all'inizio, 15 minuti, 1-2 ore, 1 giorno o 1 settimana prima; ognuno sceglie se riceverli solo per i suoi eventi, per quelli della sua famiglia o per tutti.
+- **Diagnostica delle notifiche**: stato del dispositivo e di ogni account, controlli automatici, prossimi promemoria con i destinatari, ultime notifiche con l'esito; quelle non consegnate vengono ritentate.
 - **Notifiche push** ogni mattina: compleanni (a 60/30/15/7/3/1 giorni o il giorno stesso, a scelta), anniversari, riepilogo degli impegni di domani.
 - **Funziona offline** con l'ultima copia scaricata; si aggiorna in tempo reale tra i telefoni.
 - **Demo** senza account: `/?demo`.
@@ -38,7 +39,7 @@ docs/                    Roadmap e guida di pubblicazione
 ```
 
 - **Dati e accessi**: Supabase (progetto `calendario-famiglia`, regione Francoforte). Login con email e password.
-- **Notifiche**: chiavi VAPID generate e conservate sul server; `pg_cron` chiama la funzione `push` ogni giorno alle 07:00 UTC.
+- **Notifiche**: chiavi VAPID generate e conservate sul server; `pg_cron` chiama la funzione `push` ogni giorno alle 07:00 UTC (compleanni e riepilogo) e ogni 5 minuti (promemoria degli eventi e nuovi tentativi). Ogni invio è registrato con l'esito in `notification_log`.
 - **Hosting**: Cloudflare (Worker con file statici, configurato in `wrangler.jsonc`), pubblicazione automatica a ogni push su `main`.
 
 ## Sviluppo
@@ -53,7 +54,7 @@ Le modifiche al database vanno in un nuovo file in `supabase/migrations/`; quell
 
 ## Versioni
 
-Le versioni si pubblicano aggiornando `CHANGELOG.md`: a ogni push su `main` il workflow `.github/workflows/release.yml` legge l'ultima versione (`## x.y.z`) e, se il tag `vx.y.z` non esiste, crea tag e Release con le note di quella sezione. Ricorda di aggiornare anche `VERSION` in `web/sw.js`.
+Le versioni si pubblicano aggiornando `CHANGELOG.md`: a ogni push su `main` il workflow `.github/workflows/release.yml` legge l'ultima versione (`## x.y.z`) e, se il tag `vx.y.z` non esiste, crea tag e Release con le note di quella sezione. Ricorda di aggiornare anche `VERSION` in `web/sw.js` e `APP_V` in `web/index.html`.
 
 ## Pubblicazione
 
