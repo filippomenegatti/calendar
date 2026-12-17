@@ -21,6 +21,7 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 - Date: usa sempre le funzioni locali `key()` e `parse()`. Mai `toISOString()` né `new Date('YYYY-MM-DD')` (interpretano in UTC e sbagliano giorno).
 - Database: scrivi solo dopo un'azione dell'utente, mai da `render()`. Gli aggiornamenti in tempo reale richiamano `scheduleLoad()`: non aprire altri canali realtime.
 - Notifiche: i testi stanno nella funzione `push`; mantieni lo stesso tono dei messaggi dell'interfaccia. Invia sempre con `deliver()` (registra l'esito e permette i nuovi tentativi), mai con `send()` diretto. La diagnostica in app usa l'azione `diag` della funzione e la funzione SQL `diag_server` (solo service role).
+- Trascinamento degli eventi: `dragStart`/`dragMove`/`dragEnd` in `web/index.html` (pointer events, pressione lunga 450 ms al tocco); le destinazioni sono `.day[data-d]`, `.tg-col[data-col]` e `.tg-allc[data-pick]`.
 - `APP_V` in `web/index.html` deve essere uguale a `VERSION` in `web/sw.js` (il test lo controlla).
 - Il codice JS sta in un unico blocco `{ ... }` in fondo al `<body>`: dichiara prima di usare.
 - Stile: funzioni brevi, rendering con template string e `map().join('')`, nessuna libreria se non serve davvero.

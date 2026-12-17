@@ -84,6 +84,18 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const after = await page.locator('#agenda li').count();
     check(after < before, 'filtro persone nasconde gli eventi');
 
+    // Tieni premuto e trascina: sposta "Bollo auto" (si ripete: conferma) al giorno dopo
+    page.once('dialog', d => d.accept());
+    const pill = page.locator('#grid .pill[data-e]', { hasText: 'Bollo' }).first();
+    const from = await pill.evaluate(e => e.closest('[data-d]').dataset.d);
+    const toKey = await page.evaluate(k => { const [y, m, d] = k.split('-').map(Number); const x = new Date(y, m - 1, d + 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }, from);
+    const pb = await pill.boundingBox();
+    await page.mouse.move(pb.x + 15, pb.y + 5); await page.mouse.down(); await page.waitForTimeout(350);
+    const tb = await page.locator(`#grid .day[data-d="${toKey}"]`).boundingBox();
+    await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height - 8, { steps: 6 }); await page.mouse.up();
+    const moved = await page.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.find(e => e.title === 'Bollo auto'));
+    check(moved && moved.date.slice(5) === toKey.slice(5), `evento spostato trascinandolo (${from} → ${moved && moved.date})`);
+
     // Viste settimana e 3 giorni
     await page.click('#viewSeg [data-v="week"]');
     check(await page.locator('.tg-col').count() === 7, 'vista settimana: 7 colonne');

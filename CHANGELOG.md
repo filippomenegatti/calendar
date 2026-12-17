@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 (2026-12-17)
+
+- Sposta gli eventi tenendoli premuti e trascinandoli: nel Mese su un altro giorno (cambia la data, l'orario resta), in Settimana e 3 giorni su un'altra colonna e un altro orario (a scatti di 15 minuti, la durata resta). Funziona anche dalla lista del giorno. Mentre trascini vedi giorno e orario di arrivo; dopo lo spostamento c'è "Annulla". Per gli eventi che si ripetono chiede conferma e sposta tutta la serie.
+
 ## 0.11.3 (2026-12-17)
 
 - La X per chiudere c'è anche in Turni e nella finestra dell'evento, come in Famiglie e Diagnostica.
