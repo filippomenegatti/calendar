@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.2 (2026-12-18)
+
+- Settimana e 3 giorni: ogni riquadro è alto quanto la durata vera dell'evento (niente più minimo di 50 minuti né orari anticipati); restano alti almeno 20 minuti solo gli eventi brevissimi, con il titolo su una riga.
+- Eventi senza ora di fine: valgono 30 minuti e hanno il bordo inferiore tratteggiato.
+
 ## 0.13.1 (2026-12-18)
 
 - Titoli degli eventi leggibili anche nelle colonne strette: in Settimana e 3 giorni vanno a capo (anche a metà parola, come in Google Calendar) invece di troncarsi dopo due lettere.

@@ -252,6 +252,8 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .tg-ev{position:absolute;border-radius:7px;padding:2px 5px;background:color-mix(in srgb,var(--c) 30%,var(--paper));border-left:3px solid var(--c);overflow:hidden;font-size:12px;line-height:1.25;cursor:pointer;color:var(--ink)}
 .tg-ev b{display:block;font-weight:600;overflow-wrap:anywhere;hyphens:auto}
 .tg-ev small{color:var(--mute);font-variant-numeric:tabular-nums}
+.tg-ev.open{border-bottom:1.5px dashed color-mix(in srgb,var(--c) 70%,transparent);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.tg-ev.short{padding-top:0;padding-bottom:0;line-height:1.2}.tg-ev.short small{display:none}.tg-ev.short b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .tg-now{position:absolute;left:0;right:0;height:2px;background:var(--band);pointer-events:none}
 .tg-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--band)}
 .tg[style*="--n:7"] .tg-ev{padding:2px 3px;font-size:11px}
@@ -452,7 +454,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.13.1';
+const APP_V='v0.13.2';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -578,7 +580,7 @@ function renderCols(){
   $('#mon').textContent=start.getMonth()===last.getMonth()?`${start.getDate()}–${last.getDate()} ${MESI[last.getMonth()].slice(0,3)} ${last.getFullYear()}`:`${start.getDate()} ${MESI[start.getMonth()].slice(0,3)} – ${last.getDate()} ${MESI[last.getMonth()].slice(0,3)}`;
   const per=days.map(d=>({d,ev:eventsOn(d),bd:bdays(d),sh:showShifts?shiftsOn(d):[]}));
   let h0=8,h1=21;
-  for(const x of per)for(const e of x.ev)if(e.start){h0=Math.min(h0,Math.floor(hm2m(e.start)/60));const en=e.end&&hm2m(e.end)>hm2m(e.start)?hm2m(e.end):Math.min(hm2m(e.start)+60,1440);h1=Math.max(h1,Math.ceil(en/60))}
+  for(const x of per)for(const e of x.ev)if(e.start){h0=Math.min(h0,Math.floor(hm2m(e.start)/60));const en=e.end&&hm2m(e.end)>hm2m(e.start)?hm2m(e.end):Math.min(hm2m(e.start)+30,1440);h1=Math.max(h1,Math.ceil(en/60))}
   h1=Math.min(h1,24);const H=h1-h0;
   const head=days.map(d=>`<button class="tg-day ${+d===+today?'today':''} ${+d===+sel?'sel':''}" data-pick="${key(d)}"><span class="dw">${GIORNI[(d.getDay()+6)%7]}</span><span class="dn">${d.getDate()}</span></button>`).join('');
   const all=per.map(x=>{const bad=conflicts(x.ev);return `<div class="tg-allc" data-pick="${key(x.d)}">${x.sh.length?`<span class="shs">${x.sh.map(s=>shTag(s.t,s.p)).join('')}</span>`:''}${x.bd.map(p=>`<span class="pill bday" style="--c:${esc(p.color)}">${esc(p.name)}</span>`).join('')}${x.ev.filter(e=>!e.start).map(e=>`<span class="pill" data-e="${esc(e.id)}" style="--c:${esc(evColor(e))}">${esc(e.title)}${needsDriver(e)||bad.has(e.id)?'<span class="warnmark">!</span>':''}</span>`).join('')}</div>`}).join('');
@@ -586,12 +588,14 @@ function renderCols(){
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
   const cols=per.map(x=>{
     const bad=conflicts(x.ev);
-    const evs=x.ev.filter(e=>e.start).map(e=>{const s0=hm2m(e.start);let en=e.end?hm2m(e.end):s0+60;if(en<=s0)en=1440;const s=Math.min(s0,h1*60-50);return {e,s,en:Math.max(Math.min(en,h1*60),s+50)}}).sort((a,b)=>a.s-b.s||b.en-a.en);
+    const evs=x.ev.filter(e=>e.start).map(e=>{const s=hm2m(e.start),open=!e.end;let en=open?s+30:hm2m(e.end);if(en<=s)en=1440;en=Math.min(en,h1*60);
+      // l'altezza è la durata vera; solo gli eventi brevissimi restano alti almeno 20 minuti per leggere il titolo
+      return {e,s,open,en:Math.max(en,Math.min(s+20,h1*60))}}).sort((a,b)=>a.s-b.s||b.en-a.en);
     // corsie per gli eventi sovrapposti
     let group=[],gEnd=-1;const flush=()=>{const lanes=[];for(const g of group){let l=lanes.findIndex(end=>end<=g.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=g.en;g.l=l}for(const g of group)g.n=lanes.length;group=[]};
     for(const v of evs){if(v.s>=gEnd&&group.length)flush();group.push(v);gEnd=Math.max(gEnd,v.en)}flush();
     const blocks=evs.map(v=>{const top=(v.s-h0*60)/60,ht=(Math.min(v.en,h1*60)-v.s)/60;
-      return `<div class="tg-ev" data-e="${esc(v.e.id)}" style="--c:${esc(evColor(v.e))};top:calc(${top} * var(--H));height:calc(${ht} * var(--H) - 2px);left:calc(${v.l/v.n*100}% + 2px);width:calc(${100/v.n}% - 4px)"><b>${esc(v.e.title)}${needsDriver(v.e)||bad.has(v.e.id)?' <span class="warnmark">!</span>':''}</b><small>${esc(v.e.start)}${v.e.end?'–'+esc(v.e.end):''}</small></div>`}).join('');
+      return `<div class="tg-ev${v.open?' open':''}${v.en-v.s<40?' short':''}" data-e="${esc(v.e.id)}" style="--c:${esc(evColor(v.e))};top:calc(${top} * var(--H));height:calc(${ht} * var(--H) - 2px);left:calc(${v.l/v.n*100}% + 2px);width:calc(${100/v.n}% - 4px)"><b>${esc(v.e.title)}${needsDriver(v.e)||bad.has(v.e.id)?' <span class="warnmark">!</span>':''}</b><small>${esc(v.e.start)}${v.e.end?'–'+esc(v.e.end):''}</small></div>`}).join('');
     const nowLine=+x.d===+today&&nowMin>=h0*60&&nowMin<=h1*60?`<div class="tg-now" style="top:calc(${(nowMin-h0*60)/60} * var(--H))"></div>`:'';
     return `<div class="tg-col ${+x.d===+today?'today':''}" data-col="${key(x.d)}" data-h0="${h0}">${blocks}${nowLine}</div>`}).join('');
   const g=$('#grid');g.className='';
