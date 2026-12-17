@@ -180,12 +180,13 @@ async function daily() {
       }
     }
     for (const e of ce) {
-      if (e.kind !== "ann" || e.rep !== "y") continue;
-      const { n, years } = nextOccurrence(e.date, today);
+      // Promemoria che si ripetono ogni anno (ricorrenze, scadenze): avvisi in anticipo come i compleanni
+      if (!["rem", "ann", "home"].includes(e.kind) || e.rep !== "y") continue;
+      const { nx, n } = nextOccurrence(e.date, today);
       if (!alerts.includes(n)) continue;
-      for (const u of cu) out.push({ user: u, key: `ann:${e.id}:${n}`, kind: "ann", circle: c.id, payload: {
+      for (const u of cu) out.push({ user: u, key: `ann:${e.id}:${n}`, kind: "yearly", circle: c.id, payload: {
         title: `${e.title} ${inText(n)}`,
-        body: n >= 15 ? `${years} anni! Prenota un ristorante o organizza qualcosa.` : n >= 2 ? "Un biglietto scritto a mano fa sempre colpo." : "Non dimenticare gli auguri!",
+        body: `${nx.getUTCDate()} ${MESI[nx.getUTCMonth()]}. ` + (n >= 15 ? "Segnatelo per tempo." : n >= 7 ? "Manca circa una settimana: è il momento di occupartene." : n >= 1 ? "Ci siamo quasi." : "È oggi!"),
         tag: `ann-${e.id}`, url: "/",
       } });
     }

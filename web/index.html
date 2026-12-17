@@ -380,7 +380,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <div class="f" style="font-weight:600;font-size:14px">Avvisami<div class="swatches" id="eRem" aria-label="Promemoria"></div><p class="hint">Arriva a chi c'è o accompagna (se ha collegato il suo account), a chi l'ha creato e, se l'ha scelto in Famiglie, al resto della famiglia. Per gli eventi senza orario conta dalle 9 di mattina.</p></div>
   <div class="r2">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
-    <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="ann">Anniversario / ricorrenza</option><option value="med">Visita medica</option><option value="school">Scuola</option><option value="home">Casa / scadenza</option></select></label>
+    <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="med">Visita medica</option><option value="rem">Promemoria</option></select></label>
   </div>
   <div class="f" style="font-weight:600;font-size:14px">Colore dell'evento<div class="swatches" id="eSw" role="radiogroup" aria-label="Colore dell'evento"></div><p class="hint" id="eSwHint"></p></div>
   <label class="f">Note<textarea id="eNotes" placeholder="Indirizzo, numero del dottore, dettagli..."></textarea></label>
@@ -451,7 +451,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.12.0';
+const APP_V='v0.13.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -473,15 +473,15 @@ const SAMPLE_EV={list:[
  {id:'e1',title:'Palestra',date:iso(off(today,-6)),start:'19:00',end:'20:30',people:['p1'],rep:'w'},
  {id:'e2',title:'Nuoto Leo',date:iso(off(today,-5)),start:'17:00',end:'18:00',people:['p5','p4'],rep:'w',driver:'p4',items:[{id:'i1',t:'Accappatoio e cuffia',who:'p4'}]},
  {id:'e3',title:'Cena tutti insieme',date:iso(off(today,4)),start:'20:00',end:'23:00',people:['p1','p2','p3','p4','p5','p6'],driver:'p3',items:[{id:'i2',t:'Dolce',who:'p2'},{id:'i3',t:'Vino',who:'p3',done:true},{id:'i4',t:'Giochi per i bimbi',who:'p4'},{id:'i5',t:'Pane',who:'p1'}]},
- {id:'e4',title:'Recita di Natale di Emma',date:iso(off(today,9)),start:'18:00',end:'19:30',people:['p6','p3','p4','p2'],kind:'school',driver:'p3'},
+ {id:'e4',title:'Recita di Natale di Emma',date:iso(off(today,9)),start:'18:00',end:'19:30',people:['p6','p3','p4','p2'],driver:'p3'},
  {id:'e5',title:'Dentista',date:iso(off(today,2)),start:'09:30',end:'10:15',people:['p2']},
  {id:'e6',title:'Calcetto',date:iso(off(today,-7)),start:'20:00',end:'21:30',people:['p3'],rep:'w'},
- {id:'e7',title:'Riunione scuola',date:iso(off(today,2)),start:'17:30',end:'18:30',people:['p3','p4'],kind:'school'},
- {id:'e8',title:'Pagamento mensa',date:iso(off(today,11)),people:['p3'],kind:'school'},
- {id:'e9',title:'Anniversario Marco e Sara',date:'2015-'+pad(off(today,20).getMonth()+1)+'-'+pad(off(today,20).getDate()),people:['p3','p4'],rep:'y',kind:'ann'},
+ {id:'e7',title:'Riunione scuola',date:iso(off(today,2)),start:'17:30',end:'18:30',people:['p3','p4']},
+ {id:'e8',title:'Pagamento mensa',date:iso(off(today,11)),people:['p3'],kind:'rem'},
+ {id:'e9',title:'Anniversario Marco e Sara',date:'2015-'+pad(off(today,20).getMonth()+1)+'-'+pad(off(today,20).getDate()),people:['p3','p4'],rep:'y',kind:'rem'},
  {id:'e10',title:'Leo dorme da noi',date:iso(off(today,8)),start:'20:45',end:'23:30',people:['p1','p2','p5'],driver:'p1',color:'#7a5cff'},
   {id:'e12',title:'Festa di Tommaso (compagno di Emma)',date:iso(off(today,5)),start:'16:00',end:'18:30',people:['p6']},
- {id:'e13',title:'Bollo auto',date:iso(off(today,12)),people:['p1'],rep:'y',kind:'home'}]};
+ {id:'e13',title:'Bollo auto',date:iso(off(today,12)),people:['p1'],rep:'y',kind:'rem'}]};
 
 const SAMPLE_TYPES=[{id:'t1',name:'Mattina',abbr:'M',start:'',end:'',color:'#f2a900'},{id:'t2',name:'Pomeriggio',abbr:'P',start:'',end:'',color:'#ff7a45'},{id:'t3',name:'Notte',abbr:'N',start:'',end:'',color:'#3b4a8f'},{id:'t4',name:'Smonto',abbr:'S',start:'',end:'',color:'#8fa3b8'},{id:'t5',name:'Riposo',abbr:'R',start:'',end:'',color:'#14a37f'}];
 const SAMPLE_SH=()=>({types:structuredClone(SAMPLE_TYPES),list:Array.from({length:28},(_,i)=>({member_id:'p4',date:iso(off(today,i-7)),type_id:['t1','t1','t2','t2','t3','t4','t5'][(i+70)%7]}))});
@@ -527,7 +527,8 @@ function conflicts(list){
 const needsDriver=e=>!e.driver&&e.start&&(e.people||[]).some(id=>pById(id)?.kid);
 const REMS=[[0,'All\'inizio'],[15,'15 min prima'],[60,'1 ora prima'],[120,'2 ore prima'],[1440,'1 giorno prima'],[10080,'1 settimana prima']];
 const remText=e=>(e.remind||[]).length?'avviso '+e.remind.slice().sort((a,b)=>a-b).map(m=>(REMS.find(r=>r[0]===m)?.[1]||m+' min').toLowerCase()).join(', '):'';
-const KIND={med:'visita medica',school:'scuola',home:'casa',ann:'ricorrenza'};
+const KIND={med:'visita medica',rem:'promemoria'};
+const kindOf=e=>e.kind==='ann'||e.kind==='home'?'rem':e.kind==='school'?'':e.kind||''; // tipi delle versioni precedenti
 const stById=id=>SH.types.find(t=>t.id===id);
 let showShifts=loc.get('fc-show-shifts',true);
 function shiftsOn(d){const k=key(d);return SH.list.filter(x=>x.date===k&&!hidden.has(x.member_id)&&pById(x.member_id)&&stById(x.type_id)).map(x=>({...x,p:pById(x.member_id),t:stById(x.type_id)})).sort((a,b)=>SH.types.indexOf(a.t)-SH.types.indexOf(b.t)||a.p.name.localeCompare(b.p.name))}
@@ -597,7 +598,7 @@ function renderCols(){
 }
 function agendaRow(e,d,bad){
   const ps=(e.people||[]).map(pById).filter(Boolean);
-  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}${needsDriver(e)?'<span class="warnmark">manca chi accompagna</span>':''}</div><div class="p">${KIND[e.kind]?`<span>${KIND[e.kind]}</span>`:''}${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}${e.driver==='other'?'<span>accompagna <b>qualcun altro</b> (vedi note)</span>':e.driver&&pById(e.driver)?`<span>accompagna <b>${esc(pById(e.driver).name)}</b></span>`:''}${d&&e.items?.length?`<span>${e.items.filter(i=>i.done).length}/${e.items.length} cose pronte</span>`:''}${!d&&remText(e)?`<span>${esc(remText(e))}</span>`:''}</div>${!d&&e.items?.length?`<ul class="items">${e.items.map(i=>`<li><label><input type="checkbox" data-it="${esc(e.id)}|${esc(i.id)}" ${i.done?'checked':''}><span class="${i.done?'done':''}">${esc(i.t)}</span>${pById(i.who)?`<small>${esc(pById(i.who).name)}</small>`:''}</label></li>`).join('')}</ul>`:''}</div></li>`;
+  return `<li data-e="${esc(e.id)}"><time>${d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}`:esc(e.start||'giornata')}</time><div><div class="t">${esc(e.title)}${bad&&bad.has(e.id)?'<span class="warnmark">stesso orario</span>':''}${needsDriver(e)?'<span class="warnmark">manca chi accompagna</span>':''}</div><div class="p">${KIND[kindOf(e)]?`<span>${KIND[kindOf(e)]}</span>`:''}${d&&e.start?`<span>${esc(e.start)}${e.end?'–'+esc(e.end):''}</span>`:''}${!d&&e.end?`<span>fino alle ${esc(e.end)}</span>`:''}${ps.map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}${e.driver==='other'?'<span>accompagna <b>qualcun altro</b> (vedi note)</span>':e.driver&&pById(e.driver)?`<span>accompagna <b>${esc(pById(e.driver).name)}</b></span>`:''}${d&&e.items?.length?`<span>${e.items.filter(i=>i.done).length}/${e.items.length} cose pronte</span>`:''}${!d&&remText(e)?`<span>${esc(remText(e))}</span>`:''}</div>${!d&&e.items?.length?`<ul class="items">${e.items.map(i=>`<li><label><input type="checkbox" data-it="${esc(e.id)}|${esc(i.id)}" ${i.done?'checked':''}><span class="${i.done?'done':''}">${esc(i.t)}</span>${pById(i.who)?`<small>${esc(pById(i.who).name)}</small>`:''}</label></li>`).join('')}</ul>`:''}</div></li>`;
 }
 function renderDay(){
   const t=+sel===+today?'Oggi':(+sel===+off(today,1)?'Domani':GLONG[sel.getDay()]+' '+sel.getDate());
@@ -615,7 +616,7 @@ function renderAgenda(){
 function pick(arr,seed){let s=0;for(const c of String(seed))s=(s*31+c.charCodeAt(0))%9973;return arr[s%arr.length]}
 function msg(p,n,a,ann){
   const name=p.name;
-  if(ann){return n>=15?`Mancano ${n} giorni: prenota un ristorante o organizza qualcosa per loro.`:n>=7?'Una settimana: un biglietto scritto a mano fa sempre colpo.':n>1?'Ci siamo quasi, non dimenticare gli auguri!':n===1?'È domani!':'È oggi: fai gli auguri!'}
+  if(ann){return n>=15?`Mancano ${n} giorni: segnatelo per tempo.`:n>=7?'Manca circa una settimana: è il momento di occupartene.':n>1?'Ci siamo quasi.':n===1?'È domani!':'È oggi!'}
   if(n===0)return `Oggi ${name} compie ${a} anni. Chiamata, torta e foto di rito!`;
   if(n===1)return `Domani! Regalo incartato? Biglietto firmato da tutti?`;
   if(p.kid){
@@ -633,9 +634,9 @@ function renderRems(){
   for(const p of people()){if(!p.bday||hidden.has(p.id))continue;
     const b=parse(p.bday);let nx=new Date(today.getFullYear(),b.getMonth(),b.getDate());if(nx<today)nx.setFullYear(nx.getFullYear()+1);
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:p.color,t:`Compleanno di ${p.name}`,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, compie ${age(p,nx)} anni`,m:msg(p,n,age(p,nx))})}
-  for(const e of EV.list){if(e.kind!=='ann'||e.rep!=='y'||!visible(e))continue;
+  for(const e of EV.list){if(kindOf(e)!=='rem'||e.rep!=='y'||!visible(e))continue;
     const b=parse(e.date);let nx=new Date(today.getFullYear(),b.getMonth(),b.getDate());if(nx<today)nx.setFullYear(nx.getFullYear()+1);
-    const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ${nx.getFullYear()-b.getFullYear()} anni`,m:msg({name:''},n,0,true)})}
+    const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ogni anno`,m:msg({name:''},n,0,true)})}
   items.sort((a,b)=>a.n-b.n);
   $('#remSub').textContent=`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`;
   $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)}<small>${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
@@ -682,7 +683,7 @@ function openEv(e,date){
   editing=e?e.id:null;
   $('#evH').textContent=e?'Modifica evento':'Nuovo evento';
   $('#eTitle').value=e?.title||'';$('#eDate').value=e?.date||key(date||sel);
-  $('#eStart').value=e?.start||'';$('#eEnd').value=e?.end||'';$('#eRep').value=e?.rep||'';$('#eKind').value=e?.kind||'';$('#eNotes').value=e?.notes||'';
+  $('#eStart').value=e?.start||'';$('#eEnd').value=e?.end||'';$('#eRep').value=e?.rep||'';$('#eKind').value=e?kindOf(e):'';$('#eNotes').value=e?.notes||'';
   colorSel=e?.color?'own':e?.cm==='fam'?(pById(e.people?.[0])?'f:'+pById(e.people[0]).fam.id:''):(e?.cm||'');ownColor=e?.color||'#7a5cff';
   const chosen=new Set(e?.people||people().filter(p=>!hidden.has(p.id)).slice(0,1).map(p=>p.id));
   $('#ePeople').innerHTML=FAM.families.map(f=>f.members.map(m=>`<label style="--c:${esc(m.color)}"><input type="checkbox" value="${esc(m.id)}" ${chosen.has(m.id)?'checked':''} style="position:absolute;opacity:0"><i></i>${esc(m.name)}</label>`).join('')).join('')+
@@ -1140,7 +1141,7 @@ $('#nScope').addEventListener('click',async ev=>{const v=ev.target.closest('[dat
 
 /* ---------- diagnostica ---------- */
 const SCOPE={mine:'solo i suoi',family:'della sua famiglia',all:'di tutti'};
-const KINDN={reminder:'Promemoria',bday:'Compleanno',ann:'Anniversario',tomorrow:'Riepilogo di domani',test:'Prova'};
+const KINDN={reminder:'Promemoria',bday:'Compleanno',ann:'Ricorrenza',yearly:'Ogni anno',tomorrow:'Riepilogo di domani',test:'Prova'};
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 function ago(t){if(!t)return 'mai';const d=new Date(t),s=(Date.now()-d)/1e3;
   if(s>=0&&s<60)return 'adesso';if(s>=0&&s<3600)return Math.round(s/60)+' min fa';

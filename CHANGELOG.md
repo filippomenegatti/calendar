@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 (2026-12-17)
+
+- Tipi di evento ridotti a tre: **Impegno**, **Visita medica** e **Promemoria**. I dettagli si scrivono nelle note del singolo evento.
+- Gli eventi già salvati sono stati convertiti: Scuola diventa Impegno; Casa / scadenza e Anniversario / ricorrenza diventano Promemoria.
+- Un Promemoria che si ripete ogni anno (anniversario, bollo, assicurazione…) compare in "Da ricordare" e ha gli avvisi in anticipo come i compleanni, con messaggi neutri.
+
 ## 0.12.0 (2026-12-17)
 
 - Sposta gli eventi tenendoli premuti e trascinandoli: nel Mese su un altro giorno (cambia la data, l'orario resta), in Settimana e 3 giorni su un'altra colonna e un altro orario (a scatti di 15 minuti, la durata resta). Funziona anche dalla lista del giorno. Mentre trascini vedi giorno e orario di arrivo; dopo lo spostamento c'è "Annulla". Per gli eventi che si ripetono chiede conferma e sposta tutta la serie.

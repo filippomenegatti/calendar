@@ -15,11 +15,12 @@ Web app installabile (iPhone e Android) per il calendario condiviso di più fami
 - **Turni di lavoro**: mattina, pomeriggio, notte, smonto, riposo e categorie personalizzate; si segnano toccando i giorni in un calendario a parte e si possono mostrare o nascondere nel calendario principale, col colore della persona.
 - **Chi accompagna**: avviso se un impegno di un bambino non ha nessuno.
 - **Cose da portare o da fare**: lista con responsabile, da spuntare dalla vista del giorno.
-- **Promemoria compleanni e anniversari**: con messaggi simpatici ("ricordati il regalo!").
+- **Tre tipi di evento**: Impegno, Visita medica, Promemoria (i dettagli nelle note).
+- **Avvisi in anticipo per compleanni e promemoria annuali** (anniversari, scadenze): con messaggi simpatici ("ricordati il regalo!").
 - **Sposta gli eventi** tenendoli premuti e trascinandoli su un altro giorno o orario, con Annulla.
 - **Promemoria per evento**: all'inizio, 15 minuti, 1-2 ore, 1 giorno o 1 settimana prima; ognuno sceglie se riceverli solo per i suoi eventi, per quelli della sua famiglia o per tutti.
 - **Diagnostica delle notifiche**: stato del dispositivo e di ogni account, controlli automatici, prossimi promemoria con i destinatari, ultime notifiche con l'esito; quelle non consegnate vengono ritentate.
-- **Notifiche push** ogni mattina: compleanni (a 60/30/15/7/3/1 giorni o il giorno stesso, a scelta), anniversari, riepilogo degli impegni di domani.
+- **Notifiche push** ogni mattina: compleanni (a 60/30/15/7/3/1 giorni o il giorno stesso, a scelta), promemoria annuali, riepilogo degli impegni di domani.
 - **Funziona offline** con l'ultima copia scaricata; si aggiorna in tempo reale tra i telefoni.
 - **Demo** senza account: `/?demo`.
 
