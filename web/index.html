@@ -278,11 +278,20 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .tg-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--band)}
 .tg[style*="--n:7"] .tg-ev{padding:2px 3px;font-size:11px}
 .tg-allc .pill,.tg-bars .pill{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip}
-@media(max-width:600px){.tg{--H:44px}.tg-row{grid-template-columns:32px repeat(var(--n),minmax(0,1fr))}.tg-gut span{right:4px;font-size:10px}.tg-all .tg-gut{font-size:9px;padding:6px 2px}.tg[style*="--n:7"]{--H:50px}.tg[style*="--n:7"] .tg-ev{padding:2px 2px 2px 3px;border-left-width:2px;border-radius:5px;font-size:11px;line-height:1.15;letter-spacing:-.01em}.tg[style*="--n:7"] .tg-ev small{display:none}.tg[style*="--n:7"] .tg-day .dn{font-size:15px;width:28px;height:28px}.tg[style*="--n:7"] :is(.tg-allc,.tg-bars) .pill{font-size:10px;padding:0 3px}.tg[style*="--n:7"] .tg-allc .pill b{display:none}}
+@media(max-width:600px){.tg{--H:44px}.tg-row{grid-template-columns:32px repeat(var(--n),minmax(0,1fr))}.tg-gut span{right:4px;font-size:10px}.tg-all .tg-gut{font-size:9px;padding:6px 2px}.tg[style*="--n:7"]{--H:50px}.tg[style*="--n:7"] .tg-ev{padding:2px 2px 2px 3px;border-left-width:2px;border-radius:5px;font-size:11px;line-height:1.15;letter-spacing:-.01em}.tg[style*="--n:7"] :is(.tg-ev,.shw) small{display:none}.tg[style*="--n:7"] .tg-day .dn{font-size:15px;width:28px;height:28px}.tg[style*="--n:7"] :is(.tg-allc,.tg-bars) .pill{font-size:10px;padding:0 3px}.tg[style*="--n:7"] .tg-allc .pill b{display:none}}
 /* turni */
 .shs{display:flex;flex-wrap:wrap;gap:3px}
 .sh{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 4px;border-radius:5px;background:var(--c);color:#fff;font-size:11px;font-weight:600;line-height:1}
+.shw{display:inline-flex;align-items:center;gap:4px}
+.shw small{font-size:11px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* fascia oraria del turno: tratteggiata e dietro agli eventi, che sono blocchi pieni. Non riceve tocchi: lì sopra si aggiungono eventi */
+.tg-sh{position:absolute;pointer-events:none;border-radius:7px;border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);border-left:3px solid color-mix(in srgb,var(--c) 75%,transparent);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 24%,transparent) 0 3px,transparent 3px 9px),color-mix(in srgb,var(--c) 7%,transparent);overflow:hidden}
+.tg-sh.cont{border-top:0;border-top-left-radius:0;border-top-right-radius:0}.tg-sh.over{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.tg-sh .sh{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 3px;font-size:10px;opacity:.9}
+.shvis{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.shvis .chip{min-height:40px}
+.shhrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.shhrs .hint{grid-column:1/-1;margin:0}
 .ag li.shrow time{color:var(--mute)}
+.ag li.shrow .hrs{font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums;margin-left:8px}
 .ag .t .sh{margin-right:6px;vertical-align:1px}
 .shpal{display:flex;flex-wrap:wrap;gap:8px}
 .shpal label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1.5px solid var(--rule);font-weight:600;font-size:14px;cursor:pointer}
@@ -298,7 +307,11 @@ input.bare:hover,input.bare:focus{border-color:var(--rule);background:var(--pape
 .shgrid button.out{visibility:hidden}
 .shgrid button.today{border-color:var(--ink)}
 .shgrid button .sh{min-width:24px}
+.shgrid button small{font-size:10px;line-height:1.05;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:center}
 .strow{display:grid;grid-template-columns:minmax(0,1fr) 3.6em 44px;gap:8px;align-items:center}
+.strow .sthrs{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-size:14px;color:var(--mute);padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.sthrs input{color:var(--ink);padding:8px}
+.strow:last-child .sthrs{border-bottom:0;padding-bottom:0}
 .strow input[data-s=abbr]{text-transform:uppercase;text-align:center;padding:8px 4px}
 details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}main>section{display:contents}aside{order:2}#agCard{order:3;margin-top:0!important}}
@@ -405,6 +418,8 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <div class="f" style="font-weight:600;font-size:14px">Avvisami<div class="swatches" id="eRem" aria-label="Promemoria"></div><p class="hint">Arriva a chi c'è o accompagna (se ha collegato il suo account), a chi l'ha creato e, se l'ha scelto in Famiglie, al resto della famiglia. Per gli eventi senza orario conta dalle 9 di mattina.</p></div>
   <div class="r2">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
+    <label class="f" id="eUntilL" hidden>Finisce il<input type="date" id="eUntil"></label>
+    <p class="hint" id="eUntilH" aria-live="polite" style="grid-column:1/-1;margin:-4px 0 0" hidden></p>
     <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="med">Visita medica</option><option value="rem">Promemoria</option></select></label>
   </div>
   <div class="f" id="eSkipL" style="font-weight:600;font-size:14px" hidden>Volte saltate<div class="picks" id="eSkip" style="margin-top:4px"></div><p class="hint" style="margin-top:4px">Tocca una data per rimetterla, poi salva.</p></div>
@@ -417,6 +432,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <div class="dhead"><h2>Evento che si ripete</h2><button type="button" class="x sm" id="dlX" aria-label="Chiudi">×</button></div>
   <p id="dlT" style="margin:0"></p>
   <button type="button" class="btn" id="dlOne"></button>
+  <button type="button" class="btn ghost" id="dlNext">Elimina questa e le successive</button>
   <button type="button" class="btn warn" id="dlAll">Elimina tutte le volte</button>
   <p class="hint">Se lo salti solo questa volta, le altre restano e per quel giorno non arrivano promemoria.</p>
 </div></dialog>
@@ -425,13 +441,15 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
 
 <dialog id="shD"><div class="dlg">
   <div class="dhead"><h2>Turni di lavoro</h2><button type="button" class="x sm" id="shX" aria-label="Chiudi">×</button></div>
-  <label class="kidt" style="align-self:flex-start"><input type="checkbox" id="shShow"><b></b>Mostra i turni nel calendario</label>
+  <div class="f" style="font-weight:600;font-size:14px">Mostra nel calendario<div class="shvis" id="shVis" role="group" aria-label="Turni da mostrare nel calendario"></div></div>
   <label class="f">Di chi<select id="shWho"></select></label>
-  <div class="f" style="font-weight:600;font-size:14px">Scegli il turno, poi tocca i giorni<div class="shpal" id="shPal" role="radiogroup" aria-label="Turno da segnare"></div><p class="hint">Tocca di nuovo un giorno per togliere il turno.</p></div>
+  <div class="f" style="font-weight:600;font-size:14px">Scegli il turno, poi tocca i giorni<div class="shpal" id="shPal" role="radiogroup" aria-label="Turno da segnare"></div></div>
+  <div class="shhrs" id="shHrs"><label class="f">Dalle<input type="time" id="shFrom"></label><label class="f">Alle<input type="time" id="shTo"></label><p class="hint" id="shHint" aria-live="polite"></p></div>
   <div class="shnav"><button type="button" id="shPrev" aria-label="Mese precedente">&#8249;</button><b id="shMon"></b><button type="button" id="shNext" aria-label="Mese successivo">&#8250;</button></div>
   <div class="shgrid" id="shGrid"></div>
-  <details class="f" id="shTypesBox"><summary>Categorie di turno</summary>
-    <p class="hint">Nome e sigla di 1-3 lettere. Il colore è quello della persona. Valgono per tutti.</p>
+  <p class="hint" style="margin:0">Tocca di nuovo un giorno per togliere il turno. Se hai cambiato l'orario, il tocco lo aggiorna.</p>
+  <details class="f" id="shTypesBox"><summary>Categorie e orari soliti</summary>
+    <p class="hint">Nome, sigla di 1-3 lettere e, se vuoi, l'orario solito. Il colore è quello della persona. Valgono per tutti.</p>
     <div id="shTypes" style="display:flex;flex-direction:column;gap:12px;margin-top:8px"></div>
     <button type="button" class="btn ghost" id="shAddType" style="align-self:flex-start;margin-top:10px">+ Categoria</button>
   </details>
@@ -486,7 +504,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.18.0';
+const APP_V='v0.19.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -519,7 +537,7 @@ const SAMPLE_EV={list:[
  {id:'e14',title:'Qualche giorno in montagna',date:iso(off(today,6)),days:3,people:['p1','p2']},
  {id:'e13',title:'Bollo auto',date:iso(off(today,12)),people:['p1'],rep:'y',kind:'rem'}]};
 
-const SAMPLE_TYPES=[{id:'t1',name:'Mattina',abbr:'M',start:'',end:'',color:'#f2a900'},{id:'t2',name:'Pomeriggio',abbr:'P',start:'',end:'',color:'#ff7a45'},{id:'t3',name:'Notte',abbr:'N',start:'',end:'',color:'#3b4a8f'},{id:'t4',name:'Smonto',abbr:'S',start:'',end:'',color:'#8fa3b8'},{id:'t5',name:'Riposo',abbr:'R',start:'',end:'',color:'#14a37f'}];
+const SAMPLE_TYPES=[{id:'t1',name:'Mattina',abbr:'M',start:'06:00',end:'14:00',color:'#f2a900'},{id:'t2',name:'Pomeriggio',abbr:'P',start:'14:00',end:'22:00',color:'#ff7a45'},{id:'t3',name:'Notte',abbr:'N',start:'22:00',end:'06:00',color:'#3b4a8f'},{id:'t4',name:'Smonto',abbr:'S',start:'',end:'',color:'#8fa3b8'},{id:'t5',name:'Riposo',abbr:'R',start:'',end:'',color:'#14a37f'}];
 const SAMPLE_SH=()=>({types:structuredClone(SAMPLE_TYPES),list:Array.from({length:28},(_,i)=>({member_id:'p4',date:iso(off(today,i-7)),type_id:['t1','t1','t2','t2','t3','t4','t5'][(i+70)%7]}))});
 let FAM={settings:{alerts:[30,15,7,1]},families:[]},EV={list:[]},SH={types:[],list:[]};
 let sb=null,DEMO=false,CIRCLE=null,ME={role:'admin',family_id:null,id:null,email:''};
@@ -546,7 +564,7 @@ const visible=e=>(e.people||[]).some(id=>!hidden.has(id)&&pById(id));
 function occurs(e,d){
   const s=parse(e.date);if(d<s)return false;
   if(!e.rep)return +s===+d;
-  if(e.skip?.includes(key(d)))return false;
+  if(e.until&&key(d)>e.until||e.skip?.includes(key(d)))return false;
   if(e.rep==='w')return s.getDay()===d.getDay();
   return onDay(s,d)&&(e.rep==='m'||s.getMonth()===d.getMonth());
 }
@@ -601,9 +619,23 @@ const remText=e=>(e.remind||[]).length?'avviso '+e.remind.slice().sort((a,b)=>a-
 const KIND={med:'visita medica',rem:'promemoria'};
 const kindOf=e=>e.kind==='ann'||e.kind==='home'?'rem':e.kind==='school'?'':e.kind||''; // tipi delle versioni precedenti
 const stById=id=>SH.types.find(t=>t.id===id);
-let showShifts=loc.get('fc-show-shifts',true);
-function shiftsOn(d){const k=key(d);return SH.list.filter(x=>x.date===k&&!hidden.has(x.member_id)&&pById(x.member_id)&&stById(x.type_id)).map(x=>({...x,p:pById(x.member_id),t:stById(x.type_id)})).sort((a,b)=>SH.types.indexOf(a.t)-SH.types.indexOf(b.t)||a.p.name.localeCompare(b.p.name))}
-const shTag=(t,p)=>`<b class="sh" style="--c:${esc(p?(mode==='family'?p.fam.color:p.color):'var(--mute)')}">${esc(t.abbr)}</b>`;
+// Quali turni si vedono (solo su questo dispositivo): interruttore generale più le persone spente una per una
+let showShifts=loc.get('fc-show-shifts',true),shOff=new Set(loc.get('fc-shift-off',[]));
+const seeSh=id=>showShifts&&!shOff.has(id);
+// Orario di un turno: quello del giorno, se è diverso dal solito, altrimenti quello della categoria. Serve sia inizio sia fine
+function shHours(x,t){const [start,end]=x.start&&x.end?[x.start,x.end]:[t.start,t.end];if(!start||!end)return null;
+  const h=k=>+k.slice(0,2)+(k.endsWith(':00')?'':k.slice(2));
+  return {start,end,over:hm2m(end)<=hm2m(start),txt:start+'–'+end,mini:h(start)+'–'+h(end)}}
+function shiftsOn(d){const k=key(d);return SH.list.filter(x=>x.date===k&&seeSh(x.member_id)&&!hidden.has(x.member_id)&&pById(x.member_id)&&stById(x.type_id)).map(x=>({...x,p:pById(x.member_id),t:stById(x.type_id)})).map(x=>({...x,h:shHours(x,x.t)})).sort((a,b)=>SH.types.indexOf(a.t)-SH.types.indexOf(b.t)||a.p.name.localeCompare(b.p.name))}
+const shCol=p=>esc(p?(mode==='family'?p.fam.color:p.color):'var(--mute)');
+const shTag=(t,p)=>`<b class="sh" style="--c:${shCol(p)}">${esc(t.abbr)}</b>`;
+// Fasce orarie dei turni in un giorno, compresa la coda di quelli iniziati la sera prima
+const shBands=d=>[...shiftsOn(d).filter(x=>x.h).map(x=>({x,s:hm2m(x.h.start),en:x.h.over?1440:hm2m(x.h.end)})),
+  ...shiftsOn(off(d,-1)).filter(x=>x.h?.over).map(x=>({x,s:0,en:hm2m(x.h.end),cont:true}))];
+// Mette fianco a fianco ciò che si sovrappone: l = corsia, n = quante corsie
+function laneOut(list){list.sort((a,b)=>a.s-b.s||b.en-a.en);
+  let group=[],end=-1;const flush=()=>{const lanes=[];for(const g of group){let l=lanes.findIndex(x=>x<=g.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=g.en;g.l=l}for(const g of group)g.n=lanes.length;group=[]};
+  for(const v of list){if(v.s>=end&&group.length)flush();group.push(v);end=Math.max(end,v.en)}flush();return list}
 const age=(p,d)=>d.getFullYear()-parse(p.bday).getFullYear();
 
 /* ---------- render ---------- */
@@ -636,10 +668,10 @@ function renderGrid(){
     const pills=items.slice(0,fit).map(x=>x.bd
       ?`<span class="pill bday" style="--c:${esc(x.bd.color)}">Compleanno ${esc(x.bd.name)}</span>`
       :`<span class="pill" data-e="${esc(x.id)}" style="--c:${esc(evColor(x))}">${x.start?`<b>${esc(x.start)}</b>`:''}${esc(x.title)}${bad.has(x.id)||needsDriver(x)?'<span class="warnmark">!</span>':''}</span>`).join('');
-    const shs=showShifts?shiftsOn(d):[];
+    const shs=shiftsOn(d);
     const dots=[...items,...here.map(b=>b.e)].slice(0,6).map(x=>`<i style="--c:${esc(x.bd?x.bd.color:evColor(x))}"></i>`).join('');
     const cls=['day',d.getMonth()!==view.getMonth()?'out':'',+d===+today?'today':'',+d===+sel?'sel':''].join(' ');
-    h+=`<button class="${cls}" data-d="${key(d)}" style="grid-area:${w+2}/${c+1}" aria-label="${d.getDate()} ${MESI[d.getMonth()]}, ${tot} impegni${shs.length?', turni: '+esc(shs.map(x=>x.p.name+' '+x.t.name).join(', ')):''}"><span class="num">${d.getDate()}</span>${rows?`<span class="room" style="--l:${rows}"></span>`:''}${shs.length?`<span class="shs">${shs.map(x=>shTag(x.t,x.p)).join('')}</span>`:''}${pills}${more>0?`<span class="more">+${more} ${more===1?'altro':'altri'}</span>`:''}<span class="dots">${dots}</span></button>`;
+    h+=`<button class="${cls}" data-d="${key(d)}" style="grid-area:${w+2}/${c+1}" aria-label="${d.getDate()} ${MESI[d.getMonth()]}, ${tot} impegni${shs.length?', turni: '+esc(shs.map(x=>x.p.name+' '+x.t.name+(x.h?' '+x.h.txt:'')).join(', ')):''}"><span class="num">${d.getDate()}</span>${rows?`<span class="room" style="--l:${rows}"></span>`:''}${shs.length?`<span class="shs">${shs.map(x=>shTag(x.t,x.p)).join('')}</span>`:''}${pills}${more>0?`<span class="more">+${more} ${more===1?'altro':'altri'}</span>`:''}<span class="dots">${dots}</span></button>`;
   }
   const inView=i=>per[i].d.getMonth()===view.getMonth();
   h+=bars.flatMap((l,w)=>l.filter(b=>b.l<3).map(b=>multi(b,`${w+2}/${b.c+1}/auto/span ${b.k}`,inView(w*7+b.c)||inView(w*7+b.c+b.k-1)?'':' out'))).join('');
@@ -651,27 +683,28 @@ function renderCols(){
   const start=vmode==='week'?off(anchor,-((anchor.getDay()+6)%7)):new Date(anchor);
   const days=Array.from({length:n},(_,i)=>off(start,i)),last=days[n-1];
   $('#mon').textContent=start.getMonth()===last.getMonth()?`${start.getDate()}–${last.getDate()} ${MESI[last.getMonth()].slice(0,3)} ${last.getFullYear()}`:`${start.getDate()} ${MESI[start.getMonth()].slice(0,3)} – ${last.getDate()} ${MESI[last.getMonth()].slice(0,3)}`;
-  const per=days.map(d=>({...dayInfo(d),bd:bdays(d),sh:showShifts?shiftsOn(d):[]})),bars=spans(per);
+  const per=days.map(d=>({...dayInfo(d),bd:bdays(d),sh:shiftsOn(d),bands:shBands(d)})),bars=spans(per);
   for(const x of per)x.ev=x.ev.filter(e=>nd(e)<2); // quelli di più giorni stanno nelle barre in alto
   let h0=8,h1=21;
   for(const x of per)for(const e of x.ev)if(e.start){h0=Math.min(h0,Math.floor(hm2m(e.start)/60));const en=Math.min(hm2m(e.start)+(durOf(e)||30),1440);h1=Math.max(h1,Math.ceil(en/60))}
+  // i turni allargano le ore visibili, tranne la coda dopo mezzanotte: per quella basta la sigla del giorno prima
+  for(const x of per)for(const b of x.bands)if(!b.cont){h0=Math.min(h0,Math.floor(b.s/60));h1=Math.max(h1,Math.ceil(b.en/60))}
   h1=Math.min(h1,24);const H=h1-h0;
   const head=days.map(d=>`<button class="tg-day ${+d===+today?'today':''} ${+d===+sel?'sel':''}" data-pick="${key(d)}"><span class="dw">${GIORNI[(d.getDay()+6)%7]}</span><span class="dn">${d.getDate()}</span></button>`).join('');
-  const all=per.map(x=>{const bad=x.bad;return `<div class="tg-allc" data-pick="${key(x.d)}">${x.sh.length?`<span class="shs">${x.sh.map(s=>shTag(s.t,s.p)).join('')}</span>`:''}${x.bd.map(p=>`<span class="pill bday" style="--c:${esc(p.color)}">${esc(p.name)}</span>`).join('')}${x.ev.filter(e=>!e.start).map(e=>`<span class="pill" data-e="${esc(e.id)}" style="--c:${esc(evColor(e))}">${esc(e.title)}${needsDriver(e)||bad.has(e.id)?'<span class="warnmark">!</span>':''}</span>`).join('')}</div>`}).join('');
+  const all=per.map(x=>{const bad=x.bad;return `<div class="tg-allc" data-pick="${key(x.d)}">${x.sh.length?`<span class="shs">${x.sh.map(s=>`<span class="shw">${shTag(s.t,s.p)}${s.h?`<small>${s.h.mini}</small>`:''}</span>`).join('')}</span>`:''}${x.bd.map(p=>`<span class="pill bday" style="--c:${esc(p.color)}">${esc(p.name)}</span>`).join('')}${x.ev.filter(e=>!e.start).map(e=>`<span class="pill" data-e="${esc(e.id)}" style="--c:${esc(evColor(e))}">${esc(e.title)}${needsDriver(e)||bad.has(e.id)?'<span class="warnmark">!</span>':''}</span>`).join('')}</div>`}).join('');
   const hours=Array.from({length:H-1},(_,i)=>`<span style="top:calc(${i+1} * var(--H))">${pad(h0+i+1)}</span>`).join('');
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
   const cols=per.map(x=>{
     const bad=x.bad;
-    const evs=x.ev.filter(e=>e.start).map(e=>{const s=hm2m(e.start),open=!durOf(e);let en=open?s+30:hm2m(e.end);if(en<=s)en=1440;en=Math.min(en,h1*60);
+    const evs=laneOut(x.ev.filter(e=>e.start).map(e=>{const s=hm2m(e.start),open=!durOf(e);let en=open?s+30:hm2m(e.end);if(en<=s)en=1440;en=Math.min(en,h1*60);
       // l'altezza è la durata vera; solo gli eventi brevissimi restano alti almeno 20 minuti per leggere il titolo
-      return {e,s,open,en:Math.max(en,Math.min(s+20,h1*60))}}).sort((a,b)=>a.s-b.s||b.en-a.en);
-    // corsie per gli eventi sovrapposti
-    let group=[],gEnd=-1;const flush=()=>{const lanes=[];for(const g of group){let l=lanes.findIndex(end=>end<=g.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=g.en;g.l=l}for(const g of group)g.n=lanes.length;group=[]};
-    for(const v of evs){if(v.s>=gEnd&&group.length)flush();group.push(v);gEnd=Math.max(gEnd,v.en)}flush();
+      return {e,s,open,en:Math.max(en,Math.min(s+20,h1*60))}}));
+    const bands=laneOut(x.bands.map(b=>({...b,s:Math.max(b.s,h0*60),en:Math.min(b.en,h1*60)})).filter(b=>b.en>b.s)).map(b=>
+      `<div class="tg-sh${b.cont?' cont':''}${b.x.h.over&&!b.cont?' over':''}" aria-hidden="true" style="--c:${shCol(b.x.p)};top:calc(${(b.s-h0*60)/60} * var(--H));height:calc(${(b.en-b.s)/60} * var(--H) - 1px);left:calc(${b.l/b.n*100}% + 1px);width:calc(${100/b.n}% - 2px)">${b.cont?'':shTag(b.x.t,b.x.p)}</div>`).join('');
     const blocks=evs.map(v=>{const top=(v.s-h0*60)/60,ht=(Math.min(v.en,h1*60)-v.s)/60;
       return `<div class="tg-ev${v.open?' open':''}${v.en-v.s<40?' short':''}" data-e="${esc(v.e.id)}" style="--c:${esc(evColor(v.e))};top:calc(${top} * var(--H));height:calc(${ht} * var(--H) - 2px);left:calc(${v.l/v.n*100}% + 2px);width:calc(${100/v.n}% - 4px)"><b>${esc(v.e.title)}${needsDriver(v.e)||bad.has(v.e.id)?' <span class="warnmark">!</span>':''}</b><small>${esc(v.e.start)}${v.e.end?'–'+esc(v.e.end):''}</small></div>`}).join('');
     const nowLine=+x.d===+today&&nowMin>=h0*60&&nowMin<=h1*60?`<div class="tg-now" style="top:calc(${(nowMin-h0*60)/60} * var(--H))"></div>`:'';
-    return `<div class="tg-col ${+x.d===+today?'today':''}" data-col="${key(x.d)}" data-h0="${h0}">${blocks}${nowLine}</div>`}).join('');
+    return `<div class="tg-col ${+x.d===+today?'today':''}" data-col="${key(x.d)}" data-h0="${h0}">${bands}${blocks}${nowLine}</div>`}).join('');
   const g=$('#grid');g.className='';
   const lanes=Math.max(0,...bars.map(b=>b.l+1)),rest=!lanes||per.some(x=>x.sh.length||x.bd.length||x.ev.some(e=>!e.start)),gut='tutto il giorno';
   const top=lanes?`<div class="tg-row tg-all tg-bars${rest?'':' tg-end'}"><div class="tg-gut" style="grid-row:1/span ${lanes}">${gut}</div>${days.map((d,c)=>`<div class="tg-allc" data-pick="${key(d)}" style="grid-area:1/${c+2}/span ${lanes}"></div>`).join('')}${bars.map(b=>multi(b,`${b.l+1}/${b.c+2}/auto/span ${b.k}`)).join('')}</div>`:'';
@@ -688,7 +721,7 @@ function renderDay(){
   const t=+sel===+today?'Oggi':(+sel===+off(today,1)?'Domani':GLONG[sel.getDay()]+' '+sel.getDate());
   $('#dayT').textContent=t+(+sel===+today||+sel===+off(today,1)?', '+sel.getDate()+' '+MESI[sel.getMonth()]:'');
   const {ev,bad}=dayInfo(sel),bd=bdays(sel);
-  const shRows=(showShifts?shiftsOn(sel):[]).map(x=>`<li class="shrow" data-shm="${esc(x.member_id)}"><time>turno</time><div><div class="t">${shTag(x.t,x.p)}${esc(x.t.name)}</div><div class="p"><span><i style="--c:${esc(x.p.color)}"></i>${esc(x.p.name)}</span></div></div></li>`).join('');
+  const shRows=shiftsOn(sel).map(x=>`<li class="shrow" data-shm="${esc(x.member_id)}"><time>turno</time><div><div class="t">${shTag(x.t,x.p)}${esc(x.t.name)}${x.h?`<span class="hrs">${x.h.txt}${x.h.over?' del giorno dopo':''}</span>`:''}</div><div class="p"><span><i style="--c:${esc(x.p.color)}"></i>${esc(x.p.name)}</span></div></div></li>`).join('');
   $('#dayList').innerHTML=shRows+bd.map(p=>`<li><time>festa!</time><div><div class="t">Compie ${age(p,sel)} anni ${esc(p.name)}</div><div class="p">${esc(pick(['Chiamala/o prima di pranzo, poi è tardi.','Torta, candeline, foto di gruppo.','Un messaggio vocale vale più di un emoji.'],p.id))}</div></div></li>`).join('')+ev.map(e=>agendaRow(e,null,bad)).join('')||'<li style="cursor:default"><p class="empty">Giornata libera. Goditela.</p></li>';
   if(flash&&Date.now()<flash.until)for(const li of $('#dayList').querySelectorAll('li[data-e]'))li.classList.toggle('flash',li.dataset.e===flash.id);
 }
@@ -721,7 +754,7 @@ function renderRems(){
     const nx=nextAnn(parse(p.bday));
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:p.color,t:`Compleanno di ${p.name}`,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, compie ${age(p,nx)} anni`,m:msg(p,n,age(p,nx))})}
   for(const e of EV.list){if(kindOf(e)!=='rem'||e.rep!=='y'||!visible(e))continue;
-    const nx=nextAnn(parse(e.date));if(e.skip?.includes(key(nx)))continue;
+    const nx=nextAnn(parse(e.date));if(!occurs(e,nx))continue;
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ogni anno`,m:msg({name:''},n,0,true)})}
   items.sort((a,b)=>a.n-b.n);
   $('#remSub').textContent=al.length?`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`:'nessun avviso attivo';
@@ -739,7 +772,7 @@ function toast(t,undo){const el=$('#toast');placeToast();el.textContent=t;
   if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{el.hidden=true;undo()};el.append(b)}
   el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,undo?8000:3500)}
 const demoSave=()=>loc.set('fc-demo-data',{FAM,EV,SH});
-const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver&&e.driver!=='other'?e.driver:null,driver_other:e.driver==='other',items:e.items||[],remind:e.remind||[],skip:e.skip||[],days:nd(e),...(e.by?{created_by:e.by}:{})});
+const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver&&e.driver!=='other'?e.driver:null,driver_other:e.driver==='other',items:e.items||[],remind:e.remind||[],skip:e.skip||[],days:nd(e),rep_until:e.rep&&e.until||null,...(e.by?{created_by:e.by}:{})});
 const memRow=(m,f)=>({id:m.id,circle_id:CIRCLE,family_id:f.id,name:m.name.trim()||'Senza nome',color:m.color,bday:m.bday||null,kid:!!m.kid});
 // Ogni modifica entra in una coda salvata sul telefono e ne esce solo quando il server l'ha ricevuta:
 // senza rete non si perde nulla, e l'invio riparte da solo quando torna la connessione.
@@ -784,9 +817,9 @@ const store={
   deleteFamily:id=>del('families',{id}),
   saveMember:(m,f)=>up('members',memRow(m,f)),
   deleteMember:id=>del('members',{id}),
-  setShift:x=>up('shifts',{circle_id:CIRCLE,member_id:x.member_id,date:x.date,type_id:x.type_id}),
+  setShift:x=>up('shifts',{circle_id:CIRCLE,member_id:x.member_id,date:x.date,type_id:x.type_id,start_time:x.start||null,end_time:x.end||null}),
   delShift:(m,d)=>del('shifts',{member_id:m,date:d}),
-  saveType:(t,i)=>up('shift_types',{id:t.id,circle_id:CIRCLE,name:t.name.trim()||'Turno',abbr:(t.abbr.trim()||t.name.trim()[0]||'T').toUpperCase().slice(0,3),start_time:null,end_time:null,color:t.color||'#5b6b7a',sort:i}),
+  saveType:(t,i)=>up('shift_types',{id:t.id,circle_id:CIRCLE,name:t.name.trim()||'Turno',abbr:(t.abbr.trim()||t.name.trim()[0]||'T').toUpperCase().slice(0,3),start_time:t.start||null,end_time:t.end||null,color:t.color||'#5b6b7a',sort:i}),
   delType:id=>del('shift_types',{id}),
   saveAlerts:a=>run({t:'circles',a:'update',v:{alerts:a},m:{id:CIRCLE}}),
   async linkMe(id){if(DEMO)return;if(await direct(sb.from('members').update({user_id:null}).eq('user_id',ME.id))&&id)await direct(sb.from('members').update({user_id:ME.id}).eq('id',id),'Fatto!');scheduleLoad(0)},
@@ -803,6 +836,15 @@ function spanHint(){const n=toDays(),el=$('#eSpan');el.hidden=!(n>1&&n<=366)&&!(
 $('#eDate').addEventListener('input',()=>{const v=$('#eDate').value;if(!v)return;if(toOk)$('#eTo').value=key(off(parse(v),draftDays-1));else readTo();spanHint()});
 $('#eTo').addEventListener('input',()=>{readTo();spanHint()});
 for(const id of ['#eStart','#eEnd'])$(id).addEventListener('input',spanHint);
+// «Finisce il»: vuoto = senza fine; sotto si legge quando cade davvero l'ultima volta
+function untilHint(){const rep=$('#eRep').value,u=$('#eUntil').value,d=$('#eDate').value,el=$('#eUntilH');
+  $('#eUntilL').hidden=!rep;el.hidden=!rep;if(!rep)return;
+  if(!u){el.textContent='Senza data di fine si ripete per sempre.';return}
+  if(d&&u<d){el.textContent='«Finisce il» viene prima del primo giorno.';return}
+  const n=d?Math.round((parse(u)-parse(d))/864e5):-1;if(n<0||n>7400){el.textContent='';return}
+  const e={date:d,rep,until:u,skip:draftSkip};let last=null,c=0;for(let i=0;i<=n;i++){const x=off(parse(d),i);if(occurs(e,x)){last=x;c++}}
+  el.textContent=last?`Ultima volta: ${dm(last)} ${last.getFullYear()} (${c===1?'1 volta':c+' volte'} in tutto).`:''}
+for(const id of ['#eRep','#eUntil','#eDate'])$(id).addEventListener('input',untilHint);
 const dayTxt=k=>{const d=parse(k);return GLONG[d.getDay()]+' '+d.getDate()+' '+MESI[d.getMonth()]};
 function renderSkip(){const l=draftSkip.filter(k=>k>=key(today)).sort();$('#eSkipL').hidden=!l.length;
   $('#eSkip').innerHTML=l.map(k=>`<button type="button" class="back" data-sk="${esc(k)}" aria-label="Rimetti ${esc(dayTxt(k))}">${esc(dayTxt(k))} ×</button>`).join('')}
@@ -817,7 +859,7 @@ function openEv(e,date,on){
   draftSkip=[...(e?.skip||[])];renderSkip();
   $('#evH').textContent=e?'Modifica evento':'Nuovo evento';
   $('#eTitle').value=e?.title||'';$('#eDate').value=e?.date||key(date||sel);draftDays=e?nd(e):1;toOk=true;$('#eTo').value=key(off(parse($('#eDate').value),draftDays-1));
-  $('#eStart').value=e?.start||'';$('#eEnd').value=e?.end||'';$('#eRep').value=e?.rep||'';$('#eKind').value=e?kindOf(e):'';$('#eNotes').value=e?.notes||'';spanHint();
+  $('#eStart').value=e?.start||'';$('#eEnd').value=e?.end||'';$('#eRep').value=e?.rep||'';$('#eKind').value=e?kindOf(e):'';$('#eNotes').value=e?.notes||'';$('#eUntil').value=e?.until||'';spanHint();untilHint();
   colorSel=e?.color?'own':e?.cm==='fam'?(pById(e.people?.[0])?'f:'+pById(e.people[0]).fam.id:''):(e?.cm||'');ownColor=e?.color||'#7a5cff';
   // nuovo evento: già selezionato chi lo crea; se non è collegato a una persona (o l'ha nascosta), la prima visibile
   const vis=people().filter(p=>!hidden.has(p.id)),me=vis.find(p=>p.user_id&&p.user_id===ME.id)||vis[0];
@@ -873,8 +915,10 @@ $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   const n=toDays(),max=MAXD[$('#eRep').value];
   if(n<1&&$('#eDate').value){$('#eTo').focus();toast('«Fino al» viene prima del giorno di inizio.');return}
   if(n>max){$('#eTo').focus();toast($('#eRep').value?`Si ripete ${REPT[$('#eRep').value]}: può durare al massimo ${max} giorni.`:'Un evento può durare al massimo un anno.');return}
+  const until=$('#eRep').value?$('#eUntil').value:'';
+  if(until&&until<$('#eDate').value){$('#eUntil').focus();toast('«Finisce il» viene prima del primo giorno.');return}
   const hasKid=ps.some(id=>pById(id)?.kid);
-  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,days:n,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:colorSel==='own'?'':colorSel,color:colorSel==='own'?ownColor:'',driver:hasKid?$('#eDriver').value:'',items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()})),remind:[...document.querySelectorAll('#eRem input:checked')].map(i=>+i.value)};
+  const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,days:n,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,until,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:colorSel==='own'?'':colorSel,color:colorSel==='own'?ownColor:'',driver:hasKid?$('#eDriver').value:'',items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()})),remind:[...document.querySelectorAll('#eRem input:checked')].map(i=>+i.value)};
   const was=EV.list.find(x=>x.id===e.id);if(was?.by)e.by=was.by;
   const moved=was&&e.date?Math.round((parse(e.date)-parse(was.date))/864e5):0;
   e.skip=!e.rep?[]:was?.rep===e.rep&&e.date?moveSkip({...e,skip:draftSkip},moved):[];
@@ -888,7 +932,7 @@ $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
 $('#eDriver').addEventListener('change',()=>{if($('#eDriver').value==='other'&&!$('#eNotes').value)$('#eNotes').placeholder='Chi accompagna? Es. nonna Pina, numero...';});
 $('#eRem').addEventListener('change',ev=>{const on=[...document.querySelectorAll('#eRem input:checked')];if(on.length>4){ev.target.checked=false;toast('Al massimo 4 avvisi per evento.')}});
 $('#eCancel').onclick=()=>$('#evD').close();
-$('#eSkip').addEventListener('click',ev=>{const b=ev.target.closest('[data-sk]');if(!b)return;draftSkip=draftSkip.filter(k=>k!==b.dataset.sk);renderSkip()});
+$('#eSkip').addEventListener('click',ev=>{const b=ev.target.closest('[data-sk]');if(!b)return;draftSkip=draftSkip.filter(k=>k!==b.dataset.sk);renderSkip();untilHint()});
 // Eliminazione: sempre annullabile; per gli eventi che si ripetono si sceglie se saltare solo quella volta
 function deleteEv(id){const e=EV.list.find(x=>x.id===id);if(!e)return;
   EV.list=EV.list.filter(x=>x.id!==id);render();store.deleteEvent(id);
@@ -896,31 +940,62 @@ function deleteEv(id){const e=EV.list.find(x=>x.id===id);if(!e)return;
 function skipEv(id,on){const e=EV.list.find(x=>x.id===id);if(!e)return;
   e.skip=[...new Set([...(e.skip||[]),on])].sort();render();store.saveEvent(e);
   toast(`«${short(e.title)}» saltato ${dayTxt(on)}`,()=>{const x=EV.list.find(y=>y.id===id);if(!x)return;x.skip=(x.skip||[]).filter(k=>k!==on);render();store.saveEvent(x)})}
+// Chiude la serie il giorno prima di questa volta: quelle passate restano
+function endEv(id,on){const e=EV.list.find(x=>x.id===id);if(!e)return;const was=e.until||'';
+  e.until=key(off(parse(on),-1));render();store.saveEvent(e);
+  toast(`«${short(e.title)}» eliminato da ${dayTxt(on)} in poi`,()=>{const x=EV.list.find(y=>y.id===id);if(!x)return;x.until=was;render();store.saveEvent(x)})}
 const short=t=>t.length>32?t.slice(0,30).trimEnd()+'…':t;
 $('#eDel').onclick=()=>{const e=EV.list.find(x=>x.id===editing);if(!e){$('#evD').close();return}
   if(!e.rep){$('#evD').close();deleteEv(e.id);return}
   $('#dlT').textContent=`«${e.title}», ${REPT[e.rep]}.`;
-  $('#dlOne').hidden=!occOn;$('#dlOne').textContent=occOn?(nd(e)>1?'Salta solo quella che inizia ':'Salta solo ')+dayTxt(occOn):'';
+  $('#dlNext').hidden=!occOn||occOn<=e.date;$('#dlOne').hidden=!occOn;$('#dlOne').textContent=occOn?(nd(e)>1?'Salta solo quella che inizia ':'Salta solo ')+dayTxt(occOn):'';
   $('#delD').showModal()};
 $('#dlX').onclick=()=>$('#delD').close();
 $('#dlOne').onclick=()=>{const id=editing,on=occOn;$('#delD').close();$('#evD').close();skipEv(id,on)};
+$('#dlNext').onclick=()=>{const id=editing,on=occOn;$('#delD').close();$('#evD').close();endEv(id,on)};
 $('#dlAll').onclick=()=>{const id=editing;$('#delD').close();$('#evD').close();deleteEv(id)};
 
 /* ---------- turni ---------- */
 let shView=new Date(today.getFullYear(),today.getMonth(),1),shPick='';
 const workers=()=>people().filter(p=>!p.kid);
 function openShifts(memberId,date){
+  shTyped={};
   const ws=workers();
   if(!ws.length){toast('Aggiungi prima le persone da "Famiglie".');return}
   const cur=memberId||$('#shWho').value||ws.find(p=>p.user_id&&p.user_id===ME.id)?.id||ws[0].id;
   $('#shWho').innerHTML=ws.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.name)}</option>`).join('');
   const d=date||sel;shView=new Date(d.getFullYear(),d.getMonth(),1);
   if(!stById(shPick))shPick=SH.types[0]?.id||'';
-  $('#shShow').checked=showShifts;
-  renderShPal();renderShGrid();renderShTypes();
+  renderShVis();renderShPal();fillHrs();renderShGrid();renderShTypes();
   $('#shTypesBox').open=!SH.types.length;
   if(!$('#shD').open)$('#shD').showModal();
 }
+function renderShVis(){
+  const ws=workers(),all=showShifts&&!ws.some(p=>shOff.has(p.id));
+  $('#shVis').innerHTML=`<button type="button" class="chip${all?'':' off'}" data-sv="" aria-pressed="${all}">Tutti</button>`+
+    ws.map(p=>`<button type="button" class="chip${seeSh(p.id)?'':' off'}" data-sv="${esc(p.id)}" style="--c:${shCol(p)}" aria-pressed="${seeSh(p.id)}"><i></i>${esc(p.name)}</button>`).join('')}
+$('#shVis').addEventListener('click',ev=>{const b=ev.target.closest('[data-sv]');if(!b)return;const id=b.dataset.sv,ws=workers();
+  if(!id){showShifts=!(showShifts&&!ws.some(p=>shOff.has(p.id)));shOff.clear()} // tutti accesi, oppure tutti spenti
+  else{if(!showShifts){showShifts=true;shOff=new Set(ws.map(p=>p.id))} // da «tutti spenti» si accende solo quella persona
+    shOff.has(id)?shOff.delete(id):shOff.add(id);
+    if(ws.every(p=>shOff.has(p.id))){showShifts=false;shOff.clear()}}
+  loc.set('fc-show-shifts',showShifts);loc.set('fc-shift-off',[...shOff]);renderShVis();render();
+  $(`#shVis [data-sv="${id}"]`)?.focus()});
+/* Orario da usare per i giorni che si toccano: parte da quello solito della categoria; se non c'è, dall'ultimo usato da
+   quella persona per quel turno. Finché la finestra è aperta ricorda ciò che si è scritto per persona e turno. */
+let shTyped={};
+const usual=t=>t?.start&&t?.end?[t.start,t.end]:null;
+function fillHrs(){const who=$('#shWho').value,t=stById(shPick);$('#shHrs').hidden=!t;if(!t)return;
+  const last=SH.list.filter(x=>x.member_id===who&&x.type_id===shPick&&x.start&&x.end).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const [a,b]=shTyped[who+shPick]||usual(t)||(last?[last.start,last.end]:['','']);
+  $('#shFrom').value=a;$('#shTo').value=b;hrsHint()}
+function hrsHint(){const t=stById(shPick),a=$('#shFrom').value,b=$('#shTo').value,u=usual(t),el=$('#shHint');if(!t)return;
+  el.textContent=!a!==!b?'Inserisci sia inizio sia fine, oppure lasciali vuoti.'
+    :u&&(a||b)&&(a!==u[0]||b!==u[1])?`Solo per i giorni che tocchi: il solito di ${t.name} è ${u.join('–')}.`
+    :u?`Orario solito di ${t.name}. Cambialo qui solo per i giorni diversi.`
+    :a?`Vale per i giorni che tocchi${hm2m(b)<=hm2m(a)?', fino al giorno dopo':''}.`
+    :'Orario facoltativo. Quello solito si imposta in fondo, nelle categorie.'}
+for(const id of ['#shFrom','#shTo'])$(id).addEventListener('input',()=>{shTyped[$('#shWho').value+shPick]=[$('#shFrom').value,$('#shTo').value];hrsHint()});
 function renderShPal(){
   $('#shPal').innerHTML=SH.types.map(t=>`<label><input type="radio" name="shp" value="${esc(t.id)}" ${t.id===shPick?'checked':''}>${shTag(t,pById($('#shWho').value))}${esc(t.name)}</label>`).join('')||'<p class="hint">Nessuna categoria: aggiungine una qui sotto.</p>';
 }
@@ -930,40 +1005,44 @@ function renderShGrid(){
   const first=off(shView,-((shView.getDay()+6)%7));
   let h=GIORNI.map(g=>`<div class="dw">${g}</div>`).join('');
   for(let i=0;i<42;i++){const d=off(first,i);if(i===35&&d.getMonth()!==shView.getMonth())break;
-    const x=SH.list.find(y=>y.member_id===who&&y.date===key(d)),t=x&&stById(x.type_id);
-    h+=`<button type="button" class="${d.getMonth()!==shView.getMonth()?'out':''} ${+d===+today?'today':''}" data-sd="${key(d)}" aria-label="${d.getDate()} ${MESI[d.getMonth()]}${t?', '+esc(t.name):''}">${d.getDate()}${t?shTag(t,pById(who)):'<b class="sh" style="--c:transparent"></b>'}</button>`}
+    const x=SH.list.find(y=>y.member_id===who&&y.date===key(d)),t=x&&stById(x.type_id),hr=t&&shHours(x,t);
+    h+=`<button type="button" class="${d.getMonth()!==shView.getMonth()?'out':''} ${+d===+today?'today':''}" data-sd="${key(d)}" aria-label="${d.getDate()} ${MESI[d.getMonth()]}${t?', '+esc(t.name)+(hr?' '+hr.txt:''):''}">${d.getDate()}${t?shTag(t,pById(who)):'<b class="sh" style="--c:transparent"></b>'}${hr?`<small>${hr.mini}</small>`:''}</button>`}
   $('#shGrid').innerHTML=h;
 }
 function renderShTypes(){
-  $('#shTypes').innerHTML=SH.types.map(t=>`<div class="strow" data-st="${esc(t.id)}"><input type="text" data-s="name" value="${esc(t.name)}" aria-label="Nome" maxlength="30"><input type="text" data-s="abbr" value="${esc(t.abbr)}" aria-label="Sigla" maxlength="3"><button type="button" class="x" data-s="del" aria-label="Elimina ${esc(t.name)}">×</button></div>`).join('');
+  $('#shTypes').innerHTML=SH.types.map(t=>`<div class="strow" data-st="${esc(t.id)}"><input type="text" data-s="name" value="${esc(t.name)}" aria-label="Nome" maxlength="30"><input type="text" data-s="abbr" value="${esc(t.abbr)}" aria-label="Sigla" maxlength="3"><button type="button" class="x" data-s="del" aria-label="Elimina ${esc(t.name)}">×</button><div class="sthrs"><span>Dalle</span><input type="time" data-s="start" value="${esc(t.start)}" aria-label="${esc(t.name)}: inizio solito"><span>alle</span><input type="time" data-s="end" value="${esc(t.end)}" aria-label="${esc(t.name)}: fine solita"></div></div>`).join('');
 }
 $('#shBtn').onclick=()=>openShifts();
 $('#shClose').onclick=$('#shX').onclick=()=>$('#shD').close();
 $('#evX').onclick=()=>$('#eCancel').click();
-$('#shWho').addEventListener('change',()=>{renderShPal();renderShGrid()});
-$('#shShow').addEventListener('change',ev=>{showShifts=ev.target.checked;loc.set('fc-show-shifts',showShifts);render()});
+$('#shWho').addEventListener('change',()=>{renderShPal();fillHrs();renderShGrid()});
 $('#shPrev').onclick=()=>{shView=new Date(shView.getFullYear(),shView.getMonth()-1,1);renderShGrid()};
 $('#shNext').onclick=()=>{shView=new Date(shView.getFullYear(),shView.getMonth()+1,1);renderShGrid()};
-$('#shPal').addEventListener('change',ev=>{shPick=ev.target.value});
+$('#shPal').addEventListener('change',ev=>{shPick=ev.target.value;fillHrs()});
 $('#shGrid').addEventListener('click',ev=>{const b=ev.target.closest('[data-sd]');if(!b)return;
   const who=$('#shWho').value,date=b.dataset.sd;if(!who)return;
   const x=SH.list.find(y=>y.member_id===who&&y.date===date);
-  if(x&&x.type_id===shPick){SH.list=SH.list.filter(y=>y!==x);store.delShift(who,date)}
-  else{if(!stById(shPick)){toast('Scegli prima un turno.');return}
-    if(x)x.type_id=shPick;else SH.list.push({member_id:who,date,type_id:shPick});
-    store.setShift({member_id:who,date,type_id:shPick})}
+  const t=stById(shPick);let start=$('#shFrom').value,end=$('#shTo').value;
+  if(!t){toast('Scegli prima un turno.');return}
+  if(!start!==!end){$(start?'#shTo':'#shFrom').focus();toast('Inserisci sia inizio sia fine, oppure lasciali vuoti.');return}
+  if(start===t.start&&end===t.end)start=end=''; // è il solito: seguirà la categoria anche se cambia
+  const was=x&&stById(x.type_id)?shHours(x,stById(x.type_id))?.txt:null,now=shHours({start,end},t)?.txt;
+  if(x&&x.type_id===shPick&&was===now){SH.list=SH.list.filter(y=>y!==x);store.delShift(who,date)}
+  else{const y={member_id:who,date,type_id:shPick,start,end};
+    if(x)Object.assign(x,y);else SH.list.push(y);
+    store.setShift(y)}
   renderShGrid();render()});
 function setType(t){const k=t.dataset.s;if(!k||k==='del')return null;
   const st=stById(t.closest('[data-st]').dataset.st);if(st)st[k]=k==='abbr'?t.value.toUpperCase():t.value;return st}
-$('#shTypes').addEventListener('input',ev=>{if(setType(ev.target)){renderShPal();render()}});
+$('#shTypes').addEventListener('input',ev=>{const st=setType(ev.target);if(!st)return;renderShPal();if(st.id===shPick&&/start|end/.test(ev.target.dataset.s))delete shTyped[$('#shWho').value+shPick];fillHrs();renderShGrid();render()});
 $('#shTypes').addEventListener('change',ev=>{const st=setType(ev.target);if(!st)return;
   render();store.saveType(st,SH.types.indexOf(st)+1)});
 $('#shTypes').addEventListener('click',ev=>{const b=ev.target.closest('[data-s=del]');if(!b)return;
   const id=b.closest('[data-st]').dataset.st,n=SH.list.filter(x=>x.type_id===id).length;
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='ok?';if(n)toast(`Eliminando la categoria togli anche ${n} turni già segnati.`);return}
   SH.types=SH.types.filter(t=>t.id!==id);SH.list=SH.list.filter(x=>x.type_id!==id);if(shPick===id)shPick=SH.types[0]?.id||'';
-  store.delType(id);renderShPal();renderShGrid();renderShTypes();render()});
-$('#shAddType').onclick=()=>{const t={id:uid(),name:'Nuovo turno',abbr:'T',start:'',end:'',color:'#5b6b7a'};SH.types.push(t);store.saveType(t,SH.types.length);shPick=t.id;renderShPal();renderShTypes();$('#shTypes .strow:last-child input[data-s=name]').select()};
+  store.delType(id);renderShPal();fillHrs();renderShGrid();renderShTypes();render()});
+$('#shAddType').onclick=()=>{const t={id:uid(),name:'Nuovo turno',abbr:'T',start:'',end:'',color:'#5b6b7a'};SH.types.push(t);store.saveType(t,SH.types.length);shPick=t.id;renderShPal();fillHrs();renderShTypes();$('#shTypes .strow:last-child input[data-s=name]').select()};
 
 /* ---------- families dialog ---------- */
 const PALETTE=['#3b6cff','#e8459b','#f2a900','#8a5cf6','#00a6d6','#ff5c7a','#14a37f','#ff7a45','#5b6b7a'];
@@ -1105,8 +1184,8 @@ function dragEnd(ev){
   const next={date:key(off(parse(e.date),shift)),start:drop.keep?e.start:drop.start,end:drop.keep?e.end:drop.end};
   if(next.date===e.date&&next.start===e.start&&next.end===e.end)return;
   if(e.rep&&!confirm('È un evento che si ripete: lo sposto per tutte le volte?'))return;
-  const prev={date:e.date,start:e.start,end:e.end,skip:e.skip||[]},from=off(parse(drop.date),-Math.max(0,occAt(e,parse(occKey))));
-  if(e.rep)next.skip=(e.skip||[]).map(k=>key(off(parse(k),shift)));
+  const prev={date:e.date,start:e.start,end:e.end,skip:e.skip||[],until:e.until||''},from=off(parse(drop.date),-Math.max(0,occAt(e,parse(occKey))));
+  if(e.rep){next.skip=(e.skip||[]).map(k=>key(off(parse(k),shift)));if(e.until)next.until=key(off(parse(e.until),shift))}
   Object.assign(e,next);render();store.saveEvent(e);
   toast(nd(e)>1?`Spostato: ${spanTxt(e,from)}`:`Spostato a ${dm(from)}${e.start?' alle '+e.start:''}`,()=>{const x=EV.list.find(y=>y.id===id);if(!x)return;Object.assign(x,prev);render();store.saveEvent(x)});
 }
@@ -1213,16 +1292,16 @@ async function load(){
     sb.from('members').select('id,family_id,name,color,bday,kid,user_id,sort,created_at').eq('circle_id',CIRCLE).order('sort').order('created_at'),
     sb.from('events').select('*').eq('circle_id',CIRCLE),
     sb.from('shift_types').select('id,name,abbr,start_time,end_time,color').eq('circle_id',CIRCLE).order('sort').order('created_at'),
-    sb.from('shifts').select('member_id,date,type_id').eq('circle_id',CIRCLE).gte('date',key(off(today,-400)))]);
+    sb.from('shifts').select('member_id,date,type_id,start_time,end_time').eq('circle_id',CIRCLE).gte('date',key(off(today,-400)))]);
   for(const r of [c,f,m,e,st,sh])if(r.error)throw r.error;
   if(wseq!==w0||flushing){scheduleLoad(300);return} // modificato nel frattempo: questi dati sono già vecchi
-  SH={types:st.data.map(t=>({id:t.id,name:t.name,abbr:t.abbr,start:(t.start_time||'').slice(0,5),end:(t.end_time||'').slice(0,5),color:t.color})),list:sh.data};
+  SH={types:st.data.map(t=>({id:t.id,name:t.name,abbr:t.abbr,start:(t.start_time||'').slice(0,5),end:(t.end_time||'').slice(0,5),color:t.color})),list:sh.data.map(({start_time:a,end_time:b,...x})=>({...x,start:(a||'').slice(0,5),end:(b||'').slice(0,5)}))};
   FAM={settings:{alerts:c.data.alerts||[30,15,7,1]},families:f.data.map(x=>({id:x.id,name:x.name,color:x.color,members:m.data.filter(p=>p.family_id===x.id).map(p=>({id:p.id,name:p.name,color:p.color,bday:p.bday||'',kid:p.kid,user_id:p.user_id}))}))};
-  EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver_other?'other':(r.driver||''),items:r.items||[],remind:r.remind||[],skip:r.skip||[],days:r.days||1,by:r.created_by||''}))};
+  EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver_other?'other':(r.driver||''),items:r.items||[],remind:r.remind||[],skip:r.skip||[],days:r.days||1,until:r.rep_until||'',by:r.created_by||''}))};
   saveCache();
   screen('appview');render();status('Aggiornato alle '+new Date().toTimeString().slice(0,5)+'.');
   if($('#setD').open&&!$('#setD').contains(document.activeElement))renderFams();
-  if($('#shD').open&&!$('#shTypes').contains(document.activeElement)){renderShPal();renderShGrid();renderShTypes()}
+  if($('#shD').open&&!$('#shTypes').contains(document.activeElement)){renderShVis();renderShPal();if(!$('#shHrs').contains(document.activeElement))fillHrs();renderShGrid();renderShTypes()}
   if(!channel){
     channel=sb.channel('cerchia-'+CIRCLE);
     for(const t of ['events','members','families','shifts','shift_types'])channel.on('postgres_changes',{event:'*',schema:'public',table:t,filter:'circle_id=eq.'+CIRCLE},()=>scheduleLoad());

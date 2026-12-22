@@ -11,8 +11,8 @@ Web app installabile (iPhone e Android) per il calendario condiviso di più fami
 - **Viste**: mese, settimana e 3 giorni (con le ore).
 - **Filtro persone**: si mostrano o si nascondono gli impegni di una persona o di un'intera famiglia.
 - **Colori**: per persona, per famiglia, oppure personalizzato sul singolo evento.
-- **Eventi**: orario, uno o più giorni, persone, ripetizione (settimanale, mensile, annuale), tipo (impegno, visita medica, ricorrenza, scuola, casa), note.
-- **Turni di lavoro**: mattina, pomeriggio, notte, smonto, riposo e categorie personalizzate; si segnano toccando i giorni in un calendario a parte e si possono mostrare o nascondere nel calendario principale, col colore della persona.
+- **Eventi**: orario, uno o più giorni, persone, ripetizione (settimanale, mensile, annuale, con data di fine facoltativa), tipo (impegno, visita medica, ricorrenza, scuola, casa), note.
+- **Turni di lavoro**: mattina, pomeriggio, notte, smonto, riposo e categorie personalizzate, con orario facoltativo (solito per categoria, diverso per singoli giorni); si segnano toccando i giorni in un calendario a parte e si mostrano o nascondono nel calendario principale per tutti o per singola persona.
 - **Chi accompagna**: avviso se un impegno di un bambino non ha nessuno.
 - **Cose da portare o da fare**: lista con responsabile, da spuntare dalla vista del giorno.
 - **Tre tipi di evento**: Impegno, Visita medica, Promemoria (i dettagli nelle note).

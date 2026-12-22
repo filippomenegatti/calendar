@@ -226,6 +226,51 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     const s = await real(db); await s.goto(url); await ready(s); check(/giorno 2 di 3/.test(await s.textContent('#dayList')), 'durata letta dal server');
     await s.click('#dayList li[data-e]'); await s.fill('#eTo', day(3)); await s.click('#eSave'); await s.waitForTimeout(300); check(db.events[0].days === 5, 'durata inviata al server');
   };
+  // Eventi demo con turni: p1 e p2 adulti
+  const shifts = async () => {
+    const T = [{ id: 't1', name: 'Mattina', abbr: 'M', start: '06:00', end: '14:00', color: '#f2a900' }, { id: 't3', name: 'Notte', abbr: 'N', start: '22:00', end: '06:00', color: '#3b4a8f' }, { id: 't5', name: 'Riposo', abbr: 'R', start: '', end: '', color: '#14a37f' }];
+    const p = await demo([E('a', 0, '08:00', '09:00')], { sh: { types: T, list: [{ member_id: 'p1', date: day(0), type_id: 't1' }, { member_id: 'p2', date: day(0), type_id: 't3' }, { member_id: 'p2', date: day(1), type_id: 't5' }] } });
+    const list = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).SH.list), one = async (m, d) => (await list()).find(x => x.member_id === m && x.date === d);
+    const band = (d, n = 0) => p.locator(`.tg-col[data-col="${day(d)}"] .tg-sh`).nth(n).boundingBox(), hour = async () => (await p.locator('.tg-body').boundingBox()).height / await p.evaluate(() => +getComputedStyle(document.querySelector('.tg-body')).getPropertyValue('--h'));
+    const H = await hour(); check(Math.abs((await band(0)).height / H - 8) < .1, 'fascia del turno alta quanto la durata'); check(Math.abs((await band(0, 1)).height / H - 2) < .1, 'notte: fino a mezzanotte');
+    check(await p.locator('.tg-allc .sh').count() === 3 && await p.locator('.tg-sh').count() === 2, 'sigla per ogni turno, fascia solo per quelli con orario');
+    // Sopra la fascia si può ancora aggiungere un evento
+    const b = await band(0); await p.mouse.click(b.x + 10, b.y + b.height - 20); check(await p.locator('#evD[open]').count() === 1, 'toccando la fascia si aggiunge un evento'); await p.click('#eCancel');
+    check(/22:00–06:00 del giorno dopo/.test(await p.textContent('#dayList')), 'orario nella lista del giorno');
+    // Mostrare e nascondere
+    const tags = () => p.locator('.tg-allc .sh').count(), vis = async id => { await p.click('#shBtn'); await p.click(`#shVis [data-sv="${id}"]`); await p.click('#shClose'); };
+    await vis('p2'); check(await tags() === 1, 'nascosti i turni di una persona sola'); await p.reload(); await p.waitForSelector('.tg-col'); check(await tags() === 1, 'la scelta resta dopo la riapertura');
+    await vis(''); check(await tags() === 3, '«Tutti» li riaccende'); await vis(''); check(await tags() === 0 && await p.locator('.tg-sh').count() === 0, '«Tutti» li spegne'); await vis('p1'); check(await tags() === 1, 'da spenti, si accende solo la persona toccata'); await vis('');
+    // Orario diverso dal solito, aggiornamento e rimozione
+    await p.click('#shBtn'); await p.selectOption('#shWho', 'p1'); await p.locator('#shPal label', { hasText: 'Mattina' }).click();
+    const tap = async d => { const l = p.locator(`#shGrid [data-sd="${day(d)}"]:not(.out)`); if (!await l.count()) await p.click(d > 0 ? '#shNext' : '#shPrev'); await l.click(); };
+    check(await p.inputValue('#shFrom') === '06:00', 'proposto l’orario solito'); await tap(1); check((await one('p1', day(1))).start === '', 'orario solito: segue la categoria');
+    await p.fill('#shFrom', '07:30'); await p.fill('#shTo', ''); await tap(2); check(!await one('p1', day(2)) && /sia inizio sia fine/.test(await p.textContent('#toast')), 'orario a metà: non segna e lo spiega');
+    await p.fill('#shTo', '15:00'); check(/il solito di Mattina è 06:00–14:00/.test(await p.textContent('#shHint')), 'avvisa che è diverso dal solito');
+    await tap(1); let x = await one('p1', day(1)); check(x.start === '07:30' && x.end === '15:00', 'il tocco aggiorna l’orario del giorno'); await tap(1); check(!await one('p1', day(1)), 'un altro tocco toglie il turno'); await tap(1);
+    // Cambiando l'orario solito cambiano solo i giorni che lo seguono
+    if (!await p.locator('#shTypesBox[open]').count()) await p.click('#shTypesBox summary'); await p.locator('#shTypes [data-st=t1] [data-s=start]').fill('05:00'); await p.locator('#shTypes [data-st=t1] [data-s=start]').blur(); await p.click('#shClose'); await p.click('#today');
+    const mini = d => p.locator(`.tg-allc[data-pick="${day(d)}"] .shw small`).allTextContents(); check((await mini(0)).includes('5–14') && (await mini(1)).includes('7:30–15'), 'cambiato l’orario solito: i giorni diversi restano com’erano');
+    // Server
+    const TY = '88888888-8888-4888-8888-888888888888', db = mkDb(); db.shift_types = [{ id: TY, circle_id: C, name: 'Mattina', abbr: 'M', start_time: '06:00:00', end_time: '14:00:00', color: '#f2a900' }];
+    db.shifts = [{ member_id: P2, date: day(0), type_id: TY, start_time: '07:00:00', end_time: '15:00:00' }];
+    const q = await real(db); const sent = []; q.on('request', r => { if (r.method() === 'POST' && /\/shifts/.test(r.url())) sent.push(JSON.parse(r.postData())); });
+    await q.goto(url); await ready(q); check(/07:00–15:00/.test(await q.textContent('#dayList')), 'orario letto dal server');
+    await q.click('#dayList .shrow'); await q.fill('#shFrom', '08:00'); await q.fill('#shTo', '16:00'); await q.click(`#shGrid [data-sd="${day(0)}"]:not(.out)`); await q.waitForTimeout(300);
+    check(sent[0]?.start_time === '08:00' && sent[0]?.end_time === '16:00', 'orario inviato al server');
+  };
+  const ending = async () => {
+    const p = await demo([E('w', -14, '15:00', '16:00', { rep: 'w', title: 'Corso' })]), n = () => p.locator('.tg-ev[data-e=w]').count();
+    const ev = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list[0]), week = async k => { for (let i = 0; i < 7; i++) { await p.click(k > 0 ? '#next' : '#prev'); if (await n()) return true; } return false; };
+    await p.click('.tg-ev[data-e=w]'); check(await p.isVisible('#eUntil') && /per sempre/.test(await p.textContent('#eUntilH')), 'evento che si ripete: si può scegliere quando finisce');
+    await p.fill('#eUntil', day(-20)); await p.click('#eSave'); check(await p.locator('#evD[open]').count() === 1 && /prima del primo giorno/.test(await p.textContent('#toast')), 'fine prima dell’inizio: non salva');
+    await p.fill('#eUntil', day(6)); check(/\(3 volte in tutto\)/.test(await p.textContent('#eUntilH')), 'indica l’ultima volta e quante sono'); await p.click('#eSave');
+    check((await ev()).until === day(6) && await n() === 1 && !await week(1), 'dopo la data di fine non compare più'); await p.click('#today'); check(await week(-1), 'prima sì'); await p.click('#today');
+    await p.click('.tg-ev[data-e=w]'); await p.fill('#eUntil', ''); await p.click('#eSave'); check((await ev()).until === '' && await week(1), 'senza data riprende'); await p.click('#today');
+    await p.click('.tg-ev[data-e=w]'); await p.click('#eDel'); await p.click('#dlNext'); check(await n() === 0 && !await week(1), 'eliminate questa volta e le successive'); await p.click('#today'); check(await week(-1), 'quelle passate restano'); await p.click('#today');
+    await p.locator('#toast button').click(); check(await n() === 1 && (await ev()).until === '', 'annullato: torna senza fine');
+    await week(-1); await week(-1); await p.click('.tg-ev[data-e=w]'); await p.click('#eDel'); check(!await p.isVisible('#dlNext'), 'dalla prima volta: basta «tutte le volte»'); await p.click('#dlX'); await p.selectOption('#eRep', ''); check(!await p.isVisible('#eUntil'), 'se non si ripete non si chiede la fine'); await p.click('#eCancel');
+  };
   const midnight = async () => {
     const p = await real(); await p.clock.install({ time: new Date('2026-12-22T22:00:00+01:00') });
     await p.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, session(Math.floor(new Date('2026-12-30') / 1000))]);
@@ -261,7 +306,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(await screen(p) === 'appview', 'accesso scaduto e niente rete: il calendario resta visibile');
     st.offline = false; await p.evaluate(() => { window.__rete = true; dispatchEvent(new Event('online')); }); await ready(p); check(await screen(p) === 'appview', 'tornata la rete: si aggiorna senza chiedere di accedere');
   };
-  await Promise.all([drag(), layout(), ui(), remove(), notify(), swipe(), multi(), midnight(), offline(), typing(), expired()]);
+  await Promise.all([drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), ending(), midnight(), offline(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

@@ -126,12 +126,13 @@ function nextOccurrence(dateKey: string, today: Date) {
   if (nx < b) nx = b; // la prima volta deve ancora arrivare
   return { nx, n: Math.round((nx.getTime() - today.getTime()) / 864e5), years: nx.getUTCFullYear() - b.getUTCFullYear() };
 }
-type Ev = { id: string; circle_id: string; title: string; date: string; days?: number; start_time: string | null; end_time?: string | null; people: string[]; rep: string; kind: string; driver: string | null; driver_other: boolean; items: { t: string; who?: string; done?: boolean }[]; remind?: number[]; skip?: string[]; created_by?: string | null; cm?: string | null };
+type Ev = { id: string; circle_id: string; title: string; date: string; days?: number; start_time: string | null; end_time?: string | null; people: string[]; rep: string; kind: string; driver: string | null; driver_other: boolean; items: { t: string; who?: string; done?: boolean }[]; remind?: number[]; skip?: string[]; rep_until?: string | null; created_by?: string | null; cm?: string | null };
 function occurs(e: Ev, d: Date) {
   const s = parse(e.date);
   if (d < s) return false;
   if (!e.rep) return s.getTime() === d.getTime();
-  if (e.skip?.includes(d.toISOString().slice(0, 10))) return false; // volta saltata
+  const k = d.toISOString().slice(0, 10);
+  if ((e.rep_until && k > e.rep_until) || e.skip?.includes(k)) return false; // serie finita o volta saltata
   if (e.rep === "w") return s.getUTCDay() === d.getUTCDay();
   if (d.getUTCDate() !== Math.min(s.getUTCDate(), lastDay(d.getUTCFullYear(), d.getUTCMonth()))) return false;
   return e.rep === "m" || s.getUTCMonth() === d.getUTCMonth();
@@ -170,17 +171,19 @@ async function daily() {
   const [circles, members, events, users, subs, types, shifts] = await Promise.all([
     sb.from("circles").select("id, alerts"),
     sb.from("members").select("id, circle_id, name, bday, kid, user_id"),
-    sb.from("events").select("id, circle_id, title, date, days, start_time, end_time, people, rep, kind, driver, driver_other, items, skip"),
+    sb.from("events").select("id, circle_id, title, date, days, start_time, end_time, people, rep, kind, driver, driver_other, items, skip, rep_until"),
     sb.from("circle_users").select("circle_id, user_id"),
     sb.from("push_subscriptions").select("endpoint, p256dh, auth, user_id, fails"),
     sb.from("shift_types").select("id, name, start_time, end_time"),
-    sb.from("shifts").select("member_id, type_id").eq("date", tomorrowKey),
+    sb.from("shifts").select("member_id, type_id, start_time, end_time").eq("date", tomorrowKey),
   ]);
   for (const r of [circles, members, events, users, subs, types, shifts]) if (r.error) throw r.error;
   const shiftLine = (memberId: string) => {
     const sh = (shifts.data ?? []).find((x) => x.member_id === memberId);
     const t = sh && (types.data ?? []).find((x) => x.id === sh.type_id);
-    return t ? `Turno: ${t.name}${t.start_time ? ` ${t.start_time.slice(0, 5)}-${(t.end_time ?? "").slice(0, 5)}` : ""}` : "";
+    // l'orario del giorno, se diverso dal solito, altrimenti quello della categoria
+    const [a, b] = sh?.start_time && sh.end_time ? [sh.start_time, sh.end_time] : [t?.start_time, t?.end_time];
+    return t ? `Turno: ${t.name}${a && b ? ` ${a.slice(0, 5)}-${b.slice(0, 5)}` : ""}` : "";
   };
   const subsOf = (u: string) => (subs.data as Sub[]).filter((s) => s.user_id === u);
   const out: { user: string; key: string; kind: string; circle: string; payload: Record<string, unknown> }[] = [];
@@ -209,7 +212,7 @@ async function daily() {
       // Promemoria che si ripetono ogni anno (ricorrenze, scadenze): avvisi in anticipo come i compleanni
       if (!["rem", "ann", "home"].includes(e.kind) || e.rep !== "y") continue;
       const { nx, n } = nextOccurrence(e.date, today);
-      if (!alerts.includes(n) || e.skip?.includes(nx.toISOString().slice(0, 10))) continue;
+      if (!alerts.includes(n) || !occurs(e, nx)) continue;
       for (const u of cu) out.push({ user: u, key: `ann:${e.id}:${n}`, kind: "yearly", circle: c.id, payload: {
         title: `${e.title} ${inText(n)}`,
         body: `${nx.getUTCDate()} ${MESI[nx.getUTCMonth()]}. ` + (n >= 15 ? "Segnatelo per tempo." : n >= 7 ? "Manca circa una settimana: è il momento di occupartene." : n >= 1 ? "Ci siamo quasi." : "È oggi!"),
@@ -319,7 +322,7 @@ function plan(events: Ev[], members: Member[], users: CU[], from: number, to: nu
 
 async function loadAll(circle?: string) {
   let members = sb.from("members").select("id, circle_id, family_id, name, user_id");
-  let events = sb.from("events").select("id, circle_id, title, date, days, start_time, people, rep, kind, driver, driver_other, items, remind, skip, created_by, cm").neq("remind", "{}");
+  let events = sb.from("events").select("id, circle_id, title, date, days, start_time, people, rep, kind, driver, driver_other, items, remind, skip, rep_until, created_by, cm").neq("remind", "{}");
   let users = sb.from("circle_users").select("circle_id, user_id, family_id, remind_scope");
   if (circle) { members = members.eq("circle_id", circle); events = events.eq("circle_id", circle); users = users.eq("circle_id", circle); }
   const [m, e, u, s] = await Promise.all([members, events, users,

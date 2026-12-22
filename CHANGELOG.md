@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.19.0 (2026-12-22)
+
+Turni:
+- Orario facoltativo: ogni categoria può avere il suo orario solito e, segnando i giorni, se ne può indicare uno diverso. Funziona anche per le notti che finiscono il giorno dopo.
+- In Settimana e 3 giorni i turni con orario sono una fascia tratteggiata dietro agli eventi, che restano blocchi pieni. La sigla colorata resta uguale ovunque.
+- Si mostrano o nascondono per tutti o persona per persona, su ogni dispositivo.
+- Il riepilogo di domani riporta l'orario del turno.
+
+Eventi che si ripetono:
+- «Finisce il»: data di fine facoltativa, con l'indicazione di quando cade l'ultima volta.
+- «Elimina…» ha una scelta in più: questa volta e le successive. Quelle passate restano.
+
 ## 0.18.0 (2026-12-22)
 
 - Eventi di più giorni: con «Fino al» un evento può durare fino a un anno. Nel calendario è una barra unica sopra i giorni, in Mese, Settimana e 3 giorni; l'ora di fine vale per l'ultimo giorno.
