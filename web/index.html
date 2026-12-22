@@ -173,7 +173,7 @@ input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;bord
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1.5px solid var(--rule);font-weight:600;font-size:14px;cursor:pointer}
 .swatches input[type=radio],.swatches input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}
-.swatches.rem label{padding:0 12px}
+.swatches.rem label{padding:0 12px}.swatches.rem label:has(input:disabled){cursor:default;opacity:.6}
 .swatches.rem label:has(input:checked){background:var(--band);border-color:var(--band);color:var(--onband);box-shadow:none}
 .swatches i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .swatches i.fam{border-radius:7px}
@@ -315,7 +315,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
     <hr>
     <form id="cForm" style="display:flex;flex-direction:column;gap:10px">
       <p style="font-weight:600">Oppure crea il calendario</p>
-      <label class="f">La tua famiglia<input type="text" id="cFam" required placeholder="Es. Noi due"></label>
+      <label class="f">La tua famiglia<input type="text" id="cFam" maxlength="60" required placeholder="Es. Noi due"></label>
       <label class="f">Colore della famiglia<input type="color" id="cColor" value="#ff7a45"></label>
       <button class="btn ghost">Crea il calendario</button>
     </form>
@@ -371,7 +371,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
 
 <dialog id="evD"><form class="dlg" id="evF" method="dialog">
   <div class="dhead"><h2 id="evH">Nuovo evento</h2><button type="button" class="x sm" id="evX" aria-label="Chiudi">×</button></div>
-  <label class="f">Titolo<input type="text" id="eTitle" required placeholder="Es. Pediatra, Cena dai suoceri"></label>
+  <label class="f">Titolo<input type="text" id="eTitle" maxlength="120" required placeholder="Es. Pediatra, Cena dai suoceri"></label>
   <div class="r2">
     <label class="f">Giorno<input type="date" id="eDate" required></label>
     <label class="f">Dalle<input type="time" id="eStart"></label>
@@ -386,7 +386,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
     <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="med">Visita medica</option><option value="rem">Promemoria</option></select></label>
   </div>
   <div class="f" style="font-weight:600;font-size:14px">Colore dell'evento<div class="swatches" id="eSw" role="radiogroup" aria-label="Colore dell'evento"></div><p class="hint" id="eSwHint"></p></div>
-  <label class="f">Note<textarea id="eNotes" placeholder="Indirizzo, numero del dottore, dettagli..."></textarea></label>
+  <label class="f">Note<textarea id="eNotes" maxlength="2000" placeholder="Indirizzo, numero del dottore, dettagli..."></textarea></label>
   <div class="acts"><button type="button" class="btn warn sp" id="eDel">Elimina</button><button type="button" class="btn ghost" id="eCancel">Annulla</button><button class="btn" id="eSave">Salva</button></div>
 </form></dialog>
 
@@ -431,6 +431,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   </section>
   <section><p class="sec">Avvisi dei compleanni</p>
     <div class="swatches rem" id="alerts"></div>
+    <p class="lock" id="alertsHint"></p>
   </section>
   <section class="acct"><p class="lock sp" id="acct"></p><button class="btn ghost sm" id="logout">Esci</button><button class="btn sm" id="setClose">Fatto</button></section>
 </div></dialog>
@@ -454,12 +455,12 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.13.2';
+const APP_V='v0.14.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 const GLONG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
-const today=new Date();today.setHours(0,0,0,0);
+let today=new Date();today.setHours(0,0,0,0);
 const off=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const iso=(dt)=>key(dt);
 
@@ -514,17 +515,24 @@ function occurs(e,d){
   const s=parse(e.date);if(d<s)return false;
   if(!e.rep)return +s===+d;
   if(e.rep==='w')return s.getDay()===d.getDay();
-  if(e.rep==='m')return s.getDate()===d.getDate();
-  return s.getDate()===d.getDate()&&s.getMonth()===d.getMonth();
+  return onDay(s,d)&&(e.rep==='m'||s.getMonth()===d.getMonth());
 }
-function bdays(d){return people().filter(p=>p.bday&&!hidden.has(p.id)).filter(p=>{const b=parse(p.bday);return b.getDate()===d.getDate()&&b.getMonth()===d.getMonth()})}
+// Stesso giorno del mese; il 31 nei mesi corti e il 29 febbraio valgono l'ultimo giorno del mese
+const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
+const onDay=(s,d)=>d.getDate()===Math.min(s.getDate(),lastDay(d.getFullYear(),d.getMonth()));
+function nextAnn(b){const at=y=>new Date(y,b.getMonth(),Math.min(b.getDate(),lastDay(y,b.getMonth())));
+  let nx=at(today.getFullYear());if(nx<today)nx=at(today.getFullYear()+1);return nx<b?new Date(b):nx}
+function bdays(d){return people().filter(p=>p.bday&&!hidden.has(p.id)).filter(p=>{const b=parse(p.bday);return b.getMonth()===d.getMonth()&&onDay(b,d)})}
 function eventsOn(d){return EV.list.filter(e=>visible(e)&&occurs(e,d)).sort((a,b)=>(a.start||'').localeCompare(b.start||''))}
+const hm2m=h=>{const [a,b]=h.split(':').map(Number);return a*60+(b||0)};
+// Durata in minuti; se finisce a mezzanotte o dopo si conta fino al giorno seguente. 0 = senza ora di fine
+const durOf=e=>e.start&&e.end?(hm2m(e.end)-hm2m(e.start)+1440)%1440:0;
 function conflicts(list){
   const bad=new Set();
   for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
     const a=list[i],b=list[j];if(!a.start||!b.start)continue;
-    const ae=a.end||a.start,be=b.end||b.start;
-    if(a.start<be&&b.start<ae&&a.people.some(p=>b.people.includes(p))){bad.add(a.id);bad.add(b.id)}}
+    const as=hm2m(a.start),bs=hm2m(b.start);
+    if(as<bs+(durOf(b)||1)&&bs<as+(durOf(a)||1)&&a.people.some(p=>b.people.includes(p))){bad.add(a.id);bad.add(b.id)}}
   return bad;
 }
 const needsDriver=e=>!e.driver&&e.start&&(e.people||[]).some(id=>pById(id)?.kid);
@@ -539,7 +547,10 @@ const shTag=(t,p)=>`<b class="sh" style="--c:${esc(p?(mode==='family'?p.fam.colo
 const age=(p,d)=>d.getFullYear()-parse(p.bday).getFullYear();
 
 /* ---------- render ---------- */
-document.querySelectorAll('.mark').forEach(m=>m.textContent=today.getDate());
+const marks=()=>document.querySelectorAll('.mark').forEach(m=>m.textContent=today.getDate());marks();
+// L'app può restare aperta in background per giorni: quando cambia la data si riallinea tutto
+function rollDay(){const d=new Date();d.setHours(0,0,0,0);if(+d===+today)return false;
+  const wasToday=+sel===+today;today=d;marks();if(wasToday)goTo(today);if(!$('#appview').hidden)render();return true}
 function renderWho(){
   $('#who').innerHTML=FAM.families.map(f=>{
     const allOff=f.members.every(m=>hidden.has(m.id));
@@ -567,12 +578,11 @@ function renderGrid(){
     const shs=showShifts?shiftsOn(d):[];
     const dots=items.slice(0,6).map(x=>`<i style="--c:${esc(x.bd?x.bd.color:evColor(x))}"></i>`).join('');
     const cls=['day',d.getMonth()!==view.getMonth()?'out':'',+d===+today?'today':'',+d===+sel?'sel':''].join(' ');
-    h+=`<button class="${cls}" data-d="${key(d)}" aria-label="${d.getDate()} ${MESI[d.getMonth()]}, ${items.length} impegni${shs.length?', turni: '+shs.map(x=>x.p.name+' '+x.t.name).join(', '):''}"><span class="num">${d.getDate()}</span>${shs.length?`<span class="shs">${shs.map(x=>shTag(x.t,x.p)).join('')}</span>`:''}${pills}${items.length>3?`<span class="more">+${items.length-3} altri</span>`:''}<span class="dots">${dots}</span></button>`;
+    h+=`<button class="${cls}" data-d="${key(d)}" aria-label="${d.getDate()} ${MESI[d.getMonth()]}, ${items.length} impegni${shs.length?', turni: '+esc(shs.map(x=>x.p.name+' '+x.t.name).join(', ')):''}"><span class="num">${d.getDate()}</span>${shs.length?`<span class="shs">${shs.map(x=>shTag(x.t,x.p)).join('')}</span>`:''}${pills}${items.length>3?`<span class="more">+${items.length-3} altri</span>`:''}<span class="dots">${dots}</span></button>`;
   }
   $('#grid').innerHTML=h;
 }
 const DSHORT=['dom','lun','mar','mer','gio','ven','sab'];
-const hm2m=h=>{const [a,b]=h.split(':').map(Number);return a*60+(b||0)};
 function renderCols(){
   const n=vmode==='week'?7:3;
   const start=vmode==='week'?off(anchor,-((anchor.getDay()+6)%7)):new Date(anchor);
@@ -580,7 +590,7 @@ function renderCols(){
   $('#mon').textContent=start.getMonth()===last.getMonth()?`${start.getDate()}–${last.getDate()} ${MESI[last.getMonth()].slice(0,3)} ${last.getFullYear()}`:`${start.getDate()} ${MESI[start.getMonth()].slice(0,3)} – ${last.getDate()} ${MESI[last.getMonth()].slice(0,3)}`;
   const per=days.map(d=>({d,ev:eventsOn(d),bd:bdays(d),sh:showShifts?shiftsOn(d):[]}));
   let h0=8,h1=21;
-  for(const x of per)for(const e of x.ev)if(e.start){h0=Math.min(h0,Math.floor(hm2m(e.start)/60));const en=e.end&&hm2m(e.end)>hm2m(e.start)?hm2m(e.end):Math.min(hm2m(e.start)+30,1440);h1=Math.max(h1,Math.ceil(en/60))}
+  for(const x of per)for(const e of x.ev)if(e.start){h0=Math.min(h0,Math.floor(hm2m(e.start)/60));const en=Math.min(hm2m(e.start)+(durOf(e)||30),1440);h1=Math.max(h1,Math.ceil(en/60))}
   h1=Math.min(h1,24);const H=h1-h0;
   const head=days.map(d=>`<button class="tg-day ${+d===+today?'today':''} ${+d===+sel?'sel':''}" data-pick="${key(d)}"><span class="dw">${GIORNI[(d.getDay()+6)%7]}</span><span class="dn">${d.getDate()}</span></button>`).join('');
   const all=per.map(x=>{const bad=conflicts(x.ev);return `<div class="tg-allc" data-pick="${key(x.d)}">${x.sh.length?`<span class="shs">${x.sh.map(s=>shTag(s.t,s.p)).join('')}</span>`:''}${x.bd.map(p=>`<span class="pill bday" style="--c:${esc(p.color)}">${esc(p.name)}</span>`).join('')}${x.ev.filter(e=>!e.start).map(e=>`<span class="pill" data-e="${esc(e.id)}" style="--c:${esc(evColor(e))}">${esc(e.title)}${needsDriver(e)||bad.has(e.id)?'<span class="warnmark">!</span>':''}</span>`).join('')}</div>`}).join('');
@@ -588,7 +598,7 @@ function renderCols(){
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
   const cols=per.map(x=>{
     const bad=conflicts(x.ev);
-    const evs=x.ev.filter(e=>e.start).map(e=>{const s=hm2m(e.start),open=!e.end;let en=open?s+30:hm2m(e.end);if(en<=s)en=1440;en=Math.min(en,h1*60);
+    const evs=x.ev.filter(e=>e.start).map(e=>{const s=hm2m(e.start),open=!durOf(e);let en=open?s+30:hm2m(e.end);if(en<=s)en=1440;en=Math.min(en,h1*60);
       // l'altezza è la durata vera; solo gli eventi brevissimi restano alti almeno 20 minuti per leggere il titolo
       return {e,s,open,en:Math.max(en,Math.min(s+20,h1*60))}}).sort((a,b)=>a.s-b.s||b.en-a.en);
     // corsie per gli eventi sovrapposti
@@ -637,13 +647,13 @@ function renderRems(){
   const al=FAM.settings?.alerts||[30,15,7,1];const max=Math.max(...al,0);
   const items=[];
   for(const p of people()){if(!p.bday||hidden.has(p.id))continue;
-    const b=parse(p.bday);let nx=new Date(today.getFullYear(),b.getMonth(),b.getDate());if(nx<today)nx.setFullYear(nx.getFullYear()+1);
+    const nx=nextAnn(parse(p.bday));
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:p.color,t:`Compleanno di ${p.name}`,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, compie ${age(p,nx)} anni`,m:msg(p,n,age(p,nx))})}
   for(const e of EV.list){if(kindOf(e)!=='rem'||e.rep!=='y'||!visible(e))continue;
-    const b=parse(e.date);let nx=new Date(today.getFullYear(),b.getMonth(),b.getDate());if(nx<today)nx.setFullYear(nx.getFullYear()+1);
+    const nx=nextAnn(parse(e.date));
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ogni anno`,m:msg({name:''},n,0,true)})}
   items.sort((a,b)=>a.n-b.n);
-  $('#remSub').textContent=`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`;
+  $('#remSub').textContent=al.length?`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`:'nessun avviso attivo';
   $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)}<small>${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
 }
 function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems()}
@@ -651,32 +661,64 @@ function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems
 /* ---------- salvataggio ---------- */
 function status(t){$('#status').textContent=t}
 let toastT;
-function toast(t,undo){const el=$('#toast');el.textContent=t;
+// Una finestra aperta copre tutto il resto della pagina: l'avviso va messo dentro quella più in alto
+function placeToast(){const el=$('#toast'),host=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(el.parentElement!==host)host.append(el)}
+for(const d of document.querySelectorAll('dialog'))new MutationObserver(placeToast).observe(d,{attributes:true,attributeFilter:['open']});
+function toast(t,undo){const el=$('#toast');placeToast();el.textContent=t;
   if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{el.hidden=true;undo()};el.append(b)}
   el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,undo?6000:3500)}
 const demoSave=()=>loc.set('fc-demo-data',{FAM,EV,SH});
 const evRow=e=>({id:e.id,circle_id:CIRCLE,title:e.title,date:e.date,start_time:e.start||null,end_time:e.end||null,people:e.people,rep:e.rep||'',kind:e.kind||'',notes:e.notes||'',cm:e.cm||'',color:e.color||'',driver:e.driver&&e.driver!=='other'?e.driver:null,driver_other:e.driver==='other',items:e.items||[],remind:e.remind||[]});
 const memRow=(m,f)=>({id:m.id,circle_id:CIRCLE,family_id:f.id,name:m.name.trim()||'Senza nome',color:m.color,bday:m.bday||null,kid:!!m.kid});
-async function run(q,okMsg){
+// Ogni modifica entra in una coda salvata sul telefono e ne esce solo quando il server l'ha ricevuta:
+// senza rete non si perde nulla, e l'invio riparte da solo quando torna la connessione.
+let OUT=loc.get('fc-outbox',[]),flushing=null,wseq=0;
+const saveOut=()=>loc.set('fc-outbox',OUT);
+const saveCache=()=>loc.set('fc-cache',{FAM,EV,SH,CIRCLE,ME});
+const pending=()=>OUT.filter(o=>o.u===ME.id).length;
+const errText=e=>/row-level|permission/i.test(e.message)?'Non hai il permesso per questa modifica.':'Non salvato: '+e.message;
+const noNet=r=>!r.status||r.status===401||r.status===408||r.status===429||r.status>=500; // si riprova più tardi
+function exec(o){const q=sb.from(o.t);
+  return o.a==='upsert'?q.upsert(o.v):o.a==='insert'?q.insert(o.v):o.a==='update'?q.update(o.v).match(o.m):q.delete().match(o.m)}
+// Invia la coda in ordine; false se si è fermata per mancanza di rete
+function flush(){
+  if(flushing)return flushing;
+  const p=(async()=>{
+    if(!sb||!navigator.onLine)return false;
+    const {data:{session}}=await sb.auth.getSession();if(!session)return false;
+    for(;;){const o=OUT.find(x=>x.u===session.user.id);if(!o)return true;
+      const r=await exec(o);if(r.error&&noNet(r))return false;
+      OUT=OUT.filter(x=>x!==o);saveOut();
+      if(r.error&&!(o.a==='insert'&&r.error.code==='23505')){console.error(r.error);o.err=r.error;toast(errText(r.error));scheduleLoad(0)}}
+  })().catch(e=>{console.warn('invio',e);return false});
+  flushing=p;p.then(()=>{flushing=null});return p}
+async function run(op){
   if(DEMO){demoSave();return true}
-  const {error}=await q;
-  if(error){console.error(error);toast(/row-level|permission/i.test(error.message)?'Non hai il permesso per questa modifica.':navigator.onLine?'Non salvato: '+error.message:'Sei offline: modifica non salvata.');scheduleLoad(0);return false}
-  if(okMsg)toast(okMsg);return true;
-}
+  const o={...op,u:ME.id};wseq++;OUT.push(o);saveOut();saveCache();
+  // con una rete che non risponde non si fa aspettare: dopo 5 secondi si avvisa e l'invio prosegue da solo
+  await Promise.race([flush().then(ok=>ok&&OUT.includes(o)?flush():ok),new Promise(ok=>setTimeout(ok,5000))]);
+  if(OUT.includes(o)){toast('Senza rete: salvato su questo telefono, lo invio appena torna la connessione.');netStatus();return true}
+  return !o.err}
+const netStatus=()=>status(pending()?`Senza rete: ${pending()===1?'1 modifica':pending()+' modifiche'} da inviare.`:'Non riesco ad aggiornare: sei offline?');
+// Per le operazioni che hanno senso solo con la rete
+async function direct(q,okMsg){const {error}=await q;
+  if(error){console.error(error);toast(navigator.onLine?errText(error):'Sei offline: riprova quando hai connessione.');scheduleLoad(0);return false}
+  if(okMsg)toast(okMsg);return true}
+const up=(t,v)=>run({t,a:'upsert',v}),del=(t,m)=>run({t,a:'delete',m});
 const store={
-  saveEvent:e=>run(DEMO?0:sb.from('events').upsert(evRow(e))),
-  deleteEvent:id=>run(DEMO?0:sb.from('events').delete().eq('id',id)),
-  saveFamily:f=>run(DEMO?0:sb.from('families').update({name:f.name.trim()||'Famiglia',color:f.color}).eq('id',f.id)),
-  addFamily:f=>run(DEMO?0:sb.from('families').insert({id:f.id,circle_id:CIRCLE,name:f.name,color:f.color})),
-  deleteFamily:id=>run(DEMO?0:sb.from('families').delete().eq('id',id)),
-  saveMember:(m,f)=>run(DEMO?0:sb.from('members').upsert(memRow(m,f))),
-  deleteMember:id=>run(DEMO?0:sb.from('members').delete().eq('id',id)),
-  setShift:x=>run(DEMO?0:sb.from('shifts').upsert({circle_id:CIRCLE,member_id:x.member_id,date:x.date,type_id:x.type_id})),
-  delShift:(m,d)=>run(DEMO?0:sb.from('shifts').delete().eq('member_id',m).eq('date',d)),
-  saveType:(t,i)=>run(DEMO?0:sb.from('shift_types').upsert({id:t.id,circle_id:CIRCLE,name:t.name.trim()||'Turno',abbr:(t.abbr.trim()||t.name.trim()[0]||'T').toUpperCase().slice(0,3),start_time:null,end_time:null,color:t.color||'#5b6b7a',sort:i})),
-  delType:id=>run(DEMO?0:sb.from('shift_types').delete().eq('id',id)),
-  saveAlerts:a=>run(DEMO?0:sb.from('circles').update({alerts:a}).eq('id',CIRCLE)),
-  async linkMe(id){if(DEMO)return;await sb.from('members').update({user_id:null}).eq('user_id',ME.id);if(id)await run(sb.from('members').update({user_id:ME.id}).eq('id',id),'Fatto!');scheduleLoad(0)},
+  saveEvent:e=>up('events',evRow(e)),
+  deleteEvent:id=>del('events',{id}),
+  saveFamily:f=>run({t:'families',a:'update',v:{name:f.name.trim()||'Famiglia',color:f.color},m:{id:f.id}}),
+  addFamily:f=>run({t:'families',a:'insert',v:{id:f.id,circle_id:CIRCLE,name:f.name,color:f.color}}),
+  deleteFamily:id=>del('families',{id}),
+  saveMember:(m,f)=>up('members',memRow(m,f)),
+  deleteMember:id=>del('members',{id}),
+  setShift:x=>up('shifts',{circle_id:CIRCLE,member_id:x.member_id,date:x.date,type_id:x.type_id}),
+  delShift:(m,d)=>del('shifts',{member_id:m,date:d}),
+  saveType:(t,i)=>up('shift_types',{id:t.id,circle_id:CIRCLE,name:t.name.trim()||'Turno',abbr:(t.abbr.trim()||t.name.trim()[0]||'T').toUpperCase().slice(0,3),start_time:null,end_time:null,color:t.color||'#5b6b7a',sort:i}),
+  delType:id=>del('shift_types',{id}),
+  saveAlerts:a=>run({t:'circles',a:'update',v:{alerts:a},m:{id:CIRCLE}}),
+  async linkMe(id){if(DEMO)return;if(await direct(sb.from('members').update({user_id:null}).eq('user_id',ME.id))&&id)await direct(sb.from('members').update({user_id:ME.id}).eq('id',id),'Fatto!');scheduleLoad(0)},
 };
 
 /* ---------- event dialog ---------- */
@@ -738,7 +780,7 @@ $('#eItems').addEventListener('change',ev=>{const t=ev.target;if(t.dataset.iw)dr
 $('#eItems').addEventListener('click',ev=>{const b=ev.target.closest('[data-ix]');if(!b)return;draftItems.splice(+b.dataset.ix,1);renderItems()});
 $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   const ps=[...document.querySelectorAll('#ePeople input:checked')].map(i=>i.value);
-  if(!ps.length){$('#ePeople').scrollIntoView();return}
+  if(!ps.length){$('#ePeople').scrollIntoView({block:'center'});toast('Scegli almeno una persona in «Chi c\'è».');return}
   const hasKid=ps.some(id=>pById(id)?.kid);
   const e={id:editing||uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,start:$('#eStart').value,end:$('#eEnd').value,people:ps,rep:$('#eRep').value,kind:$('#eKind').value,notes:$('#eNotes').value.trim(),cm:colorSel==='own'?'':colorSel,color:colorSel==='own'?ownColor:'',driver:hasKid?$('#eDriver').value:'',items:draftItems.filter(i=>i.t.trim()).map(i=>({...i,t:i.t.trim()})),remind:[...document.querySelectorAll('#eRem input:checked')].map(i=>+i.value)};
   if(!e.title||!e.date)return;
@@ -798,10 +840,11 @@ $('#shGrid').addEventListener('click',ev=>{const b=ev.target.closest('[data-sd]'
     if(x)x.type_id=shPick;else SH.list.push({member_id:who,date,type_id:shPick});
     store.setShift({member_id:who,date,type_id:shPick})}
   renderShGrid();render()});
-$('#shTypes').addEventListener('input',ev=>{const t=ev.target,k=t.dataset.s;if(!k||k==='del')return;
-  const st=stById(t.closest('[data-st]').dataset.st);st[k]=k==='abbr'?t.value.toUpperCase():t.value;renderShPal();render()});
-$('#shTypes').addEventListener('change',ev=>{const t=ev.target;if(!t.dataset.s)return;
-  const st=stById(t.closest('[data-st]').dataset.st);store.saveType(st,SH.types.indexOf(st)+1)});
+function setType(t){const k=t.dataset.s;if(!k||k==='del')return null;
+  const st=stById(t.closest('[data-st]').dataset.st);if(st)st[k]=k==='abbr'?t.value.toUpperCase():t.value;return st}
+$('#shTypes').addEventListener('input',ev=>{if(setType(ev.target)){renderShPal();render()}});
+$('#shTypes').addEventListener('change',ev=>{const st=setType(ev.target);if(!st)return;
+  render();store.saveType(st,SH.types.indexOf(st)+1)});
 $('#shTypes').addEventListener('click',ev=>{const b=ev.target.closest('[data-s=del]');if(!b)return;
   const id=b.closest('[data-st]').dataset.st,n=SH.list.filter(x=>x.type_id===id).length;
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='ok?';if(n)toast(`Eliminando la categoria togli anche ${n} turni già segnati.`);return}
@@ -816,10 +859,10 @@ const bdayTxt=b=>{if(!b)return '';const d=parse(b);return d.getDate()+' '+MESI[d
 const memMeta=m=>[m.bday?'compleanno '+bdayTxt(m.bday):'',m.kid?'bambino':'',m.user_id&&m.user_id===ME.id?'sei tu':''].filter(Boolean).join(' · ');
 function renderFams(){
   $('#fams').innerHTML=FAM.families.map(f=>{const ed=canEdit(f),dis=ed?'':'disabled';return `<div class="fambox" data-f="${esc(f.id)}">
-    <div class="famhead"><input type="color" class="sw" data-k="fcolor" value="${esc(f.color)}" aria-label="Colore della famiglia" ${dis}><input type="text" class="bare" data-k="fname" value="${esc(f.name)}" aria-label="Nome della famiglia" ${dis}>${DEMO||ME.role==='admin'?'<button class="lbtn warn" data-k="fdel" aria-label="Elimina famiglia">Elimina</button>':'<span></span>'}</div>
+    <div class="famhead"><input type="color" class="sw" data-k="fcolor" value="${esc(f.color)}" aria-label="Colore della famiglia" ${dis}><input type="text" class="bare" data-k="fname" maxlength="60" value="${esc(f.name)}" aria-label="Nome della famiglia" ${dis}>${DEMO||ME.role==='admin'?'<button class="lbtn warn" data-k="fdel" aria-label="Elimina famiglia">Elimina</button>':'<span></span>'}</div>
     ${f.members.map(m=>`<details class="pm" data-m="${esc(m.id)}" ${openMem===m.id?'open':''}><summary><i class="dot" style="--c:${esc(m.color)}"></i><span class="nm">${esc(m.name)}</span><span class="meta">${esc(memMeta(m))}</span><span class="chev" aria-hidden="true">›</span></summary>
       <div class="pmbody">
-        <span>Nome</span><input type="text" data-k="name" value="${esc(m.name)}" ${dis}>
+        <span>Nome</span><input type="text" data-k="name" maxlength="60" value="${esc(m.name)}" ${dis}>
         <span>Colore</span><input type="color" class="sw" data-k="color" value="${esc(m.color)}" aria-label="Colore di ${esc(m.name)}" ${dis} style="justify-self:start">
         <span>Compleanno</span><input type="date" data-k="bday" value="${esc(m.bday||'')}" ${dis}>
         <span>Bambino</span><label class="kidt" title="Agli impegni non va da solo: l'evento chiede chi lo accompagna"><input type="checkbox" data-k="kid" ${m.kid?'checked':''} ${dis}><b></b>${m.kid?'Sì':'No'}</label>
@@ -832,22 +875,23 @@ function renderFams(){
   $('#acct').textContent=DEMO?'Modalità demo':ME.email;
   $('#logout').textContent=DEMO?'Esci dalla demo':'Esci';
   pushUI();
-  $('#alerts').innerHTML=[60,30,15,7,3,1,0].map(n=>`<label><input type="checkbox" data-al="${n}" ${(FAM.settings.alerts||[]).includes(n)?'checked':''}>${n===0?'il giorno stesso':n===1?'1 giorno prima':n+' giorni'}</label>`).join('');
+  const admin=DEMO||ME.role==='admin';
+  $('#alertsHint').textContent=admin?'Valgono per tutti.':'Valgono per tutti: può cambiarli solo chi ha creato il calendario.';
+  $('#alerts').innerHTML=[60,30,15,7,3,1,0].map(n=>`<label><input type="checkbox" data-al="${n}" ${(FAM.settings.alerts||[]).includes(n)?'checked':''} ${admin?'':'disabled'}>${n===0?'il giorno stesso':n===1?'1 giorno prima':n+' giorni'}</label>`).join('');
 }
 $('#fams').addEventListener('toggle',ev=>{const d=ev.target;if(!d.matches?.('.pm'))return;if(d.open){openMem=d.dataset.m;document.querySelectorAll('#fams .pm[open]').forEach(x=>{if(x!==d)x.open=false})}else if(openMem===d.dataset.m)openMem=null},true);
 $('#setX').onclick=()=>$('#setClose').click();
-$('#fams').addEventListener('input',ev=>{const t=ev.target,k=t.dataset.k;if(!k)return;
-  const f=FAM.families.find(x=>x.id===t.closest('[data-f]').dataset.f);
+// Riporta nei dati il valore del campo; vale anche al salvataggio, perché nel frattempo può essere arrivato un aggiornamento
+function setFam(t){const k=t.dataset.k;if(!k)return null;
+  const f=FAM.families.find(x=>x.id===t.closest('[data-f]').dataset.f);if(!f)return null;let m=null;
   if(k==='fname')f.name=t.value;else if(k==='fcolor')f.color=t.value;
-  else{const m=f.members.find(x=>x.id===t.closest('[data-m]').dataset.m);m[k]=t.type==='checkbox'?t.checked:t.value;
+  else{m=f.members.find(x=>x.id===t.closest('[data-m]')?.dataset.m);if(!m)return null;m[k]=t.type==='checkbox'?t.checked:t.value;
     const d=t.closest('.pm');d.querySelector('.nm').textContent=m.name;d.querySelector('.dot').style.setProperty('--c',m.color);d.querySelector('.meta').textContent=memMeta(m);
     if(k==='kid')t.closest('.kidt').lastChild.textContent=m.kid?'Sì':'No'}
-  render();});
-$('#fams').addEventListener('change',ev=>{const t=ev.target,k=t.dataset.k;if(!k)return;
-  const f=FAM.families.find(x=>x.id===t.closest('[data-f]').dataset.f);
-  if(k==='fname'||k==='fcolor'){store.saveFamily(f);return}
-  const m=f.members.find(x=>x.id===t.closest('[data-m]').dataset.m);
-  store.saveMember(m,f)});
+  render();return {f,m}}
+$('#fams').addEventListener('input',ev=>setFam(ev.target));
+$('#fams').addEventListener('change',ev=>{const x=setFam(ev.target);if(!x)return;
+  if(x.m)store.saveMember(x.m,x.f);else store.saveFamily(x.f)});
 $('#meSel').addEventListener('change',ev=>store.linkMe(ev.target.value));
 $('#fams').addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const k=t.dataset.k;
   const f=FAM.families.find(x=>x.id===t.closest('[data-f]').dataset.f);
@@ -896,7 +940,7 @@ function dragStart(ev){
   const occ=src.closest('[data-col],[data-pick],[data-d]');
   const occKey=occ?(occ.dataset.col||occ.dataset.pick||occ.dataset.d):key(sel);
   const r=src.getBoundingClientRect();
-  Object.assign(DRAG,{src,e,occKey,x0:ev.clientX,y0:ev.clientY,dy:src.classList.contains('tg-ev')?ev.clientY-r.top:0,id:ev.pointerId,on:false,drop:null});
+  Object.assign(DRAG,{src,e,occKey,x0:ev.clientX,y0:ev.clientY,moved:false,dy:src.classList.contains('tg-ev')?ev.clientY-r.top:0,id:ev.pointerId,on:false,drop:null});
   clearTimeout(DRAG.t);DRAG.t=setTimeout(dragActivate,ev.pointerType==='mouse'?250:450);
 }
 function dragActivate(){
@@ -909,9 +953,11 @@ function dragTarget(x,y){
   const el=document.elementFromPoint(x,y);if(!el)return null;
   const col=el.closest('.tg-col[data-col]');
   if(col){const r=col.getBoundingClientRect(),H=r.height/(+getComputedStyle(col.parentElement).getPropertyValue('--h'));
-    const e=DRAG.e,dur=e.start&&e.end&&hm2m(e.end)>hm2m(e.start)?hm2m(e.end)-hm2m(e.start):0;
-    let m=+col.dataset.h0*60+Math.round(((y-DRAG.dy-r.top)/H)*60/15)*15;m=Math.max(0,Math.min(m,1440-Math.max(dur,15)));
-    return {el:col,date:col.dataset.col,start:m2hm(m),end:e.start?(dur?m2hm(m+dur):''):m2hm(Math.min(m+60,1439)),top:m/60-+col.dataset.h0,ht:Math.max(dur||60,30)/60}}
+    const e=DRAG.e,dur=durOf(e),over=dur&&hm2m(e.start)+dur>1440,raw=+col.dataset.h0*60+(y-DRAG.dy-r.top)/H*60;
+    // spostando solo il giorno l'orario resta quello, anche se non è un quarto d'ora esatto
+    if(e.start&&Math.abs(raw-hm2m(e.start))<=7){const s=hm2m(e.start);return {el:col,date:col.dataset.col,start:e.start,end:e.end,top:s/60-+col.dataset.h0,ht:Math.max(Math.min(dur||60,1440-s),30)/60}}
+    let m=Math.round(raw/15)*15;m=Math.max(0,Math.min(m,1440-(over?15:Math.max(dur,15))));
+    return {el:col,date:col.dataset.col,start:m2hm(m),end:e.start?(dur?m2hm((m+dur)%1440):''):m2hm(Math.min(m+60,1439)),top:m/60-+col.dataset.h0,ht:Math.max(Math.min(dur||60,1440-m),30)/60}}
   const all=el.closest('.tg-allc[data-pick]');if(all)return {el:all,date:all.dataset.pick,keep:true};
   const day=el.closest('#grid .day[data-d]');if(day)return {el:day,date:day.dataset.d,keep:true};
   return null;
@@ -919,6 +965,7 @@ function dragTarget(x,y){
 function dragMove(ev){
   if(!DRAG.e||ev.pointerId!==DRAG.id)return;
   if(!DRAG.on){if(Math.hypot(ev.clientX-DRAG.x0,ev.clientY-DRAG.y0)>8){clearTimeout(DRAG.t);DRAG.e=null}return}
+  if(Math.hypot(ev.clientX-DRAG.x0,ev.clientY-DRAG.y0)>8)DRAG.moved=true;
   const t=dragTarget(ev.clientX,ev.clientY);
   if(DRAG.drop?.el!==t?.el){DRAG.drop?.el.classList.remove('drop-on');t?.el.classList.add('drop-on')}
   DRAG.drop=t;
@@ -933,11 +980,12 @@ function dragMove(ev){
 function dragEnd(ev){
   clearTimeout(DRAG.t);
   if(!DRAG.e||(ev&&ev.pointerId!==DRAG.id))return;
-  const {on,drop,e,occKey}=DRAG;DRAG.e=null;
+  const {on,drop,occKey,moved}=DRAG,id=DRAG.e.id;DRAG.e=null;
   if(!on)return;
   DRAG.ign=true;setTimeout(()=>DRAG.ign=false,50);
   document.body.classList.remove('drag-active');DRAG.src.classList.remove('dragging-src');DRAG.g.remove();DRAG.slot?.remove();DRAG.slot=null;drop?.el.classList.remove('drop-on');
-  if(!drop||ev?.type==='pointercancel')return;
+  if(!drop||!moved||ev?.type==='pointercancel')return;
+  const e=EV.list.find(x=>x.id===id);if(!e)return; // riletto per id: può essere arrivato un aggiornamento
   const shift=Math.round((parse(drop.date)-parse(occKey))/864e5);
   const next={date:key(off(parse(e.date),shift)),start:drop.keep?e.start:drop.start,end:drop.keep?e.end:drop.end};
   if(next.date===e.date&&next.start===e.start&&next.end===e.end)return;
@@ -945,7 +993,7 @@ function dragEnd(ev){
   const prev={date:e.date,start:e.start,end:e.end};
   Object.assign(e,next);render();store.saveEvent(e);
   const d=parse(drop.date);
-  toast(`Spostato a ${DSHORT[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()].slice(0,3)}${e.start?' alle '+e.start:''}`,()=>{Object.assign(e,prev);render();store.saveEvent(e)});
+  toast(`Spostato a ${DSHORT[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()].slice(0,3)}${e.start?' alle '+e.start:''}`,()=>{const x=EV.list.find(y=>y.id===id);if(!x)return;Object.assign(x,prev);render();store.saveEvent(x)});
 }
 for(const id of ['#grid','#dayList']){const el=$(id);
   el.addEventListener('pointerdown',dragStart);
@@ -963,7 +1011,7 @@ function ics(){
   const al=(FAM.settings.alerts||[30,15]);
   for(const p of people()){if(!p.bday)continue;const b=parse(p.bday);const ds=b.getFullYear()+pad(b.getMonth()+1)+pad(b.getDate());
     L.push('BEGIN:VEVENT','UID:bday-'+p.id+'@calendario-famiglia','DTSTAMP:'+key(today).replace(/-/g,'')+'T000000Z','DTSTART;VALUE=DATE:'+ds,'RRULE:FREQ=YEARLY','SUMMARY:Compleanno di '+p.name.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT');
-    for(const n of al){L.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P'+n+'DT0H','DESCRIPTION:'+(n>=15?`Tra ${n} giorni compie gli anni ${p.name}. Ricordati il regalo!`:n>0?`Tra ${n} giorni il compleanno di ${p.name}. Regalo pronto?`:`Oggi è il compleanno di ${p.name}!`).replace(/[,;]/g,' '),'END:VALARM')}
+    for(const n of al){L.push('BEGIN:VALARM','ACTION:DISPLAY',n?'TRIGGER:-P'+(n-1)+'DT15H':'TRIGGER:PT9H','DESCRIPTION:'+(n>=15?`Tra ${n} giorni compie gli anni ${p.name}. Ricordati il regalo!`:n>0?`Tra ${n} giorni il compleanno di ${p.name}. Regalo pronto?`:`Oggi è il compleanno di ${p.name}!`).replace(/[,;]/g,' '),'END:VALARM')}
     L.push('END:VEVENT')}
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
@@ -986,11 +1034,17 @@ function startDemo(){
 /* ---------- supabase ---------- */
 function loadLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?sri=1';s.integrity='sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>ko(new Error('Libreria non caricata'));document.head.append(s)})}
 let loadT=null,channel=null;
-function scheduleLoad(ms=400){clearTimeout(loadT);loadT=setTimeout(()=>load().catch(e=>{console.error(e);status('Non riesco ad aggiornare: sei offline?')}),ms)}
+function scheduleLoad(ms=400){clearTimeout(loadT);loadT=setTimeout(()=>load().catch(e=>{console.warn(e);netStatus();
+  if(['gate','onb','appview'].every(i=>$('#'+i).hidden)){screen('gate');$('#gMsg').textContent='Non riesco a collegarmi: riprova quando hai connessione.'}}),ms)}
 async function load(){
-  const {data:{session}}=await sb.auth.getSession();
+  if(!navigator.onLine)throw new Error('offline');
+  const {data:{session},error:authErr}=await sb.auth.getSession();
+  // accesso scaduto e niente rete per rinnovarlo: si resta sulla copia salvata, non è un'uscita
+  if(!session&&authErr?.name==='AuthRetryableFetchError')throw authErr;
   if(!session){screen('gate');return}
   ME.id=session.user.id;ME.email=session.user.email||'';
+  if(pending()&&!await flush())throw new Error('modifiche ancora da inviare');
+  const w0=wseq;
   const cu=await sb.from('circle_users').select('circle_id,family_id,role,user_id,remind_scope').eq('user_id',ME.id).order('joined_at');
   if(cu.error)throw cu.error;
   if(!cu.data.length){screen('onb');if(pendingCode())$('#jCode').value=pendingCode();return}
@@ -1004,10 +1058,11 @@ async function load(){
     sb.from('shift_types').select('id,name,abbr,start_time,end_time,color').eq('circle_id',CIRCLE).order('sort').order('created_at'),
     sb.from('shifts').select('member_id,date,type_id').eq('circle_id',CIRCLE).gte('date',key(off(today,-400)))]);
   for(const r of [c,f,m,e,st,sh])if(r.error)throw r.error;
+  if(wseq!==w0||flushing){scheduleLoad(300);return} // modificato nel frattempo: questi dati sono già vecchi
   SH={types:st.data.map(t=>({id:t.id,name:t.name,abbr:t.abbr,start:(t.start_time||'').slice(0,5),end:(t.end_time||'').slice(0,5),color:t.color})),list:sh.data};
   FAM={settings:{alerts:c.data.alerts||[30,15,7,1]},families:f.data.map(x=>({id:x.id,name:x.name,color:x.color,members:m.data.filter(p=>p.family_id===x.id).map(p=>({id:p.id,name:p.name,color:p.color,bday:p.bday||'',kid:p.kid,user_id:p.user_id}))}))};
   EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver_other?'other':(r.driver||''),items:r.items||[],remind:r.remind||[]}))};
-  loc.set('fc-cache',{FAM,EV,SH,CIRCLE,ME});
+  saveCache();
   screen('appview');render();status('Aggiornato alle '+new Date().toTimeString().slice(0,5)+'.');
   if($('#setD').open&&!$('#setD').contains(document.activeElement))renderFams();
   if($('#shD').open&&!$('#shTypes').contains(document.activeElement)){renderShPal();renderShGrid();renderShTypes()}
@@ -1019,6 +1074,7 @@ async function load(){
   pushHeal();
 }
 async function boot(){
+  if(pendingCode()&&!qs.has('demo'))loc.set('fc-demo',false); // chi apre un invito vuole il calendario vero
   if(qs.has('demo')||loc.get('fc-demo',false)){startDemo();return}
   const cache=loc.get('fc-cache',null);
   if(cache?.FAM){({FAM,EV,CIRCLE}=cache);if(cache.SH)SH=cache.SH;ME={...ME,...cache.ME};screen('appview');render();status('Copia salvata su questo telefono, sto aggiornando…')}
@@ -1027,7 +1083,11 @@ async function boot(){
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){channel=null;screen('gate')}});
   scheduleLoad(0);
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sb&&!DEMO)scheduleLoad(200)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;rollDay();if(sb&&!DEMO)scheduleLoad(200)});
+addEventListener('online',()=>{if(sb&&!DEMO)scheduleLoad(500);else if(!sb&&!DEMO)boot()});
+setInterval(()=>{if(document.visibilityState!=='visible')return;
+  if(!rollDay()&&vmode!=='month'&&!DRAG.e&&!$('#appview').hidden)renderGrid(); // sposta la linea dell'ora
+  if(sb&&!DEMO&&pending())scheduleLoad(0)},60e3);
 
 /* ---------- accesso ---------- */
 let signUp=false;
@@ -1067,6 +1127,9 @@ $('#invShare').onclick=()=>navigator.share({title:'Calendario famiglia',text:'En
 $('#logout').onclick=async()=>{
   $('#setD').close();
   if(DEMO){DEMO=false;loc.set('fc-demo',false);FAM={settings:{alerts:[30,15,7,1]},families:[]};EV={list:[]};if(!sb){await boot();return}scheduleLoad(0);return}
+  if(pending()&&!confirm('Ci sono modifiche non ancora inviate: se esci le perdi. Esco lo stesso?'))return;
+  OUT=OUT.filter(o=>o.u!==ME.id);saveOut();
+  if(!sb){try{localStorage.removeItem('fc-cache')}catch{}screen('gate');return}
   try{const reg=await navigator.serviceWorker?.getRegistration();const sub=await reg?.pushManager?.getSubscription();if(sub){await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch{}
   try{localStorage.removeItem('fc-cache')}catch{}
   if(channel){sb.removeChannel(channel);channel=null}
@@ -1142,7 +1205,7 @@ $('#nTest').onclick=sendTest;
 const SCOPEH={mine:'Ricevi i promemoria degli eventi in cui ci sei, accompagni o porti qualcosa, e di quelli che crei tu.',family:'Ricevi i promemoria dei tuoi eventi e di quelli delle persone della tua famiglia.',all:'Ricevi i promemoria di tutti gli eventi del calendario, di ogni famiglia.'};
 function scopeUI(){const v=ME.scope||'family';document.querySelectorAll('#nScope [data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));$('#nScopeHint').textContent=SCOPEH[v]}
 $('#nScope').addEventListener('click',async ev=>{const v=ev.target.closest('[data-sc]')?.dataset.sc;if(!v||v===ME.scope)return;const old=ME.scope;ME.scope=v;scopeUI();
-  if(!await run(sb.rpc('set_remind_scope',{p_scope:v}),'Preferenza salvata')){ME.scope=old;scopeUI()}});
+  if(!await direct(sb.rpc('set_remind_scope',{p_scope:v}),'Preferenza salvata')){ME.scope=old;scopeUI()}});
 
 /* ---------- diagnostica ---------- */
 const SCOPE={mine:'solo i suoi',family:'della sua famiglia',all:'di tutti'};

@@ -1,0 +1,167 @@
+// Controlla che i bug corretti nella 0.14.0 non tornino.
+// Uso: node tests/regressioni.cjs   (Playwright con Chromium, più la rete per scaricare supabase-js).
+// Il server è finto: non tocca mai i dati veri.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
+const root = path.resolve(__dirname, '..', 'web');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+// Come Cloudflare: /index.html viene reindirizzato a /
+let swVer = null;
+const server = http.createServer((q, r) => {
+  let p = q.url.split('?')[0];
+  if (p === '/index.html') { r.writeHead(307, { Location: '/' }); return r.end(); }
+  if (p === '/') p = '/index.html';
+  const f = path.join(root, p);
+  if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  let b = fs.readFileSync(f);
+  if (p === '/sw.js' && swVer) b = String(b).replace(/const VERSION = '[^']+'/, `const VERSION = '${swVer}'`);
+  r.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(b);
+});
+const LIB = /https:\/\/cdn\.jsdelivr\.net[^']+/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))[0];
+const lib = execFileSync('curl', ['-sf', LIB]);
+const U = '11111111-1111-4111-8111-111111111111', C = '22222222-2222-4222-8222-222222222222', F = '33333333-3333-4333-8333-333333333333';
+const P1 = '44444444-4444-4444-8444-444444444441', P2 = '44444444-4444-4444-8444-444444444442';
+const mkDb = () => ({
+  circle_users: [{ circle_id: C, family_id: F, role: 'member', user_id: U, remind_scope: 'family' }], circles: [{ id: C, alerts: [30, 7] }],
+  families: [{ id: F, name: 'Noi', color: '#ff7a45' }],
+  members: [{ id: P1, family_id: F, name: 'Uno', color: '#3b6cff', user_id: null }, { id: P2, family_id: F, name: 'Due', color: '#e8459b', user_id: U }],
+  events: [], shift_types: [], shifts: [],
+});
+async function mock(ctx, db, st = {}) {
+  const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+  await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: lib, contentType: 'text/javascript', headers: h }));
+  await ctx.route('https://fonts.g*/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
+  await ctx.route('https://*.supabase.co/**', async r => {
+    const q = r.request(), u = new URL(q.url()), t = u.pathname.split('/').pop();
+    if (st.offline) return r.abort('internetdisconnected');
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
+    if (/\/rpc\//.test(u.pathname)) return r.fulfill({ status: 204, headers: h });
+    if (/\/auth\/v1\/token/.test(u.pathname)) return r.fulfill({ status: 200, headers: h, json: JSON.parse(session(now() + 9e5)) });
+    if (q.method() === 'GET') {
+      let d = db[t] || []; if (/pgrst\.object/.test(q.headers().accept || '')) d = d[0] || null;
+      return r.fulfill({ status: 200, headers: h, json: d });
+    }
+    if (st.reject) return r.fulfill({ status: 400, headers: h, json: { code: '23514', message: 'violates check constraint' } });
+    if (q.method() === 'POST' && db[t]) { const x = JSON.parse(q.postData()); db[t] = db[t].filter(y => y.id !== x.id).concat(x); }
+    if (q.method() === 'DELETE' && db[t]) { const id = (u.searchParams.get('id') || '').slice(3); db[t] = db[t].filter(y => y.id !== id); }
+    return r.fulfill({ status: 201, headers: h, body: '' });
+  });
+}
+const now = () => Math.floor(Date.now() / 1000);
+const b64 = x => Buffer.from(JSON.stringify(x)).toString('base64url');
+const session = exp => JSON.stringify({ access_token: b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: U, exp, role: 'authenticated' }) + '.x', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: { id: U, email: 'prova@example.com' } });
+const KEY = 'sb-wkxrlxbuquiknvfjzukc-auth-token';
+const fail = [];
+const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (!ok) fail.push(msg); };
+const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d); };
+
+(async () => {
+  await new Promise(ok => server.listen(0, ok));
+  const url = `http://localhost:${server.address().port}/`;
+  const br = await chromium.launch();
+  const page = async (db, st, sw = 'block') => {
+    const c = await br.newContext({ viewport: { width: 390, height: 800 }, locale: 'it-IT', timezoneId: 'Europe/Rome', serviceWorkers: sw });
+    await mock(c, db || mkDb(), st); const p = await c.newPage();
+    p.on('pageerror', e => check(false, 'errore JavaScript: ' + e.message)); p.on('dialog', d => d.accept()); return p;
+  };
+  const demo = async (list, o = {}) => {
+    const p = await page();
+    await p.addInitScript(([list, o]) => {
+      if (sessionStorage.x) return; sessionStorage.x = 1; localStorage.setItem('fc-demo', 'true'); localStorage.setItem('fc-view', JSON.stringify(o.view || '3d'));
+      localStorage.setItem('fc-demo-data', JSON.stringify({ FAM: { settings: { alerts: [30] }, families: [{ id: 'f1', name: 'Noi', color: '#ff7a45', members: o.members || [{ id: 'p1', name: 'Uno', color: '#3b6cff' }, { id: 'p2', name: 'Due', color: '#e8459b' }] }] }, EV: { list }, SH: o.sh || { types: [], list: [] } }));
+    }, [list, o]);
+    await p.goto(url + (o.qs || '')); return p;
+  };
+  const real = async (db, st, exp = now() + 9e5) => {
+    const p = await page(db, st);
+    await p.addInitScript(([k, v]) => { if (!localStorage.getItem('_s')) { localStorage.setItem(k, v); localStorage.setItem('_s', '1'); } }, [KEY, session(exp)]);
+    return p;
+  };
+  const screen = p => p.evaluate(() => ['gate', 'onb', 'appview'].find(i => !document.getElementById(i).hidden));
+  const ready = p => p.waitForFunction(() => /Aggiornato alle/.test(document.querySelector('#status').textContent));
+  const ev = (p, id) => p.evaluate(id => { const e = JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.find(x => x.id === id); return e.start + '-' + e.end; }, id);
+  const E = (id, d, start, end, x) => ({ id, title: 'Ev ' + id, date: day(d), start, end, people: ['p1'], rep: '', ...x });
+
+  const drag = async () => {
+    const p = await demo([E('a', 0, '09:10', '10:00'), E('b', 1, '20:00', '01:00'), E('c', 2, '19:00', '00:00')]);
+    const hold = async (id, dx, dy) => {
+      const l = p.locator(`.tg-ev[data-e=${id}]`); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox();
+      await p.mouse.move(b.x + b.width / 2, b.y + 6); await p.mouse.down(); await p.waitForTimeout(350);
+      if (dx || dy) await p.mouse.move(b.x + b.width / 2 + dx, b.y + 6 + dy, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(120);
+    };
+    await hold('a', 0, 0); check(await ev(p, 'a') === '09:10-10:00', 'pressione lunga senza muovere: orario invariato');
+    await hold('a', 0, 44); check(await ev(p, 'a') === '10:15-11:05' || await ev(p, 'a') === '10:00-10:50', 'evento spostato di un’ora, durata mantenuta');
+    await hold('b', 0, -44); check(await ev(p, 'b') === '19:00-00:00', 'evento oltre mezzanotte: la fine si sposta e non si perde');
+    await hold('c', 0, -44); check(await ev(p, 'c') === '18:00-23:00', 'evento che finisce a mezzanotte: la fine si sposta e non si perde');
+  };
+  const layout = async () => {
+    const p = await demo([E('a', 0, '10:00', ''), E('b', 0, '10:00', '11:00'), E('c', 1, '20:00', '01:00'), E('d', 1, '21:00', '22:00'), E('e', 2, '10:00', '10:00'), E('f', 2, '11:00', '12:00')]);
+    check(await p.locator('.tg-ev .warnmark').count() === 4, '"stesso orario" senza fine e oltre mezzanotte (4 su 6)');
+    check((await p.locator('.tg-ev[data-e=e]').boundingBox()).height < 30, 'inizio e fine uguali: riquadro da 30 minuti');
+    const q = await demo([{ id: 'm', title: 'Affitto', date: '2026-12-31', start: '', end: '', people: ['p1'], rep: 'm' }], { view: 'month', members: [{ id: 'p1', name: 'Bis', color: '#3b6cff', bday: '1992-02-29' }] });
+    const at = (y, m) => q.evaluate(([y, m]) => { const d = [...document.querySelectorAll('.day:not(.out)')]; return [d.filter(x => x.querySelector('.pill[data-e]')).map(x => x.dataset.d).join(), d.filter(x => x.querySelector('.pill.bday')).map(x => x.dataset.d).join()].join('|'); }, [y, m]);
+    for (let i = 0; i < 30 && await q.textContent('#mon') !== 'febbraio 2027'; i++) await q.click(new Date() < new Date(2027, 1, 1) ? '#next' : '#prev');
+    check(await at() === '2027-02-28|2027-02-28', 'mensile del 31 e compleanno del 29 febbraio cadono il 28');
+  };
+  const ui = async () => {
+    const p = await demo([]);
+    await p.click('#addEv'); for (const i of [0, 1, 3, 4]) await p.locator('#eRem label').nth(i).click();
+    const seen = () => p.evaluate(() => { const t = document.querySelector('#toast'), b = t.getBoundingClientRect(); return !t.hidden && t.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)) && t.textContent; });
+    check(/Al massimo 4/.test(await seen()), 'avviso visibile sopra la finestra aperta');
+    await p.fill('#eTitle', 'Prova'); for (const i of await p.locator('#ePeople input:checked').all()) await i.evaluate(x => x.click());
+    await p.click('#eSave'); check(/almeno una persona/.test(await seen()), 'salva senza persone: spiega cosa manca');
+    await p.click('#eCancel'); await p.waitForTimeout(100); check(/almeno una persona/.test(await seen()), 'chiusa la finestra l’avviso resta visibile');
+    const q = await demo([], { view: 'month', sh: { types: [{ id: 't', name: 'T" data-iniettato="si', abbr: 'M' }], list: [{ member_id: 'p1', date: day(0), type_id: 't' }] } });
+    check(await q.locator('.day[data-iniettato]').count() === 0, 'virgolette nei nomi innocue');
+    const r = await demo([], { qs: '?invito=ABCD2345' }); await r.waitForFunction(() => !document.getElementById('gate').hidden).catch(() => {});
+    check(await screen(r) === 'gate', 'il link d’invito esce dalla demo');
+  };
+  const midnight = async () => {
+    const p = await real(); await p.clock.install({ time: new Date('2026-12-22T22:00:00+01:00') });
+    await p.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, session(Math.floor(new Date('2026-12-30') / 1000))]);
+    await p.goto(url); for (let i = 0; i < 4; i++) { await p.clock.runFor(1000); await p.waitForTimeout(150); }
+    const t = () => p.evaluate(() => document.querySelector('.day.today')?.dataset.d + ' ' + document.querySelector('.mark').textContent + ' ' + document.querySelector('#dayT').textContent);
+    const a = await t(); await p.clock.setSystemTime(new Date('2026-12-24T09:00:00+01:00')); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    check(a === '2026-12-22 22 Oggi, 22 dicembre' && await t() === '2026-12-24 24 Oggi, 24 dicembre', 'riaperta due giorni dopo: "oggi" è aggiornato');
+  };
+  const offline = async () => {
+    const db = mkDb(), st = {}, p = await real(db, st); await p.goto(url); await ready(p);
+    st.offline = true; await p.click('#addEv'); await p.fill('#eTitle', 'Senza rete'); await p.click('#eSave');
+    await p.waitForFunction(() => /salvato su questo telefono/.test(document.querySelector('#toast').textContent));
+    await p.reload(); await p.waitForSelector('#dayList li:has-text("Senza rete")'); check(true, 'evento creato senza rete: resta dopo la riapertura');
+    st.offline = false; await p.evaluate(() => dispatchEvent(new Event('online'))); await ready(p);
+    check(db.events.length === 1 && await p.locator('#dayList li:has-text("Senza rete")').count() === 1, 'tornata la rete: evento inviato al server, una volta sola');
+    check(await p.evaluate(() => localStorage.getItem('fc-outbox')) === '[]', 'coda vuota dopo l’invio');
+    st.reject = true; await p.click('#addEv'); await p.fill('#eTitle', 'Rifiutato'); await p.click('#eSave');
+    await p.waitForFunction(() => /Non salvato/.test(document.querySelector('#toast').textContent)); await p.waitForTimeout(700);
+    check(await p.locator('#dayList li:has-text("Rifiutato")').count() === 0 && await p.evaluate(() => localStorage.getItem('fc-outbox')) === '[]', 'modifica rifiutata dal server: avvisa, la toglie e non blocca la coda');
+    await p.click('#setBtn'); check(await p.locator('#alerts input:disabled').count() === 7 && /solo chi/.test(await p.textContent('#alertsHint')), 'avvisi dei compleanni bloccati per chi non è amministratore');
+  };
+  const typing = async () => {
+    const db = mkDb(), p = await real(db); await p.goto(url); await ready(p);
+    await p.click('#setBtn'); await p.click('[data-k=madd]'); await p.keyboard.type('Nonna');
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(700); await p.keyboard.press('Tab'); await p.waitForTimeout(400);
+    check(db.members.some(m => m.name === 'Nonna') && !db.members.some(m => m.name === 'Nuova persona'), 'nome scritto durante un aggiornamento: salvato');
+  };
+  const expired = async () => {
+    const db = mkDb(), st = {}, p = await real(db, st); await p.goto(url); await ready(p);
+    await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, session(now() - 60)]); st.offline = true;
+    await p.addInitScript(() => Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => !!window.__rete })); await p.reload();
+    await p.waitForFunction(() => /offline/.test(document.querySelector('#status').textContent), null, { timeout: 5000 });
+    check(await screen(p) === 'appview', 'accesso scaduto e niente rete: il calendario resta visibile');
+    st.offline = false; await p.evaluate(() => { window.__rete = true; dispatchEvent(new Event('online')); }); await ready(p); check(await screen(p) === 'appview', 'tornata la rete: si aggiorna senza chiedere di accedere');
+  };
+  await Promise.all([drag(), layout(), ui(), midnight(), offline(), typing(), expired()]);
+
+  // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
+  const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);
+  swVer = 'v2'; await p.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
+  await p.waitForFunction(async () => (await caches.keys()).join() === 'calendario-v2');
+  server.closeAllConnections(); await new Promise(ok => server.close(ok));
+  const ok = await p.goto(url + '?demo').then(() => p.title()).catch(e => e.message);
+  check(ok === 'Calendario famiglia', 'si apre offline subito dopo un aggiornamento');
+  await br.close();
+  if (fail.length) { console.log(`\n${fail.length} controlli falliti`); process.exit(1); }
+  console.log('\nTutti i controlli superati');
+})();

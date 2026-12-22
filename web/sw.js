@@ -1,8 +1,9 @@
 // Service worker del Calendario di famiglia: funzionamento offline e notifiche push.
 // Cambia VERSION a ogni rilascio per aggiornare la cache.
-const VERSION = 'v0.13.2';
+const VERSION = 'v0.14.0';
 const CACHE = 'calendario-' + VERSION;
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
+// Solo '/': Cloudflare reindirizza /index.html, e una risposta reindirizzata non può aprire la pagina offline
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?sri=1'];
 
 self.addEventListener('install', (e) => {
@@ -21,8 +22,10 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     // Pagina: prima la rete (per avere sempre l'ultima versione), poi la copia salvata
     e.respondWith(fetch(req).then((res) => {
-      const copy = res.clone(); caches.open(CACHE).then((c) => c.put('/index.html', copy)); return res;
-    }).catch(() => caches.match('/index.html')));
+      // si salva solo la pagina vera: non errori, reindirizzamenti o altri file aperti direttamente
+      if (res.ok && !res.redirected && url.pathname === '/') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('/', copy)); }
+      return res;
+    }).catch(() => caches.match('/')));
     return;
   }
   // File statici, font e libreria: copia salvata subito, aggiornata in background
@@ -39,7 +42,7 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Calendario di famiglia', {
-    body: d.body || '', tag: d.tag, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png',
+    body: d.body || '', tag: d.tag, renotify: !!d.tag, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png',
     data: { url: d.url || '/' }, lang: 'it',
   }));
 });

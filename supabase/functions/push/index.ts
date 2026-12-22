@@ -88,12 +88,21 @@ async function record(key: string, subs: Sub[], payload: Record<string, unknown>
   return status;
 }
 // Ritenta le notifiche non consegnate, appena chi le doveva ricevere ha di nuovo un dispositivo attivo
-async function retryPending(subsOf: (u: string) => Sub[]) {
+async function retryPending(subsOf: (u: string) => Sub[], events: Ev[]) {
   const { data, error } = await sb.from("notification_log").select("key, user_id, payload, attempts, status")
     .in("status", ["no_device", "failed"]).gt("retry_until", new Date().toISOString()).lt("attempts", 8).limit(200);
   if (error) throw error;
   let retried = 0, recovered = 0;
   for (const r of data ?? []) {
+    // evento cancellato o spostato nel frattempo: il vecchio promemoria non serve più
+    const k = /^rem:([^:]+):(\d{4}-\d\d-\d\d):(\d\d:\d\d):/.exec(r.key);
+    if (k) {
+      const e = events.find((x) => x.id === k[1]);
+      if (!e || !occurs(e, parse(k[2])) || (e.start_time ?? "09:00").slice(0, 5) !== k[3]) {
+        await sb.from("notification_log").update({ retry_until: null, detail: "evento cancellato o spostato" }).eq("key", r.key);
+        continue;
+      }
+    }
     const subs = subsOf(r.user_id);
     if (!subs.length || !r.payload) continue; // ancora nessun dispositivo: riprovo al prossimo giro senza contare il tentativo
     retried++;
@@ -107,10 +116,14 @@ const romeToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rom
 const parse = (k: string) => { const [y, m, d] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864e5);
 const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+// Il 31 nei mesi corti e il 29 febbraio valgono l'ultimo giorno del mese (come nell'app)
+const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 function nextOccurrence(dateKey: string, today: Date) {
   const b = parse(dateKey);
-  let nx = new Date(Date.UTC(today.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()));
-  if (nx < today) nx = new Date(Date.UTC(today.getUTCFullYear() + 1, b.getUTCMonth(), b.getUTCDate()));
+  const at = (y: number) => new Date(Date.UTC(y, b.getUTCMonth(), Math.min(b.getUTCDate(), lastDay(y, b.getUTCMonth()))));
+  let nx = at(today.getUTCFullYear());
+  if (nx < today) nx = at(today.getUTCFullYear() + 1);
+  if (nx < b) nx = b; // la prima volta deve ancora arrivare
   return { nx, n: Math.round((nx.getTime() - today.getTime()) / 864e5), years: nx.getUTCFullYear() - b.getUTCFullYear() };
 }
 type Ev = { id: string; circle_id: string; title: string; date: string; start_time: string | null; people: string[]; rep: string; kind: string; driver: string | null; driver_other: boolean; items: { t: string; who?: string; done?: boolean }[]; remind?: number[]; created_by?: string | null; cm?: string | null };
@@ -119,8 +132,8 @@ function occurs(e: Ev, d: Date) {
   if (d < s) return false;
   if (!e.rep) return s.getTime() === d.getTime();
   if (e.rep === "w") return s.getUTCDay() === d.getUTCDay();
-  if (e.rep === "m") return s.getUTCDate() === d.getUTCDate();
-  return s.getUTCDate() === d.getUTCDate() && s.getUTCMonth() === d.getUTCMonth();
+  if (d.getUTCDate() !== Math.min(s.getUTCDate(), lastDay(d.getUTCFullYear(), d.getUTCMonth()))) return false;
+  return e.rep === "m" || s.getUTCMonth() === d.getUTCMonth();
 }
 
 function bdayText(name: string, kid: boolean, n: number, age: number) {
@@ -302,7 +315,7 @@ async function reminders() {
   const now = Date.now(), WINDOW = 15 * 60e3; // recupera anche un giro saltato
   const { members, events, users, subs } = await loadAll();
   const subsOf = (u: string) => subs.filter((x) => x.user_id === u);
-  const retry = await retryPending(subsOf);
+  const retry = await retryPending(subsOf, events);
   const tally: Record<string, number> = { sent: 0, no_device: 0, failed: 0, skip: 0 };
   const due = plan(events, members, users, now - WINDOW, now);
   for (const d of due) {
@@ -311,6 +324,7 @@ async function reminders() {
     const nameOf = (id: string | null) => cm.find((m) => m.id === id)?.name ?? "";
     // ritenta fino all'inizio dell'evento (al massimo 3 ore); per "all'inizio" fino a 15 minuti dopo
     const retryUntil = off === 0 ? d.start + 15 * 60e3 : Math.min(d.start, d.fire + 3 * 3600e3);
+    // l'ora fa parte della chiave: se l'evento viene spostato nello stesso giorno, il promemoria riparte
     for (const u of d.users) {
       const me = cm.find((m) => m.user_id === u)?.id;
       const extra: string[] = [];
@@ -323,7 +337,7 @@ async function reminders() {
       const mine = !!me && e.people.includes(me);
       const when = before(off, !e.start_time) + (e.start_time ? `, alle ${hm}` : "");
       tally[await deliver({
-        key: `rem:${e.id}:${dateKey}:${off}|${u}`, user: u, circle: e.circle_id, kind: "reminder", retryUntil,
+        key: `rem:${e.id}:${dateKey}:${hm}:${off}|${u}`, user: u, circle: e.circle_id, kind: "reminder", retryUntil,
         payload: { title: e.title, body: [when, ...(!mine && who.length ? [who.join(", ")] : []), ...extra].join(" · "), tag: `rem-${e.id}-${dateKey}`, url: "/" },
       }, subsOf)]++;
     }

@@ -40,4 +40,4 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 - Messaggi di commit in italiano, all'imperativo, brevi (es. "Aggiungi campo chi accompagna agli eventi").
 
 ## Come verificare
-Esegui `node tests/smoke.cjs` (e aggiungi un controllo per ogni nuova funzione). Poi servi `web/` in locale e apri `/?demo`, controlla la console (nessun errore), prova a 390px e a 1280px, aggiungi e modifica un evento, ricarica e verifica che i dati restino.
+Esegui `node tests/smoke.cjs` e `node tests/regressioni.cjs` (e aggiungi un controllo per ogni nuova funzione). Poi servi `web/` in locale e apri `/?demo`, controlla la console (nessun errore), prova a 390px e a 1280px, aggiungi e modifica un evento, ricarica e verifica che i dati restino.

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.14.0 (2026-12-22)
+
+Senza rete:
+- Le modifiche fatte senza connessione restano sul telefono e partono da sole quando torna la rete (prima si perdevano).
+- L'app non chiede più di accedere quando si apre senza rete, e si apre offline anche subito dopo un aggiornamento.
+
+Calendario:
+- "Oggi", i conti alla rovescia e i prossimi 14 giorni si aggiornano anche se l'app resta aperta per giorni.
+- Gli eventi, le persone e le famiglie cancellati spariscono subito anche dagli altri telefoni.
+- Trascinando un evento che finisce a mezzanotte o dopo, l'ora di fine non si perde più; tenerlo premuto senza muoverlo non ne cambia l'orario.
+- "Stesso orario" funziona anche con gli eventi senza ora di fine o che passano la mezzanotte.
+- Gli eventi mensili del 31 e le ricorrenze del 29 febbraio cadono sull'ultimo giorno del mese, quando il mese è più corto.
+- Un evento con inizio e fine uguali vale come senza ora di fine.
+
+Notifiche:
+- Android: il secondo promemoria dello stesso evento suona anche se il primo è ancora tra le notifiche.
+- Se un evento cambia ora nello stesso giorno, il promemoria riparte con l'ora nuova.
+- Compleanni scaricati (.ics): avviso alle 9 di mattina invece che a mezzanotte.
+
+Altro:
+- Gli avvisi si vedono anche sopra le finestre aperte; salvando un evento senza persone l'app spiega cosa manca.
+- Gli avvisi dei compleanni si possono cambiare solo dall'amministratore, e ora è scritto.
+- Il nome di una persona appena aggiunta non torna più "Nuova persona".
+- Il link d'invito funziona anche se era rimasta aperta la demo; i nomi con le virgolette non rovinano più la pagina.
+- Limiti di lunghezza nei campi uguali a quelli del server; tolte dal sito vecchie immagini di prova.
+
 ## 0.13.2 (2026-12-18)
 
 - Settimana e 3 giorni: ogni riquadro è alto quanto la durata vera dell'evento (niente più minimo di 50 minuti né orari anticipati); restano alti almeno 20 minuti solo gli eventi brevissimi, con il titolo su una riga.
