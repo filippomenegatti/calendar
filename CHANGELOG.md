@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 (2026-12-22)
+
+- Eliminare un evento è annullabile: per 8 secondi compare «Annulla», che lo rimette com'era.
+- Eventi che si ripetono: «Elimina…» chiede se saltare solo quella volta o eliminare tutte le volte. Per i giorni saltati non arrivano promemoria.
+- Nella finestra dell'evento, «Volte saltate» elenca le prossime date saltate: toccandone una e salvando, torna nel calendario.
+
 ## 0.14.0 (2026-12-22)
 
 Senza rete:

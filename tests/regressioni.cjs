@@ -1,4 +1,4 @@
-// Controlla che i bug corretti nella 0.14.0 non tornino.
+// Controlla che i bug corretti nella 0.14.0 non tornino, e le funzioni che dipendono dal server (finto).
 // Uso: node tests/regressioni.cjs   (Playwright con Chromium, più la rete per scaricare supabase-js).
 // Il server è finto: non tocca mai i dati veri.
 const { chromium } = require('playwright');
@@ -117,6 +117,26 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     const r = await demo([], { qs: '?invito=ABCD2345' }); await r.waitForFunction(() => !document.getElementById('gate').hidden).catch(() => {});
     check(await screen(r) === 'gate', 'il link d’invito esce dalla demo');
   };
+  const remove = async () => {
+    const p = await demo([E('a', 0, '10:00', '11:00'), E('w', 0, '15:00', '16:00', { rep: 'w', title: 'Nuoto' })]);
+    const n = id => p.locator(`.tg-ev[data-e=${id}]`).count(), ago = async () => p.locator('#toast button').click();
+    await p.click('.tg-ev[data-e=a]'); await p.click('#eDel'); check(await n('a') === 0, 'evento eliminato'); await ago(); check(await n('a') === 1, 'eliminazione annullata');
+    const openW = async () => { await p.click('.tg-ev[data-e=w]'); await p.click('#eDel'); };
+    await openW(); await p.click('#dlX'); await p.click('#eCancel'); check(await n('w') === 1, 'chiudere la scelta non elimina nulla');
+    await openW(); await p.click('#dlOne'); const week = async (d) => { for (let i = 0; i < 7; i++) { await p.click(d > 0 ? '#next' : '#prev'); if (await n('w')) return true; } return false; };
+    check(await n('w') === 0 && await week(1), 'saltata solo una volta: la settimana dopo c’è ancora'); await p.click('#today');
+    await ago(); check(await n('w') === 1, 'salto annullato');
+    await openW(); await p.click('#dlOne'); await week(1); await p.click('.tg-ev[data-e=w]');
+    check(await p.locator('#eSkip [data-sk]').count() === 1, 'la data saltata è elencata nell’evento'); await p.click('#eSkip [data-sk]'); await p.click('#eSave'); await p.click('#today');
+    check(await n('w') === 1, 'data saltata rimessa'); await openW(); await p.click('#dlAll'); check(await n('w') === 0 && !await week(1), 'eliminate tutte le volte'); await p.click('#today');
+    await ago(); check(await n('w') === 1, 'eliminazione di tutte le volte annullata');
+    const by = '99999999-9999-4999-8999-999999999999', id = '55555555-5555-4555-8555-555555555555', db = mkDb();
+    db.events = [{ id, circle_id: C, title: 'Vero', date: day(0), start_time: null, end_time: null, people: [P2], rep: 'w', kind: '', notes: 'n', cm: '', color: '', driver: null, driver_other: false, items: [], remind: [60], skip: [], created_by: by }];
+    const q = await real(db); await q.goto(url); await ready(q);
+    await q.click('#dayList li[data-e]'); await q.click('#eDel'); await q.click('#dlOne'); await q.waitForTimeout(300); check(db.events[0].skip.join() === day(0), 'giorno saltato inviato al server');
+    await q.locator('#toast button').click(); await q.click('#dayList li[data-e]'); await q.click('#eDel'); await q.click('#dlAll'); await q.waitForTimeout(300); check(db.events.length === 0, 'eliminazione inviata al server');
+    await q.locator('#toast button').click(); await q.waitForTimeout(300); check(db.events.length === 1 && db.events[0].created_by === by && db.events[0].remind[0] === 60, 'annullata: torna sul server con lo stesso autore e gli stessi avvisi');
+  };
   const midnight = async () => {
     const p = await real(); await p.clock.install({ time: new Date('2026-12-22T22:00:00+01:00') });
     await p.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, session(Math.floor(new Date('2026-12-30') / 1000))]);
@@ -152,7 +172,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(await screen(p) === 'appview', 'accesso scaduto e niente rete: il calendario resta visibile');
     st.offline = false; await p.evaluate(() => { window.__rete = true; dispatchEvent(new Event('online')); }); await ready(p); check(await screen(p) === 'appview', 'tornata la rete: si aggiorna senza chiedere di accedere');
   };
-  await Promise.all([drag(), layout(), ui(), midnight(), offline(), typing(), expired()]);
+  await Promise.all([drag(), layout(), ui(), remove(), midnight(), offline(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

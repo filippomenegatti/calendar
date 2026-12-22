@@ -47,7 +47,8 @@ docs/                    Roadmap e guida di pubblicazione
 ## Sviluppo
 
 ```
-node tests/smoke.cjs     # richiede Playwright con Chromium
+node tests/smoke.cjs        # richiede Playwright con Chromium
+node tests/regressioni.cjs  # come sopra, con un server finto
 ```
 
 Per provarla in locale servi la cartella `web/` con un server qualsiasi (es. `npx serve web`) e apri `http://localhost:3000/?demo`.
