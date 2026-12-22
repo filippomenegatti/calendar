@@ -161,6 +161,29 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     await q.waitForFunction(k => document.querySelector('.day.sel')?.dataset.d === k, day(5), { timeout: 5000 }).catch(() => {});
     check((await at(q)).startsWith(day(5)) && await q.locator('dialog[open]').count() === 0, 'app aperta: chiude le altre finestre e mostra il giorno');
   };
+  const swipe = async () => {
+    const c = await br.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Europe/Rome', serviceWorkers: 'block', hasTouch: true, isMobile: true }); await mock(c, mkDb());
+    const p = await c.newPage(); p.on('pageerror', e => check(false, 'errore JavaScript: ' + e.message));
+    await p.addInitScript(d => { if (sessionStorage.x) return; sessionStorage.x = 1; localStorage.setItem('fc-demo', 'true'); localStorage.setItem('fc-view', '"3d"');
+      localStorage.setItem('fc-demo-data', JSON.stringify({ FAM: { settings: { alerts: [30] }, families: [{ id: 'f1', name: 'Noi', color: '#ff7a45', members: [{ id: 'p1', name: 'Uno', color: '#3b6cff' }] }] }, EV: { list: [{ id: 'a', title: 'Lungo', date: d, start: '09:00', end: '13:00', people: ['p1'], rep: '' }] }, SH: { types: [], list: [] } })); }, day(0));
+    await p.goto(url); const cdp = await c.newCDPSession(p);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const go = async (x, y, dx, dy, o = {}) => { await touch('touchStart', x, y); if (o.hold) await p.waitForTimeout(o.hold);
+      for (let i = 1; i <= 8; i++) { await touch('touchMove', x + dx * i / 8, y + dy * i / 8); await p.waitForTimeout(o.slow || 12); } await touch('touchEnd'); await p.waitForTimeout(350); };
+    const first = () => p.evaluate(() => document.querySelector('.tg-col').dataset.col), open = () => p.locator('dialog[open]').count();
+    const b = await p.locator('.tg-ev').boundingBox(), x = b.x + b.width / 2, y = b.y + 60;
+    await go(300, y, -150, 8); check(await first() === day(3), 'scorri a sinistra: 3 giorni avanti');
+    await go(100, y, 150, -8); check(await first() === day(0), 'scorri a destra: si torna indietro');
+    await go(x, y, -25, 0, { slow: 40 }); check(await first() === day(0) && await open() === 0, 'spostamento piccolo: resta dov’è e non apre nulla');
+    await go(x, y, 160, 0); check(await first() === day(-3) && await open() === 0, 'scorrere partendo da un evento cambia periodo e non lo apre'); await go(300, y, -150, 0);
+    const y0 = await p.evaluate(() => scrollY); await go(200, 600, 20, -250); check(await first() === day(0) && await p.evaluate(() => scrollY) > y0, 'in verticale scorre la pagina');
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(100); await go(x, y, 110, 0, { hold: 600 });
+    check(await first() === day(0) && await p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list[0].date) === day(1), 'pressione lunga: sposta ancora l’evento, senza cambiare periodo');
+    await p.waitForTimeout(350); await p.locator('.tg-ev').tap(); check(await open() === 1, 'il tocco semplice apre ancora l’evento'); await p.click('#eCancel');
+    await p.click('#viewSeg [data-v="month"]'); const m = await p.textContent('#mon'); await go(300, 500, -150, 0); const m2 = await p.textContent('#mon'); await go(100, 500, 150, 0);
+    check(m2 !== m && await p.textContent('#mon') === m && await p.evaluate(() => !document.querySelector('#grid').style.transform), 'mese: avanti e indietro, e la griglia torna al suo posto');
+    check(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'nessuno scroll orizzontale');
+  };
   const midnight = async () => {
     const p = await real(); await p.clock.install({ time: new Date('2026-12-22T22:00:00+01:00') });
     await p.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, session(Math.floor(new Date('2026-12-30') / 1000))]);
@@ -196,7 +219,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(await screen(p) === 'appview', 'accesso scaduto e niente rete: il calendario resta visibile');
     st.offline = false; await p.evaluate(() => { window.__rete = true; dispatchEvent(new Event('online')); }); await ready(p); check(await screen(p) === 'appview', 'tornata la rete: si aggiorna senza chiedere di accedere');
   };
-  await Promise.all([drag(), layout(), ui(), remove(), notify(), midnight(), offline(), typing(), expired()]);
+  await Promise.all([drag(), layout(), ui(), remove(), notify(), swipe(), midnight(), offline(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

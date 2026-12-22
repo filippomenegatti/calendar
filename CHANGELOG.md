@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 (2026-12-22)
+
+- Su telefono e tablet si cambia periodo scorrendo di lato sul calendario: verso sinistra si va avanti, verso destra si torna indietro. Vale per Mese, Settimana e 3 giorni.
+
 ## 0.16.0 (2026-12-22)
 
 - Toccando una notifica l'app si apre sul giorno giusto ed evidenzia l'evento. Se era già aperta non si ricarica, così non si perde ciò che si stava scrivendo.

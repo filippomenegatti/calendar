@@ -127,6 +127,8 @@ aside{display:flex;flex-direction:column;gap:22px}
 .okd p{margin:0}
 .msg{color:#ff8a7a;font-weight:600;min-height:1.5em}
 .msg.ok{color:#5fd3a5}
+/* il dito in orizzontale cambia periodo, in verticale scorre la pagina */
+#grid{touch-action:pan-y pinch-zoom}
 /* trascinamento degli eventi */
 #grid [data-e],#dayList li[data-e]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .dragging-src{opacity:.35}
@@ -467,7 +469,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.16.0';
+const APP_V='v0.17.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -574,7 +576,7 @@ function renderWho(){
 }
 function renderGrid(){
   document.querySelectorAll('#viewSeg [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vmode));
-  $('#tapHint').textContent=(vmode==='month'?'Tocca un giorno per aggiungere un evento.':'Tocca un orario libero per aggiungere un evento, un giorno in alto per vederne i dettagli.')+' Tieni premuto un evento per spostarlo.';
+  $('#tapHint').textContent=(vmode==='month'?'Tocca un giorno per aggiungere un evento.':'Tocca un orario libero per aggiungere un evento, un giorno in alto per vederne i dettagli.')+' Tieni premuto un evento per spostarlo.'+(matchMedia('(pointer:coarse)').matches?' Scorri di lato per cambiare '+({month:'mese',week:'settimana'}[vmode]||'giorni')+'.':'');
   if(vmode!=='month'){renderCols();return}
   $('#grid').className='grid';
   $('#mon').textContent=MESI[view.getMonth()]+' '+view.getFullYear();
@@ -1041,6 +1043,29 @@ for(const id of ['#grid','#dayList']){const el=$(id);
   el.addEventListener('click',ev=>{if(DRAG.ign){ev.stopImmediatePropagation();ev.preventDefault()}},true)}
 addEventListener('pointermove',dragMove);addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
 document.addEventListener('touchmove',ev=>{if(DRAG.on&&DRAG.e)ev.preventDefault()},{passive:false});
+/* ---------- scorri di lato sul calendario: periodo precedente o successivo ---------- */
+let SWIPE=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function swipeStop(dir){ // dir: 1 avanti, -1 indietro, 0 resta dov'è
+  const s=SWIPE,g=$('#grid');SWIPE=null;if(!s?.on)return;
+  const from=g.style.transform;g.style.transform=g.style.opacity='';
+  DRAG.ign=true;setTimeout(()=>DRAG.ign=false,300); // il dito che si alza non deve aprire nulla
+  if(dir)step(dir);
+  if(!calm.matches)g.animate([dir?{transform:`translateX(${dir*70}px)`,opacity:.2}:{transform:from},{transform:'none',opacity:1}],{duration:dir?220:150,easing:'ease-out'})}
+$('#grid').addEventListener('pointerdown',ev=>{
+  if(ev.pointerType==='mouse')return;
+  if(!ev.isPrimary){swipeStop(0);return} // due dita: è uno zoom
+  SWIPE={id:ev.pointerId,x:ev.clientX,y:ev.clientY,t:ev.timeStamp,dx:0,on:false}});
+addEventListener('pointermove',ev=>{
+  if(!SWIPE||ev.pointerId!==SWIPE.id)return;
+  if(DRAG.on&&DRAG.e){swipeStop(0);return} // si sta spostando un evento
+  const dx=ev.clientX-SWIPE.x,dy=ev.clientY-SWIPE.y;
+  if(!SWIPE.on){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.2){SWIPE=null;return}SWIPE.on=true}
+  SWIPE.dx=dx;const g=$('#grid');g.style.transform=`translateX(${Math.round(dx*.6)}px)`;g.style.opacity=1-Math.min(Math.abs(dx)/500,.5)});
+addEventListener('pointerup',ev=>{if(!SWIPE||ev.pointerId!==SWIPE.id)return;
+  const {dx,t}=SWIPE,n=Math.abs(dx),fast=n>30&&n/Math.max(ev.timeStamp-t,1)>.5;
+  swipeStop(n>70||fast?(dx<0?1:-1):0)});
+addEventListener('pointercancel',ev=>{if(SWIPE&&ev.pointerId===SWIPE.id)swipeStop(0)});
 for(const id of ['#dayList','#agenda'])$(id).addEventListener('click',ev=>{if(ev.target.closest('.items'))return;const li=ev.target.closest('[data-e]');if(li)openEv(EV.list.find(e=>e.id===li.dataset.e),null,li.dataset.on||key(sel))});
 $('#addEv').onclick=()=>openEv(null,sel);
 $('#addDay').onclick=()=>openEv(null,sel);
