@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0 (2026-12-22)
+
+- Toccando una notifica l'app si apre sul giorno giusto ed evidenzia l'evento. Se era già aperta non si ricarica, così non si perde ciò che si stava scrivendo.
+- Nuovo evento: è già selezionata la persona collegata al proprio account («Sul calendario io sono»), non più la prima della lista.
+
 ## 0.15.0 (2026-12-22)
 
 - Eliminare un evento è annullabile: per 8 secondi compare «Annulla», che lo rimette com'era.

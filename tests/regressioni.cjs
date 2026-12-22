@@ -137,6 +137,30 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     await q.locator('#toast button').click(); await q.click('#dayList li[data-e]'); await q.click('#eDel'); await q.click('#dlAll'); await q.waitForTimeout(300); check(db.events.length === 0, 'eliminazione inviata al server');
     await q.locator('#toast button').click(); await q.waitForTimeout(300); check(db.events.length === 1 && db.events[0].created_by === by && db.events[0].remind[0] === 60, 'annullata: torna sul server con lo stesso autore e gli stessi avvisi');
   };
+  const notify = async () => {
+    const id = '66666666-6666-4666-8666-666666666666', db = mkDb();
+    db.events = [{ id, circle_id: C, title: 'Pediatra', date: day(40), start_time: '10:00', end_time: null, people: [P1], rep: '', kind: '', notes: '', cm: '', color: '', driver: null, driver_other: false, items: [], remind: [], skip: [] }];
+    const at = p => p.evaluate(() => (document.querySelector('.day.sel')?.dataset.d || '') + '|' + (document.querySelector('#dayList li.flash .t')?.textContent || ''));
+    const p = await real(db); await p.goto(`${url}?giorno=${day(40)}&evento=${id}`); await ready(p);
+    check(await at(p) === day(40) + '|Pediatra' && !new URL(p.url()).search, 'app chiusa: la notifica apre il giorno giusto ed evidenzia l’evento');
+    await p.click('#addEv'); check((await p.locator('#ePeople input:checked').evaluateAll(l => l.map(x => x.value))).join() === P2, 'nuovo evento: già selezionato chi lo crea');
+    await p.click('#eCancel'); await p.click(`.chip[data-p="${P2}"]`); await p.click('#addEv');
+    check((await p.locator('#ePeople input:checked').evaluateAll(l => l.map(x => x.value))).join() === P1, 'se la propria persona è nascosta: la prima visibile'); await p.click('#eCancel');
+    await p.goto(`${url}?giorno=2026-13-99`); await ready(p); check((await at(p)).startsWith(day(0)), 'giorno non valido: resta su oggi');
+    // App già aperta: tocco simulato (il browser dei test non mostra notifiche)
+    const c = await br.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Europe/Rome' }); await mock(c, mkDb());
+    const q = await c.newPage(); q.on('pageerror', e => check(false, 'errore JavaScript: ' + e.message));
+    await q.goto(url + '?demo'); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const tap = async u => { const w = c.serviceWorkers()[0]; await w.evaluate(async u => {
+      const e = new ExtendableEvent('notificationclick'); let done; e.waitUntil = p => { done = p; };
+      e.notification = { close() {}, data: { url: u } }; self.dispatchEvent(e); await done.catch(() => {}); }, u); };
+    await q.click('#addEv'); await q.fill('#eTitle', 'Sto scrivendo'); await tap(`/?giorno=${day(3)}`);
+    await q.waitForFunction(k => document.querySelector('.day.sel')?.dataset.d === k, day(3), { timeout: 5000 }).catch(() => {});
+    check((await at(q)).startsWith(day(3)) && await q.inputValue('#eTitle') === 'Sto scrivendo', 'app aperta: va al giorno giusto senza perdere ciò che si scrive');
+    await q.click('#eCancel'); await q.click('#setBtn'); await tap(`/?giorno=${day(5)}`);
+    await q.waitForFunction(k => document.querySelector('.day.sel')?.dataset.d === k, day(5), { timeout: 5000 }).catch(() => {});
+    check((await at(q)).startsWith(day(5)) && await q.locator('dialog[open]').count() === 0, 'app aperta: chiude le altre finestre e mostra il giorno');
+  };
   const midnight = async () => {
     const p = await real(); await p.clock.install({ time: new Date('2026-12-22T22:00:00+01:00') });
     await p.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, session(Math.floor(new Date('2026-12-30') / 1000))]);
@@ -172,7 +196,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(await screen(p) === 'appview', 'accesso scaduto e niente rete: il calendario resta visibile');
     st.offline = false; await p.evaluate(() => { window.__rete = true; dispatchEvent(new Event('online')); }); await ready(p); check(await screen(p) === 'appview', 'tornata la rete: si aggiorna senza chiedere di accedere');
   };
-  await Promise.all([drag(), layout(), ui(), remove(), midnight(), offline(), typing(), expired()]);
+  await Promise.all([drag(), layout(), ui(), remove(), notify(), midnight(), offline(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

@@ -1,6 +1,6 @@
 // Service worker del Calendario di famiglia: funzionamento offline e notifiche push.
 // Cambia VERSION a ogni rilascio per aggiornare la cache.
-const VERSION = 'v0.15.0';
+const VERSION = 'v0.16.0';
 const CACHE = 'calendario-' + VERSION;
 // Solo '/': Cloudflare reindirizza /index.html, e una risposta reindirizzata non può aprire la pagina offline
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
@@ -47,11 +47,16 @@ self.addEventListener('push', (e) => {
   }));
 });
 
+// Tocco su una notifica: porta l'app al giorno indicato. Se è già aperta non la ricarica (si perderebbe ciò che si
+// sta scrivendo): lascia la destinazione nella cache e l'avvisa; l'app la legge anche quando si risveglia.
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-    for (const c of list) if ('focus' in c) { c.navigate && c.navigate(url); return c.focus(); }
+  e.waitUntil((async () => {
+    try { await (await caches.open(CACHE)).put('/__apri', new Response(JSON.stringify({ url, t: Date.now() }))); } catch { /* resta l'indirizzo */ }
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = list.find((c) => 'focus' in c);
+    if (open) { open.postMessage({ tipo: 'apri' }); try { return await open.focus(); } catch { /* si apre una finestra nuova */ } }
     return self.clients.openWindow(url);
-  }));
+  })());
 });

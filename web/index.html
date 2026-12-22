@@ -94,6 +94,8 @@ aside{display:flex;flex-direction:column;gap:22px}
 .ag{list-style:none;margin:0;padding:0}
 .ag li{display:grid;grid-template-columns:minmax(4.2em,max-content) minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--rule);cursor:pointer}
 .ag li:first-child{border-top:0}
+.ag li.flash{animation:flash 3s ease-out}
+@keyframes flash{0%,60%{background:color-mix(in srgb,var(--band) 26%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--band) 26%,transparent);border-radius:4px}}
 .ag time{font-family:Inter,sans-serif;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ag .t{font-weight:600}
 .ag .p{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--mute);font-size:14px}
@@ -465,7 +467,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.15.0';
+const APP_V='v0.16.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -632,6 +634,7 @@ function renderDay(){
   const ev=eventsOn(sel),bd=bdays(sel),bad=conflicts(ev);
   const shRows=(showShifts?shiftsOn(sel):[]).map(x=>`<li class="shrow" data-shm="${esc(x.member_id)}"><time>turno</time><div><div class="t">${shTag(x.t,x.p)}${esc(x.t.name)}</div><div class="p"><span><i style="--c:${esc(x.p.color)}"></i>${esc(x.p.name)}</span></div></div></li>`).join('');
   $('#dayList').innerHTML=shRows+bd.map(p=>`<li><time>festa!</time><div><div class="t">Compie ${age(p,sel)} anni ${esc(p.name)}</div><div class="p">${esc(pick(['Chiamala/o prima di pranzo, poi è tardi.','Torta, candeline, foto di gruppo.','Un messaggio vocale vale più di un emoji.'],p.id))}</div></div></li>`).join('')+ev.map(e=>agendaRow(e,null,bad)).join('')||'<li style="cursor:default"><p class="empty">Giornata libera. Goditela.</p></li>';
+  if(flash&&Date.now()<flash.until)for(const li of $('#dayList').querySelectorAll('li[data-e]'))li.classList.toggle('flash',li.dataset.e===flash.id);
 }
 function renderAgenda(){
   $('#agCard').hidden=vmode!=='month';
@@ -748,7 +751,9 @@ function openEv(e,date,on){
   $('#eTitle').value=e?.title||'';$('#eDate').value=e?.date||key(date||sel);
   $('#eStart').value=e?.start||'';$('#eEnd').value=e?.end||'';$('#eRep').value=e?.rep||'';$('#eKind').value=e?kindOf(e):'';$('#eNotes').value=e?.notes||'';
   colorSel=e?.color?'own':e?.cm==='fam'?(pById(e.people?.[0])?'f:'+pById(e.people[0]).fam.id:''):(e?.cm||'');ownColor=e?.color||'#7a5cff';
-  const chosen=new Set(e?.people||people().filter(p=>!hidden.has(p.id)).slice(0,1).map(p=>p.id));
+  // nuovo evento: già selezionato chi lo crea; se non è collegato a una persona (o l'ha nascosta), la prima visibile
+  const vis=people().filter(p=>!hidden.has(p.id)),me=vis.find(p=>p.user_id&&p.user_id===ME.id)||vis[0];
+  const chosen=new Set(e?.people||(me?[me.id]:[]));
   $('#ePeople').innerHTML=FAM.families.map(f=>f.members.map(m=>`<label style="--c:${esc(m.color)}"><input type="checkbox" value="${esc(m.id)}" ${chosen.has(m.id)?'checked':''} style="position:absolute;opacity:0"><i></i>${esc(m.name)}</label>`).join('')).join('')+
     FAM.families.map(f=>`<button type="button" class="btn ghost" data-allfam="${esc(f.id)}" style="min-height:40px">Tutta ${esc(f.name)}</button>`).join('');
   $('#eDriver').innerHTML=`<option value="">Non ancora deciso</option><option value="other" ${e?.driver==='other'?'selected':''}>Altro (nonni, parenti…)</option>`+people().filter(p=>!p.kid||p.id===e?.driver).map(p=>`<option value="${esc(p.id)}" ${e?.driver===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
@@ -1053,10 +1058,29 @@ function ics(){
 $('#ics').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));a.download='compleanni.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 
 /* ---------- schermate ---------- */
-function screen(name){for(const id of ['gate','onb','appview'])$('#'+id).hidden=id!==name;$('#demoNote').hidden=!DEMO}
+function screen(name){for(const id of ['gate','onb','appview'])$('#'+id).hidden=id!==name;$('#demoNote').hidden=!DEMO;if(name==='appview')showTarget()}
 const qs=new URLSearchParams(location.search);
 if(qs.get('invito')){try{sessionStorage.setItem('fc-invito',qs.get('invito'))}catch{}history.replaceState(null,'',location.pathname)}
 const pendingCode=()=>{try{return sessionStorage.getItem('fc-invito')||''}catch{return ''}};
+
+/* ---------- apertura da una notifica: va al giorno giusto ed evidenzia l'evento ---------- */
+let target=null,flash=null;
+function setTarget(url){let q;try{q=new URL(url,location.origin).searchParams}catch{return}
+  const g=q.get('giorno')||'';if(!/^\d{4}-\d\d-\d\d$/.test(g)||key(parse(g))!==g)return;
+  target={g,ev:q.get('evento')||''};showTarget()}
+function showTarget(){if(!target||$('#appview').hidden)return;const {g,ev}=target;target=null;
+  flash=ev?{id:ev,until:Date.now()+6000}:null;
+  // se si sta scrivendo un evento la finestra resta aperta, le altre si chiudono
+  if(!$('#evD').open)for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  goTo(parse(g));render();
+  if(!$('#evD').open)$('#dayT').scrollIntoView({behavior:'smooth',block:matchMedia('(max-width:900px)').matches?'start':'nearest'})}
+// Il service worker lascia qui la destinazione: così arriva anche se l'app era sospesa in background
+async function takeTarget(){try{const r=await caches.match('/__apri');if(!r)return;const {url,t}=await r.json();
+  for(const k of await caches.keys())await (await caches.open(k)).delete('/__apri');
+  if(Date.now()-t<120e3)setTarget(url)}catch{}}
+navigator.serviceWorker?.addEventListener('message',ev=>{if(ev.data?.tipo==='apri')takeTarget()});
+if(qs.get('giorno')){setTarget(location.href);history.replaceState(null,'',location.pathname+(qs.has('demo')?'?demo':''))}
+takeTarget();
 
 /* ---------- demo ---------- */
 function startDemo(){
@@ -1118,7 +1142,7 @@ async function boot(){
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){channel=null;screen('gate')}});
   scheduleLoad(0);
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;rollDay();if(sb&&!DEMO)scheduleLoad(200)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;rollDay();takeTarget();if(sb&&!DEMO)scheduleLoad(200)});
 addEventListener('online',()=>{if(sb&&!DEMO)scheduleLoad(500);else if(!sb&&!DEMO)boot()});
 setInterval(()=>{if(document.visibilityState!=='visible')return;
   if(!rollDay()&&vmode!=='month'&&!DRAG.e&&!$('#appview').hidden)renderGrid(); // sposta la linea dell'ora

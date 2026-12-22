@@ -149,6 +149,8 @@ function bdayText(name: string, kid: boolean, n: number, age: number) {
   if (n <= 15) return "Ricordati il regalo! Regalo di gruppo? Proponilo in famiglia.";
   return "Manca un mese: annota cosa le piacerebbe, così non ti riduci all'ultimo.";
 }
+// Toccando la notifica l'app si apre su quel giorno (ed evidenzia l'evento)
+const dayUrl = (day: string, ev?: string) => `/?giorno=${day}` + (ev ? `&evento=${ev}` : "");
 const inText = (n: number) => n === 0 ? "oggi" : n === 1 ? "domani" : `tra ${n} giorni`;
 
 async function daily() {
@@ -189,7 +191,7 @@ async function daily() {
         out.push({ user: u, key: `bday:${m.id}:${n}`, kind: "bday", circle: c.id, payload: {
           title: `Compleanno di ${m.name} ${inText(n)}`,
           body: `${nx.getUTCDate()} ${MESI[nx.getUTCMonth()]}. ${bdayText(m.name, m.kid, n, years)}`,
-          tag: `bday-${m.id}`, url: "/",
+          tag: `bday-${m.id}`, url: dayUrl(nx.toISOString().slice(0, 10)),
         } });
       }
     }
@@ -201,7 +203,7 @@ async function daily() {
       for (const u of cu) out.push({ user: u, key: `ann:${e.id}:${n}`, kind: "yearly", circle: c.id, payload: {
         title: `${e.title} ${inText(n)}`,
         body: `${nx.getUTCDate()} ${MESI[nx.getUTCMonth()]}. ` + (n >= 15 ? "Segnatelo per tempo." : n >= 7 ? "Manca circa una settimana: è il momento di occupartene." : n >= 1 ? "Ci siamo quasi." : "È oggi!"),
-        tag: `ann-${e.id}`, url: "/",
+        tag: `ann-${e.id}`, url: dayUrl(nx.toISOString().slice(0, 10), e.id),
       } });
     }
     // Riepilogo di domani per chi è collegato a una persona
@@ -221,7 +223,7 @@ async function daily() {
       });
       out.push({ user: m.user_id, key: `tomorrow`, kind: "tomorrow", circle: c.id, payload: {
         title: mine.length === 1 ? "Domani hai un impegno" : `Domani hai ${mine.length} impegni`,
-        body: [shiftLine(m.id), ...lines].filter(Boolean).join("\n"), tag: "domani", url: "/",
+        body: [shiftLine(m.id), ...lines].filter(Boolean).join("\n"), tag: "domani", url: dayUrl(tomorrowKey),
       } });
     }
   }
@@ -339,7 +341,7 @@ async function reminders() {
       const when = before(off, !e.start_time) + (e.start_time ? `, alle ${hm}` : "");
       tally[await deliver({
         key: `rem:${e.id}:${dateKey}:${hm}:${off}|${u}`, user: u, circle: e.circle_id, kind: "reminder", retryUntil,
-        payload: { title: e.title, body: [when, ...(!mine && who.length ? [who.join(", ")] : []), ...extra].join(" · "), tag: `rem-${e.id}-${dateKey}`, url: "/" },
+        payload: { title: e.title, body: [when, ...(!mine && who.length ? [who.join(", ")] : []), ...extra].join(" · "), tag: `rem-${e.id}-${dateKey}`, url: dayUrl(dateKey, e.id) },
       }, subsOf)]++;
     }
   }
