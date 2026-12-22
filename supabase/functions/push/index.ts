@@ -126,7 +126,7 @@ function nextOccurrence(dateKey: string, today: Date) {
   if (nx < b) nx = b; // la prima volta deve ancora arrivare
   return { nx, n: Math.round((nx.getTime() - today.getTime()) / 864e5), years: nx.getUTCFullYear() - b.getUTCFullYear() };
 }
-type Ev = { id: string; circle_id: string; title: string; date: string; start_time: string | null; people: string[]; rep: string; kind: string; driver: string | null; driver_other: boolean; items: { t: string; who?: string; done?: boolean }[]; remind?: number[]; skip?: string[]; created_by?: string | null; cm?: string | null };
+type Ev = { id: string; circle_id: string; title: string; date: string; days?: number; start_time: string | null; end_time?: string | null; people: string[]; rep: string; kind: string; driver: string | null; driver_other: boolean; items: { t: string; who?: string; done?: boolean }[]; remind?: number[]; skip?: string[]; created_by?: string | null; cm?: string | null };
 function occurs(e: Ev, d: Date) {
   const s = parse(e.date);
   if (d < s) return false;
@@ -136,6 +136,16 @@ function occurs(e: Ev, d: Date) {
   if (d.getUTCDate() !== Math.min(s.getUTCDate(), lastDay(d.getUTCFullYear(), d.getUTCMonth()))) return false;
   return e.rep === "m" || s.getUTCMonth() === d.getUTCMonth();
 }
+
+// Eventi di più giorni: date è il primo, days quanti ne dura. A che punto cade un giorno (0 = il primo), o -1
+const nDays = (e: Ev) => Math.max(1, e.days ?? 1);
+function occIndex(e: Ev, d: Date) {
+  for (let i = 0; i < nDays(e); i++) if (occurs(e, addDays(d, -i))) return i;
+  return -1;
+}
+const GG = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+const shortDay = (d: Date) => `${GG[d.getUTCDay()]} ${d.getUTCDate()} ${MESI[d.getUTCMonth()].slice(0, 3)}`;
+const until = (e: Ev, first: Date) => nDays(e) > 1 ? `fino a ${shortDay(addDays(first, nDays(e) - 1))}` : "";
 
 function bdayText(name: string, kid: boolean, n: number, age: number) {
   if (n === 0) return `Oggi ${name} compie ${age} anni. Chiamata, torta e foto di rito!`;
@@ -160,7 +170,7 @@ async function daily() {
   const [circles, members, events, users, subs, types, shifts] = await Promise.all([
     sb.from("circles").select("id, alerts"),
     sb.from("members").select("id, circle_id, name, bday, kid, user_id"),
-    sb.from("events").select("id, circle_id, title, date, start_time, people, rep, kind, driver, driver_other, items, skip"),
+    sb.from("events").select("id, circle_id, title, date, days, start_time, end_time, people, rep, kind, driver, driver_other, items, skip"),
     sb.from("circle_users").select("circle_id, user_id"),
     sb.from("push_subscriptions").select("endpoint, p256dh, auth, user_id, fails"),
     sb.from("shift_types").select("id, name, start_time, end_time"),
@@ -207,13 +217,17 @@ async function daily() {
       } });
     }
     // Riepilogo di domani per chi è collegato a una persona
-    const tom = ce.filter((e) => occurs(e, tomorrow)).sort((a, b) => (a.start_time ?? "").localeCompare(b.start_time ?? ""));
+    // (un evento di più giorni conta quando inizia e quando finisce a un'ora precisa: in mezzo non fa partire l'avviso)
+    const tom = ce.map((e) => ({ e, i: occIndex(e, tomorrow) })).filter((x) => x.i >= 0)
+      .map((x) => ({ ...x, last: x.i > 0 && x.i === nDays(x.e) - 1, t: x.i ? "" : x.e.start_time ?? "" })).sort((a, b) => a.t.localeCompare(b.t));
     for (const m of cm) {
       if (!m.user_id || !cu.includes(m.user_id)) continue;
-      const mine = tom.filter((e) => e.people.includes(m.id) || e.driver === m.id || (e.items ?? []).some((i) => i.who === m.id && !i.done));
-      if (!mine.length) continue;
-      const lines = mine.map((e) => {
+      const mine = tom.filter(({ e }) => e.people.includes(m.id) || e.driver === m.id || (e.items ?? []).some((i) => i.who === m.id && !i.done));
+      if (!mine.some((x) => !x.i || (x.last && x.e.start_time && x.e.end_time))) continue;
+      const lines = mine.map(({ e, i, last }) => {
         const extra: string[] = [];
+        if (i) return `${e.title} (${last ? `ultimo giorno${e.start_time && e.end_time ? `, fino alle ${e.end_time}` : ""}` : `giorno ${i + 1} di ${nDays(e)}`})`;
+        if (nDays(e) > 1) extra.push(until(e, tomorrow));
         if (e.driver === m.id) extra.push("accompagni tu");
         else if (e.driver) extra.push(`accompagna ${nameOf(e.driver)}`);
         else if (e.driver_other) extra.push("accompagna qualcun altro, vedi note");
@@ -305,7 +319,7 @@ function plan(events: Ev[], members: Member[], users: CU[], from: number, to: nu
 
 async function loadAll(circle?: string) {
   let members = sb.from("members").select("id, circle_id, family_id, name, user_id");
-  let events = sb.from("events").select("id, circle_id, title, date, start_time, people, rep, kind, driver, driver_other, items, remind, skip, created_by, cm").neq("remind", "{}");
+  let events = sb.from("events").select("id, circle_id, title, date, days, start_time, people, rep, kind, driver, driver_other, items, remind, skip, created_by, cm").neq("remind", "{}");
   let users = sb.from("circle_users").select("circle_id, user_id, family_id, remind_scope");
   if (circle) { members = members.eq("circle_id", circle); events = events.eq("circle_id", circle); users = users.eq("circle_id", circle); }
   const [m, e, u, s] = await Promise.all([members, events, users,
@@ -338,7 +352,7 @@ async function reminders() {
       if (todo.length) extra.push(`porti: ${todo.join(", ")}`);
       const who = e.people.map((id) => nameOf(id)).filter(Boolean);
       const mine = !!me && e.people.includes(me);
-      const when = before(off, !e.start_time) + (e.start_time ? `, alle ${hm}` : "");
+      const when = before(off, !e.start_time) + (e.start_time ? `, alle ${hm}` : "") + (nDays(e) > 1 ? `, ${until(e, parse(dateKey))}` : "");
       tally[await deliver({
         key: `rem:${e.id}:${dateKey}:${hm}:${off}|${u}`, user: u, circle: e.circle_id, kind: "reminder", retryUntil,
         payload: { title: e.title, body: [when, ...(!mine && who.length ? [who.join(", ")] : []), ...extra].join(" · "), tag: `rem-${e.id}-${dateKey}`, url: dayUrl(dateKey, e.id) },

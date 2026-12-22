@@ -184,6 +184,48 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(m2 !== m && await p.textContent('#mon') === m && await p.evaluate(() => !document.querySelector('#grid').style.transform), 'mese: avanti e indietro, e la griglia torna al suo posto');
     check(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'nessuno scroll orizzontale');
   };
+  const multi = async () => {
+    const list = p => p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list), ev = async (p, t) => (await list(p)).find(e => e.title === t);
+    const short = n => { const [y, m, d] = day(n).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+    // 3 giorni: creazione, barra, data di inizio che trascina quella di fine, date sbagliate
+    const p = await demo([E('a', 0, '10:00', '11:00', { title: 'Corto' })]);
+    await p.click('#addEv'); check(await p.inputValue('#eTo') === day(0) && !(await p.isVisible('#eSpan')), 'nuovo evento: dura un giorno solo');
+    await p.fill('#eTitle', 'Vacanza'); await p.fill('#eTo', day(3)); await p.fill('#eDate', day(1)); check(await p.inputValue('#eTo') === day(4), 'cambiando l’inizio la durata resta uguale');
+    await p.fill('#eTo', day(0)); await p.click('#eSave'); check(await p.locator('#evD[open]').count() === 1 && /viene prima/.test(await p.textContent('#toast')), 'fine prima dell’inizio: non salva e lo spiega');
+    await p.fill('#eTo', day(4)); await p.fill('#eStart', '18:00'); await p.fill('#eEnd', '12:00');
+    check(await p.textContent('#eSpan') === `Dura 4 giorni, da ${short(1)} alle 18:00 a ${short(4)} alle 12:00.`, 'riepilogo della durata');
+    await p.selectOption('#eRep', 'w'); await p.fill('#eTo', day(9)); await p.click('#eSave'); check(/al massimo 7 giorni/.test(await p.textContent('#toast')), 'ogni settimana: al massimo 7 giorni');
+    await p.selectOption('#eRep', ''); await p.fill('#eTo', day(4)); await p.click('#eSave');
+    const v = await ev(p, 'Vacanza'); check(v?.days === 4 && v.date === day(1), 'evento di 4 giorni salvato');
+    await p.click('#today'); const col = k => p.locator(`.tg-bars .tg-allc[data-pick="${k}"]`).boundingBox(), bar = () => p.locator('.multi').boundingBox();
+    let b = await bar(), c1 = await col(day(1)), c2 = await col(day(2));
+    check(await p.locator('.multi').count() === 1 && b.x >= c1.x && Math.abs(b.x + b.width - c2.x - c2.width) < 3 && await p.locator('.tg-ev').count() === 1, '3 giorni: una barra sola che copre i suoi giorni, fuori dalla griglia oraria');
+    await p.click('#next'); check(await p.locator('.multi.cl').count() === 1 && await p.locator('.multi.cr').count() === 0, 'la barra prosegue nei giorni dopo e lì finisce'); await p.click('#today');
+    // Trascinamento prendendola dal secondo giorno: durata e orari non cambiano
+    b = await bar(); await p.mouse.move(c2.x + 20, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(330);
+    const g = await p.locator(`.tg-col[data-col="${day(0)}"]`).boundingBox(); await p.mouse.move(g.x + 20, g.y + 150, { steps: 6 }); await p.mouse.up();
+    let w = await ev(p, 'Vacanza'); check(w.date === day(-1) && w.days === 4 && w.start === '18:00' && w.end === '12:00', 'trascinata dal secondo giorno: si sposta di 2 giorni senza cambiare durata');
+    await p.locator('#toast button').click(); w = await ev(p, 'Vacanza'); check(w.date === day(1), 'spostamento annullato');
+    // Mese: toccando la barra si sceglie il giorno sotto il dito
+    await p.click('#viewSeg [data-v="month"]'); const k = await p.evaluate(ks => ks.find(k => document.querySelector(`#grid [data-d="${k}"]`)), [day(3), day(2)]);
+    const at = await p.locator(`#grid .day[data-d="${k}"]`).boundingBox(), y = await p.evaluate(x => { for (let y = 0; y < 2000; y += 3) if (document.elementFromPoint(x[0], y)?.closest('.multi') && y > x[1] && y < x[2]) return y; }, [at.x + at.width / 2, at.y, at.y + at.height]);
+    await p.mouse.click(at.x + at.width / 2, y); check(await p.evaluate(() => document.querySelector('.day.sel')?.dataset.d) === k, 'mese: toccando la barra si apre il giorno toccato');
+    check(/giorno [23] di 4/.test(await p.textContent('#dayList')), 'lista del giorno: a che giorno siamo');
+    check(await p.locator('#agenda li[data-e]', { hasText: 'Vacanza' }).count() === 1, 'prossimi 14 giorni: compare una volta sola');
+    await p.click('#dayList li[data-e]'); await p.fill('#eNotes', 'x'); await p.click('#eSave'); check(await p.evaluate(() => document.querySelector('.day.sel')?.dataset.d) === k, 'dopo una modifica si resta sul giorno aperto');
+    // Che si ripete: si salta dalla barra, anche aprendola da un giorno in mezzo
+    const r = await demo([E('r', -8, '', '', { title: 'Turno lungo', rep: 'w', days: 3 }), E('c', 0, '10:00', '11:00', { title: 'Cena' })]);
+    check(await r.locator('.multi.cl').count() === 1, 'che si ripete: compare dal secondo giorno'); await r.click('#dayList li[data-e=r]'); await r.click('#eDel');
+    check(/quella che inizia/.test(await r.textContent('#dlOne')), 'la scelta dice quale volta si salta'); await r.click('#dlOne'); check((await ev(r, 'Turno lungo')).skip.join() === day(-1) && await r.locator('.multi').count() === 0, 'saltata tutta quella volta, dal suo primo giorno');
+    // Conflitti: conta solo la partenza
+    const q = await demo([E('v', 0, '18:00', '12:00', { title: 'Viaggio', days: 3 }), E('x', 0, '17:30', '18:30', { title: 'Riunione' }), E('y', 1, '20:00', '22:00', { title: 'Cena' })]);
+    check(await q.locator('.tg-ev[data-e=x] .warnmark').count() === 1 && await q.locator('.tg-ev[data-e=y] .warnmark').count() === 0, 'stesso orario: solo se un impegno cade alla partenza');
+    // Server: durata inviata e riletta
+    const id = '77777777-7777-4777-8777-777777777777', db = mkDb();
+    db.events = [{ id, circle_id: C, title: 'Vero', date: day(-1), start_time: null, end_time: null, people: [P2], rep: '', kind: '', notes: '', cm: '', color: '', driver: null, driver_other: false, items: [], remind: [], skip: [], days: 3 }];
+    const s = await real(db); await s.goto(url); await ready(s); check(/giorno 2 di 3/.test(await s.textContent('#dayList')), 'durata letta dal server');
+    await s.click('#dayList li[data-e]'); await s.fill('#eTo', day(3)); await s.click('#eSave'); await s.waitForTimeout(300); check(db.events[0].days === 5, 'durata inviata al server');
+  };
   const midnight = async () => {
     const p = await real(); await p.clock.install({ time: new Date('2026-12-22T22:00:00+01:00') });
     await p.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, session(Math.floor(new Date('2026-12-30') / 1000))]);
@@ -219,7 +261,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(await screen(p) === 'appview', 'accesso scaduto e niente rete: il calendario resta visibile');
     st.offline = false; await p.evaluate(() => { window.__rete = true; dispatchEvent(new Event('online')); }); await ready(p); check(await screen(p) === 'appview', 'tornata la rete: si aggiorna senza chiedere di accedere');
   };
-  await Promise.all([drag(), layout(), ui(), remove(), notify(), swipe(), midnight(), offline(), typing(), expired()]);
+  await Promise.all([drag(), layout(), ui(), remove(), notify(), swipe(), multi(), midnight(), offline(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

@@ -89,6 +89,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const pill = page.locator('#grid .pill[data-e]', { hasText: 'Bollo' }).first();
     const from = await pill.evaluate(e => e.closest('[data-d]').dataset.d);
     const toKey = await page.evaluate(k => { const [y, m, d] = k.split('-').map(Number); const at = n => { const x = new Date(y, m - 1, d + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }; return document.querySelector(`#grid .day[data-d="${at(1)}"]`) ? at(1) : at(-1); }, from);
+    await page.locator(`#grid .day[data-d="${toKey}"]`).evaluate(e => e.scrollIntoView({ block: 'center' }));
     const pb = await pill.boundingBox();
     await page.mouse.move(pb.x + 15, pb.y + 5); await page.mouse.down(); await page.waitForTimeout(350);
     const tb = await page.locator(`#grid .day[data-d="${toKey}"]`).boundingBox();

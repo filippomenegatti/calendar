@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0 (2026-12-22)
+
+- Eventi di più giorni: con «Fino al» un evento può durare fino a un anno. Nel calendario è una barra unica sopra i giorni, in Mese, Settimana e 3 giorni; l'ora di fine vale per l'ultimo giorno.
+- Si spostano tenendo premuta la barra, mantenendo la durata, e possono ripetersi (fino a 7 giorni ogni settimana, 28 ogni mese).
+- Nei prossimi 14 giorni compaiono una volta sola. I promemoria contano dal primo giorno; il riepilogo di domani li segnala quando iniziano e quando finiscono, non tutti i giorni in mezzo.
+- Dopo aver modificato un evento che si ripete, il calendario resta sulla data aperta invece di tornare all'inizio della serie.
+
 ## 0.17.0 (2026-12-22)
 
 - Su telefono e tablet si cambia periodo scorrendo di lato sul calendario: verso sinistra si va avanti, verso destra si torna indietro. Vale per Mese, Settimana e 3 giorni.
