@@ -63,8 +63,8 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     await page.click('#shBtn');
     await page.selectOption('#shWho', { label: 'Marco' });
     await page.locator('#shPal label', { hasText: 'Notte' }).click();
-    const dKey = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
-    if (!(await page.locator(`#shGrid [data-sd="${dKey}"]`).count())) await page.click('#shNext');
+    // Fra 3 giorni, o 3 giorni fa se cade nel mese dopo: così resta nel mese mostrato, qualunque giorno sia oggi
+    const dKey = await page.evaluate(() => { const d = new Date(), m = d.getMonth(); d.setDate(d.getDate() + 3); if (d.getMonth() !== m) d.setDate(d.getDate() - 6); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
     await page.click(`#shGrid [data-sd="${dKey}"]`);
     const sh = await page.evaluate(k => JSON.parse(localStorage.getItem('fc-demo-data')).SH.list.find(x => x.member_id === 'p3' && x.date === k), dKey);
     check(sh && sh.type_id === 't3', 'turno salvato');
@@ -84,6 +84,8 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const after = await page.locator('#agenda li').count();
     check(after < before, 'filtro persone nasconde gli eventi');
 
+    // "Bollo auto" è fra 12 giorni: a fine mese può stare solo nella griglia del mese dopo
+    if (!(await page.locator('#grid .pill[data-e]', { hasText: 'Bollo' }).count())) await page.click('#next');
     // Tieni premuto e trascina: sposta "Bollo auto" (si ripete: conferma) al giorno dopo (o a quello prima, se è l'ultimo della griglia)
     page.once('dialog', d => d.accept());
     const pill = page.locator('#grid .pill[data-e]', { hasText: 'Bollo' }).first();

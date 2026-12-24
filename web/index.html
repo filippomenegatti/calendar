@@ -504,7 +504,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.19.0';
+const APP_V='v0.19.1';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -1272,6 +1272,16 @@ function loadLib(){return new Promise((ok,ko)=>{if(window.supabase)return ok();c
 let loadT=null,channel=null;
 function scheduleLoad(ms=400){clearTimeout(loadT);loadT=setTimeout(()=>load().catch(e=>{console.warn(e);netStatus();
   if(['gate','onb','appview'].every(i=>$('#'+i).hidden)){screen('gate');$('#gMsg').textContent='Non riesco a collegarmi: riprova quando hai connessione.'}}),ms)}
+// Supabase manda al massimo 1000 righe per volta, senza avvisare: si chiede il resto finché ci sono tutte. Serve un ordine fisso
+async function allRows(q){
+  const data=[];
+  for(;;){
+    const r=await q().range(data.length,data.length+999);
+    if(r.error)return r.error.code==='PGRST103'?{data}:r; // righe cancellate nel frattempo: non ce ne sono altre
+    data.push(...r.data);
+    if(!r.data.length||data.length>=(r.count||0))return {data};
+  }
+}
 async function load(){
   if(!navigator.onLine)throw new Error('offline');
   const {data:{session},error:authErr}=await sb.auth.getSession();
@@ -1290,9 +1300,9 @@ async function load(){
     sb.from('circles').select('alerts').eq('id',CIRCLE).single(),
     sb.from('families').select('id,name,color,sort,created_at').eq('circle_id',CIRCLE).order('sort').order('created_at'),
     sb.from('members').select('id,family_id,name,color,bday,kid,user_id,sort,created_at').eq('circle_id',CIRCLE).order('sort').order('created_at'),
-    sb.from('events').select('*').eq('circle_id',CIRCLE),
+    allRows(()=>sb.from('events').select('*',{count:'exact'}).eq('circle_id',CIRCLE).order('id')),
     sb.from('shift_types').select('id,name,abbr,start_time,end_time,color').eq('circle_id',CIRCLE).order('sort').order('created_at'),
-    sb.from('shifts').select('member_id,date,type_id,start_time,end_time').eq('circle_id',CIRCLE).gte('date',key(off(today,-400)))]);
+    allRows(()=>sb.from('shifts').select('member_id,date,type_id,start_time,end_time',{count:'exact'}).eq('circle_id',CIRCLE).gte('date',key(off(today,-400))).order('date').order('member_id'))]);
   for(const r of [c,f,m,e,st,sh])if(r.error)throw r.error;
   if(wseq!==w0||flushing){scheduleLoad(300);return} // modificato nel frattempo: questi dati sono già vecchi
   SH={types:st.data.map(t=>({id:t.id,name:t.name,abbr:t.abbr,start:(t.start_time||'').slice(0,5),end:(t.end_time||'').slice(0,5),color:t.color})),list:sh.data.map(({start_time:a,end_time:b,...x})=>({...x,start:(a||'').slice(0,5),end:(b||'').slice(0,5)}))};

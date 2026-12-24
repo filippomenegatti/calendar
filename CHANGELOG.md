@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1 (2026-12-24)
+
+- Il calendario carica tutti i turni e gli eventi anche quando sono più di 1000: prima quelli in più potevano sparire senza avviso.
+
 ## 0.19.0 (2026-12-22)
 
 Turni:

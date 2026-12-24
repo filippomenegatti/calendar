@@ -19,6 +19,7 @@ Calendario condiviso per due nuclei familiari. Ogni famiglia ha dei componenti; 
 ## Regole di codice
 - Tutto ciò che arriva dai dati (nomi, titoli, colori, id) va passato a `esc()` prima di finire in una stringa HTML, oppure impostato con `textContent`.
 - Date: usa sempre le funzioni locali `key()` e `parse()`. Mai `toISOString()` né `new Date('YYYY-MM-DD')` (interpretano in UTC e sbagliano giorno).
+- Letture: Supabase manda al massimo 1000 righe per richiesta. Per gli elenchi che crescono usa `allRows()`, con `count: 'exact'` e un ordine fisso.
 - Database: scrivi solo dopo un'azione dell'utente, mai da `render()`. Gli aggiornamenti in tempo reale richiamano `scheduleLoad()`: non aprire altri canali realtime.
 - Notifiche: i testi stanno nella funzione `push`; mantieni lo stesso tono dei messaggi dell'interfaccia. Invia sempre con `deliver()` (registra l'esito e permette i nuovi tentativi), mai con `send()` diretto. La diagnostica in app usa l'azione `diag` della funzione e la funzione SQL `diag_server` (solo service role).
 - Trascinamento degli eventi: `dragStart`/`dragMove`/`dragEnd` in `web/index.html` (pointer events, pressione lunga 450 ms al tocco); le destinazioni sono `.day[data-d]`, `.tg-col[data-col]` e `.tg-allc[data-pick]`.
