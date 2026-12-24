@@ -1,6 +1,6 @@
 // Service worker del Calendario di famiglia: funzionamento offline e notifiche push.
 // Cambia VERSION a ogni rilascio per aggiornare la cache.
-const VERSION = 'v0.19.0';
+const VERSION = 'v0.19.1';
 const CACHE = 'calendario-' + VERSION;
 // Solo '/': Cloudflare reindirizza /index.html, e una risposta reindirizzata non può aprire la pagina offline
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',

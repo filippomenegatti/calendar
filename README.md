@@ -37,6 +37,7 @@ supabase/
   migrations/            Schema del database, permessi (RLS), invio giornaliero (pg_cron)
   functions/push/        Funzione che calcola e invia le notifiche
 tests/smoke.cjs          Test automatico dell'interfaccia (modalità demo)
+tests/regressioni.cjs    Bug già corretti e funzioni che dipendono dal server (finto)
 docs/                    Roadmap e guida di pubblicazione
 ```
 
@@ -51,13 +52,15 @@ node tests/smoke.cjs        # richiede Playwright con Chromium
 node tests/regressioni.cjs  # come sopra, con un server finto
 ```
 
+GitHub li esegue a ogni pull request e a ogni push su `main` (`.github/workflows/test.yml`). Cloudflare però pubblica ogni push su `main` senza aspettarli: per non mettere online un errore, passa da una pull request e uniscila quando i test sono verdi.
+
 Per provarla in locale servi la cartella `web/` con un server qualsiasi (es. `npx serve web`) e apri `http://localhost:3000/?demo`.
 
 Le modifiche al database vanno in un nuovo file in `supabase/migrations/`; quelle alla funzione in `supabase/functions/push/`.
 
 ## Versioni
 
-Le versioni si pubblicano aggiornando `CHANGELOG.md`: a ogni push su `main` il workflow `.github/workflows/release.yml` legge l'ultima versione (`## x.y.z`) e, se il tag `vx.y.z` non esiste, crea tag e Release con le note di quella sezione. Ricorda di aggiornare anche `VERSION` in `web/sw.js` e `APP_V` in `web/index.html`.
+Le versioni si pubblicano aggiornando `CHANGELOG.md`: a ogni push su `main` il workflow `.github/workflows/release.yml` esegue i test, legge l'ultima versione (`## x.y.z`) e, se il tag `vx.y.z` non esiste, crea tag e Release con le note di quella sezione. Ricorda di aggiornare anche `VERSION` in `web/sw.js` e `APP_V` in `web/index.html`.
 
 ## Pubblicazione
 
