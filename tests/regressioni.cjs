@@ -19,7 +19,7 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(b);
 });
 const LIB = /https:\/\/cdn\.jsdelivr\.net[^']+/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))[0];
-const lib = execFileSync('curl', ['-sf', LIB]);
+const lib = execFileSync('curl', ['-sf', '--retry', '3', LIB]);
 const U = '11111111-1111-4111-8111-111111111111', C = '22222222-2222-4222-8222-222222222222', F = '33333333-3333-4333-8333-333333333333';
 const P1 = '44444444-4444-4444-8444-444444444441', P2 = '44444444-4444-4444-8444-444444444442';
 const mkDb = () => ({
@@ -43,8 +43,9 @@ async function mock(ctx, db, st = {}) {
       // Come Supabase: al massimo 1000 righe per richiesta, il totale solo se lo si chiede, e senza ordine le pagine non sono affidabili
       const from = +u.searchParams.get('offset') || 0, tot = d.length;
       if (from && !u.searchParams.has('order')) check(false, t + ': pagine chieste senza un ordine');
-      d = d.slice(from, from + Math.min(1000, +u.searchParams.get('limit') || 1000));
-      const count = /count=exact/.test(q.headers().prefer || '') ? tot : '*';
+      d = d.slice(from, from + Math.min(st.max || 1000, +u.searchParams.get('limit') || 1000));
+      const count = /count=exact/.test(q.headers().prefer || '') && !st.noCount ? tot : '*';
+      if (st.hold && t === 'events') { const w = st.hold; st.hold = null; await w; } // risposta lenta, con i dati di quando è stata chiesta
       return r.fulfill({ status: 200, headers: { ...h, 'access-control-expose-headers': 'Content-Range', 'content-range': `${d.length ? `${from}-${from + d.length - 1}` : '*'}/${count}` }, json: d });
     }
     if (st.reject) return r.fulfill({ status: 400, headers: h, json: { code: '23514', message: 'violates check constraint' } });
@@ -140,9 +141,9 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     const by = '99999999-9999-4999-8999-999999999999', id = '55555555-5555-4555-8555-555555555555', db = mkDb();
     db.events = [{ id, circle_id: C, title: 'Vero', date: day(0), start_time: null, end_time: null, people: [P2], rep: 'w', kind: '', notes: 'n', cm: '', color: '', driver: null, driver_other: false, items: [], remind: [60], skip: [], created_by: by }];
     const q = await real(db); await q.goto(url); await ready(q);
-    await q.click('#dayList li[data-e]'); await q.click('#eDel'); await q.click('#dlOne'); await q.waitForTimeout(300); check(db.events[0].skip.join() === day(0), 'giorno saltato inviato al server');
-    await q.locator('#toast button').click(); await q.click('#dayList li[data-e]'); await q.click('#eDel'); await q.click('#dlAll'); await q.waitForTimeout(300); check(db.events.length === 0, 'eliminazione inviata al server');
-    await q.locator('#toast button').click(); await q.waitForTimeout(300); check(db.events.length === 1 && db.events[0].created_by === by && db.events[0].remind[0] === 60, 'annullata: torna sul server con lo stesso autore e gli stessi avvisi');
+    await q.click('#dayList li[data-e]'); await q.click('#eDel'); await q.click('#dlOne'); check(await until(() => db.events[0].skip.join() === day(0)), 'giorno saltato inviato al server');
+    await q.locator('#toast button').click(); await q.click('#dayList li[data-e]'); await q.click('#eDel'); await q.click('#dlAll'); check(await until(() => db.events.length === 0), 'eliminazione inviata al server');
+    await q.locator('#toast button').click(); check(await until(() => db.events.length === 1 && db.events[0].created_by === by && db.events[0].remind[0] === 60), 'annullata: torna sul server con lo stesso autore e gli stessi avvisi');
   };
   const notify = async () => {
     const id = '66666666-6666-4666-8666-666666666666', db = mkDb();
@@ -233,7 +234,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     const id = '77777777-7777-4777-8777-777777777777', db = mkDb();
     db.events = [{ id, circle_id: C, title: 'Vero', date: day(-1), start_time: null, end_time: null, people: [P2], rep: '', kind: '', notes: '', cm: '', color: '', driver: null, driver_other: false, items: [], remind: [], skip: [], days: 3 }];
     const s = await real(db); await s.goto(url); await ready(s); check(/giorno 2 di 3/.test(await s.textContent('#dayList')), 'durata letta dal server');
-    await s.click('#dayList li[data-e]'); await s.fill('#eTo', day(3)); await s.click('#eSave'); await s.waitForTimeout(300); check(db.events[0].days === 5, 'durata inviata al server');
+    await s.click('#dayList li[data-e]'); await s.fill('#eTo', day(3)); await s.click('#eSave'); check(await until(() => db.events[0].days === 5), 'durata inviata al server');
   };
   // Eventi demo con turni: p1 e p2 adulti
   const shifts = async () => {
@@ -265,8 +266,8 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     db.shifts = [{ member_id: P2, date: day(0), type_id: TY, start_time: '07:00:00', end_time: '15:00:00' }];
     const q = await real(db); const sent = []; q.on('request', r => { if (r.method() === 'POST' && /\/shifts/.test(r.url())) sent.push(JSON.parse(r.postData())); });
     await q.goto(url); await ready(q); check(/07:00–15:00/.test(await q.textContent('#dayList')), 'orario letto dal server');
-    await q.click('#dayList .shrow'); await q.fill('#shFrom', '08:00'); await q.fill('#shTo', '16:00'); await q.click(`#shGrid [data-sd="${day(0)}"]:not(.out)`); await q.waitForTimeout(300);
-    check(sent[0]?.start_time === '08:00' && sent[0]?.end_time === '16:00', 'orario inviato al server');
+    await q.click('#dayList .shrow'); await q.fill('#shFrom', '08:00'); await q.fill('#shTo', '16:00'); await q.click(`#shGrid [data-sd="${day(0)}"]:not(.out)`);
+    check(await until(() => sent[0]?.start_time === '08:00' && sent[0]?.end_time === '16:00'), 'orario inviato al server');
   };
   const ending = async () => {
     const p = await demo([E('w', -14, '15:00', '16:00', { rep: 'w', title: 'Corso' })]), n = () => p.locator('.tg-ev[data-e=w]').count();
@@ -302,14 +303,22 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     await p.click('#setBtn'); check(await p.locator('#alerts input:disabled').count() === 7 && /solo chi/.test(await p.textContent('#alertsHint')), 'avvisi dei compleanni bloccati per chi non è amministratore');
   };
   const many = async () => {
-    const db = mkDb(), T = '55555555-5555-4555-8555-555555555555', p = await real(db);
+    const db = mkDb(), st = {}, T = '55555555-5555-4555-8555-555555555555', p = await real(db, st);
     db.shift_types = [{ id: T, name: 'Mattina', abbr: 'M' }];
     for (let i = -399; i <= 350; i++) for (const m of [P1, P2]) db.shifts.push({ member_id: m, date: day(i), type_id: T });
     for (let i = 0; i < 2300; i++) db.events.push({ id: `66666666-6666-4666-8666-${String(i).padStart(12, '0')}`, circle_id: C, title: i === 2299 ? 'Ultimo evento' : 'Evento ' + i, date: day(i === 2299 ? 0 : -500 - i % 300), people: [P1], rep: '', kind: '' });
     await p.goto(url); await ready(p);
-    const n = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('fc-cache')); return [c.SH.list.length, new Set(c.EV.list.map(e => e.id)).size, c.EV.list.length]; });
-    check(n.join() === '1500,2300,2300', `più di 1000 turni ed eventi: ci sono tutti, una volta sola (${n})`);
+    const n = () => p.evaluate(() => { const c = JSON.parse(localStorage.getItem('fc-cache')); return [c.SH.list.length, new Set(c.EV.list.map(e => e.id)).size, c.EV.list.length].join(); });
+    check(await n() === '1500,2300,2300', `più di 1000 turni ed eventi: ci sono tutti, una volta sola (${await n()})`);
     check(await p.locator('#dayList li:has-text("Ultimo evento")').count() === 1, 'l’evento oltre la millesima riga si vede nel giorno');
+    Object.assign(st, { noCount: true, max: 700 }); await p.evaluate(() => localStorage.removeItem('fc-cache')); await p.reload(); await ready(p);
+    check(await n() === '1500,2300,2300', `anche se il server non dice il totale e manda meno righe per volta (${await n()})`);
+    // Due caricamenti sovrapposti: il più vecchio, arrivato per ultimo, non rimette i dati vecchi
+    const db2 = mkDb(), s2 = {}, q = await real(db2, s2), load = () => q.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const E = title => [{ id: T, circle_id: C, title, date: day(0), people: [P1], rep: '', kind: '' }]; db2.events = E('Titolo vecchio');
+    await q.goto(url); await ready(q); let free; s2.hold = new Promise(ok => { free = ok; }); await load(); await until(() => !s2.hold);
+    db2.events = E('Titolo nuovo'); await load(); await q.waitForSelector('#dayList li:has-text("Titolo nuovo")'); free(); await q.waitForTimeout(500);
+    check(await q.locator('#dayList li:has-text("Titolo nuovo")').count() === 1, 'un caricamento lento non copre quello più recente');
   };
   const typing = async () => {
     const db = mkDb(), p = await real(db); await p.goto(url); await ready(p);

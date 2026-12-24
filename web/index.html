@@ -1279,11 +1279,13 @@ async function allRows(q){
     const r=await q().range(data.length,data.length+999);
     if(r.error)return r.error.code==='PGRST103'?{data}:r; // righe cancellate nel frattempo: non ce ne sono altre
     data.push(...r.data);
-    if(!r.data.length||data.length>=(r.count||0))return {data};
+    if(!r.data.length||(r.count!=null&&data.length>=r.count))return {data}; // se il totale manca, fino alla pagina vuota
   }
 }
+let loadN=0,shown=0;
 async function load(){
   if(!navigator.onLine)throw new Error('offline');
+  const n=++loadN;
   const {data:{session},error:authErr}=await sb.auth.getSession();
   // accesso scaduto e niente rete per rinnovarlo: si resta sulla copia salvata, non è un'uscita
   if(!session&&authErr?.name==='AuthRetryableFetchError')throw authErr;
@@ -1305,6 +1307,8 @@ async function load(){
     allRows(()=>sb.from('shifts').select('member_id,date,type_id,start_time,end_time',{count:'exact'}).eq('circle_id',CIRCLE).gte('date',key(off(today,-400))).order('date').order('member_id'))]);
   for(const r of [c,f,m,e,st,sh])if(r.error)throw r.error;
   if(wseq!==w0||flushing){scheduleLoad(300);return} // modificato nel frattempo: questi dati sono già vecchi
+  if(n<shown)return; // un caricamento partito dopo è già arrivato
+  shown=n;
   SH={types:st.data.map(t=>({id:t.id,name:t.name,abbr:t.abbr,start:(t.start_time||'').slice(0,5),end:(t.end_time||'').slice(0,5),color:t.color})),list:sh.data.map(({start_time:a,end_time:b,...x})=>({...x,start:(a||'').slice(0,5),end:(b||'').slice(0,5)}))};
   FAM={settings:{alerts:c.data.alerts||[30,15,7,1]},families:f.data.map(x=>({id:x.id,name:x.name,color:x.color,members:m.data.filter(p=>p.family_id===x.id).map(p=>({id:p.id,name:p.name,color:p.color,bday:p.bday||'',kid:p.kid,user_id:p.user_id}))}))};
   EV={list:e.data.map(r=>({id:r.id,title:r.title,date:r.date,start:r.start_time||'',end:r.end_time||'',people:r.people||[],rep:r.rep,kind:r.kind,notes:r.notes,cm:r.cm,color:r.color,driver:r.driver_other?'other':(r.driver||''),items:r.items||[],remind:r.remind||[],skip:r.skip||[],days:r.days||1,until:r.rep_until||'',by:r.created_by||''}))};
