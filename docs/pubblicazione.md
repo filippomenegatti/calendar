@@ -17,9 +17,16 @@ Da quel momento ogni push su `main` ripubblica l'app.
 
 Dashboard del progetto `calendario-famiglia` → **Authentication**:
 
-1. **Sign In / Providers → Email**: disattiva **Confirm email**.
-   Il servizio email incluso in Supabase manda mail solo agli indirizzi del team del progetto, quindi la conferma non arriverebbe ai familiari. Gli accessi restano protetti dai codici invito.
-2. **URL Configuration → Site URL**: inserisci l'indirizzo di Cloudflare Pages.
+1. **URL Configuration → Site URL**: inserisci l'indirizzo dell'app (`https://calendar.<tuo-sottodominio>.workers.dev`). È lì che portano i link nelle mail.
+2. **Emails → SMTP Settings**: collega un servizio email ([guida di Supabase](https://supabase.com/docs/guides/auth/auth-smtp)). Quello incluso scrive solo agli indirizzi del team del progetto, quindi ai familiari non arriverebbero né la conferma dell'indirizzo né il link per cambiare password. La password del servizio va solo nella dashboard, mai in questa repository.
+3. **Sign In / Providers → Email → Confirm email**: con il servizio email collegato lascialo **attivo**.
+4. Quando tutti i familiari hanno un account, disattiva **Allow new users to sign up** nella stessa pagina.
+
+Senza servizio email i familiari possono registrarsi solo con **Confirm email** disattivato, ma ha due conseguenze: «Password dimenticata?» non funziona, e chiunque può creare un account con l'indirizzo di un'altra persona. I calendari restano comunque protetti dai codici invito.
+
+### Aggiornare il server
+
+Il push su `main` pubblica solo il sito. Le modifiche in `supabase/` vanno applicate a parte: prima le nuove migrazioni, poi la funzione `push` (con tutti i file della sua cartella).
 
 ## 3. Primo utilizzo
 
