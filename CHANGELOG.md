@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.2 (2026-12-25)
+
+- Famiglie: sui telefoni più stretti la scelta «Per persona / Per famiglia» non esce più dalla finestra.
+
 ## 0.20.1 (2026-12-25)
 
 - iPhone: i campi con date e orari non escono più dalla loro colonna e non si sovrappongono (turni, eventi, compleanni).

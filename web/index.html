@@ -63,8 +63,9 @@ h1 small{display:block;font:600 12px/1.3 Inter,sans-serif;letter-spacing:.22em;t
 .chip.famname{background:transparent;border-color:transparent;color:var(--mute);padding-left:4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .chip.famname i{border-radius:5px}
 .mode{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600}
-.seg{display:inline-flex;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:3px}
+.seg{display:inline-flex;max-width:100%;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:3px}
 .seg button{white-space:nowrap;border:0;background:transparent;color:var(--mute);min-height:38px;padding:0 12px;border-radius:9px;font-weight:600}
+dialog .seg button{white-space:normal;line-height:1.2}
 .seg button[aria-pressed=true]{background:var(--band);color:var(--onband)}
 main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:28px;max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 48px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--rule);border-right:0;border-bottom:0;border-radius:18px;overflow:hidden}
@@ -515,7 +516,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.20.1';
+const APP_V='v0.20.2';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];

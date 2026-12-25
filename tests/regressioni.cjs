@@ -285,6 +285,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
       const p = await demo([], { members: [{ id: 'p1', name: 'Uno', color: '#3b6cff', bday: '1990-05-01' }], sh: { types: [{ id: 't1', name: 'Mattina', abbr: 'M', start: '06:00', end: '14:00', color: '#f2a900' }], list: [] } });
       await p.route(u => u.origin === new URL(url).origin && u.pathname === '/', async r => { const a = await r.fetch(), b = await a.text(); check(b.includes('@supports (-webkit-touch-callout:none)'), 'regole per iPhone presenti'); await r.fulfill({ response: a, body: b.replace('(-webkit-touch-callout:none)', '(display:grid)') }); });
       await p.setViewportSize({ width, height: 800 }); await p.reload();
+      if (width === 320) await p.addStyleTag({ content: '*{letter-spacing:.12em}' }); // caratteri più larghi del solito: il risultato non deve dipendere dal font installato
       const fits = async (where, n) => {
         const bad = await p.evaluate(() => {
           const all = [...document.querySelectorAll('dialog[open] input:is([type=date],[type=time])')].filter(i => i.offsetParent);
