@@ -278,6 +278,30 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     await q.click('#dayList .shrow'); await q.fill('#shFrom', '08:00'); await q.fill('#shTo', '16:00'); await q.click(`#shGrid [data-sd="${day(0)}"]:not(.out)`);
     check(await until(() => sent[0]?.start_time === '08:00' && sent[0]?.end_time === '16:00'), 'orario inviato al server');
   };
+  // Chromium non ha i campi data e ora di iOS: attiva le regole per iPhone e imita quella di Safari
+  // (WebKit, RenderThemeIOS.mm, adjustInputElementButtonStyle), che vale solo per i campi con l'aspetto di sistema
+  const iphone = async () => {
+    for (const width of [390, 320]) {
+      const p = await demo([], { members: [{ id: 'p1', name: 'Uno', color: '#3b6cff', bday: '1990-05-01' }], sh: { types: [{ id: 't1', name: 'Mattina', abbr: 'M', start: '06:00', end: '14:00', color: '#f2a900' }], list: [] } });
+      await p.route(u => u.origin === new URL(url).origin && u.pathname === '/', async r => { const a = await r.fetch(), b = await a.text(); check(b.includes('@supports (-webkit-touch-callout:none)'), 'regole per iPhone presenti'); await r.fulfill({ response: a, body: b.replace('(-webkit-touch-callout:none)', '(display:grid)') }); });
+      await p.setViewportSize({ width, height: 800 }); await p.reload();
+      const fits = async (where, n) => {
+        const bad = await p.evaluate(() => {
+          const all = [...document.querySelectorAll('dialog[open] input:is([type=date],[type=time])')].filter(i => i.offsetParent);
+          for (const i of all) if (getComputedStyle(i).appearance !== 'none') Object.assign(i.style, { boxSizing: 'content-box', padding: '0 .5em', minWidth: i.type === 'date' ? '100px' : '50px' });
+          const box = all.map(i => [i, i.getBoundingClientRect()]), dlg = document.querySelector('dialog[open] .dlg');
+          const out = box.filter(([i, b]) => { const c = i.parentElement.getBoundingClientRect(); return b.right > c.right + .5 || b.left < c.left - .5; }).length;
+          const over = box.filter(([, a], k) => box.some(([, b], j) => j > k && a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5)).length;
+          return { n: all.length, out, over, wide: dlg.scrollWidth > dlg.clientWidth };
+        });
+        check(bad.n === n && !bad.out && !bad.over && !bad.wide, `iPhone ${width}px, ${where}: campi data e ora dentro la loro colonna ${JSON.stringify(bad)}`);
+      };
+      await p.click('#shBtn'); if (!await p.locator('#shTypesBox[open]').count()) await p.click('#shTypesBox summary'); await fits('turni', 4); await p.click('#shClose');
+      await p.click('#addEv'); await p.selectOption('#eRep', 'w'); await fits('evento', 5); await p.click('#eCancel');
+      await p.click('#setBtn'); await p.evaluate(() => document.querySelectorAll('dialog[open] details').forEach(d => { d.open = true; })); await fits('compleanno', 1);
+      await p.context().close();
+    }
+  };
   const ending = async () => {
     const p = await demo([E('w', -14, '15:00', '16:00', { rep: 'w', title: 'Corso' })]), n = () => p.locator('.tg-ev[data-e=w]').count();
     const ev = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list[0]), week = async k => { for (let i = 0; i < 7; i++) { await p.click(k > 0 ? '#next' : '#prev'); if (await n()) return true; } return false; };
@@ -383,7 +407,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(yes.every(x => rx.test(x)) && !no.some(x => rx.test(x)), 'servizi push ammessi: solo quelli dei browser');
   };
   endpoints();
-  await Promise.all([password(), csp(), drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), ending(), midnight(), offline(), many(), typing(), expired()]);
+  await Promise.all([password(), csp(), drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), iphone(), ending(), midnight(), offline(), many(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

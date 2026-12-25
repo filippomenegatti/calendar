@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1 (2026-12-25)
+
+- iPhone: i campi con date e orari non escono più dalla loro colonna e non si sovrappongono (turni, eventi, compleanni).
+
 ## 0.20.0 (2026-12-25)
 
 - «Password dimenticata?» nella schermata di accesso: arriva una mail con il link per sceglierne una nuova. Serve un servizio email collegato a Supabase (vedi `docs/pubblicazione.md`); finché manca, l'app lo dice.
