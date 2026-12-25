@@ -65,3 +65,6 @@ Le versioni si pubblicano aggiornando `CHANGELOG.md`: a ogni push su `main` il w
 ## Pubblicazione
 
 Vedi [docs/pubblicazione.md](docs/pubblicazione.md).
+
+## Licenza
+[MIT](LICENSE)
