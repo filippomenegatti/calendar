@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 (2026-12-25)
+
+- «Password dimenticata?» nella schermata di accesso: arriva una mail con il link per sceglierne una nuova. Serve un servizio email collegato a Supabase (vedi `docs/pubblicazione.md`); finché manca, l'app lo dice.
+- Le notifiche partono solo verso i servizi push dei browser (Google, Mozilla, Apple, Microsoft), non verso indirizzi qualsiasi.
+- Il sito dichiara al browser da dove può caricare codice e con chi può scambiare dati (Content-Security-Policy).
+
 ## 0.19.1 (2026-12-24)
 
 - Il calendario carica tutti i turni e gli eventi anche quando sono più di 1000: prima quelli in più potevano sparire senza avviso.

@@ -9,6 +9,7 @@
 // quelle non consegnate vengono ritentate dal giro dei promemoria finché sono ancora utili.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
+import { PUSH_ENDPOINT } from "./endpoint.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -45,6 +46,7 @@ async function send(subs: Sub[], payload: Record<string, unknown>): Promise<Outc
   webpush.setVapidDetails("mailto:calendario@example.com", publicKey, privateKey);
   const errs: string[] = [];
   for (const s of subs) {
+    if (!PUSH_ENDPOINT.test(s.endpoint)) { out.failed++; errs.push("indirizzo di un servizio non riconosciuto"); continue; }
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 86400, urgency: "high" });
       out.delivered++;

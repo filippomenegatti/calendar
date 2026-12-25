@@ -331,6 +331,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
     <label class="f">Email<input type="email" id="gEmail" autocomplete="email" required></label>
     <label class="f">Password<span class="pw"><input type="password" id="gPass" autocomplete="current-password" minlength="6" required><button type="button" id="gShow" aria-pressed="false" aria-label="Mostra la password">Mostra</button></span><span class="hint" id="gPassHint" hidden>Almeno 6 caratteri.</span></label>
     <button class="btn" id="gGo">Accedi</button>
+    <button type="button" class="link" id="gForgot">Password dimenticata?</button>
     <p class="msg" id="gMsg" role="status"></p>
     <hr>
     <button type="button" class="link" id="gDemo">Prova la demo senza account</button>
@@ -437,6 +438,14 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
   <p class="hint">Se lo salti solo questa volta, le altre restano e per quel giorno non arrivano promemoria.</p>
 </div></dialog>
 
+<dialog id="pwD"><form class="dlg" id="pwForm">
+  <div class="dhead"><h2>Scegli la nuova password</h2><button type="button" class="x sm" id="pwX" aria-label="Chiudi">×</button></div>
+  <input type="email" id="pwUser" autocomplete="username" hidden>
+  <label class="f">Nuova password<input type="password" id="pwNew" autocomplete="new-password" minlength="6" required><span class="hint">Almeno 6 caratteri.</span></label>
+  <p class="msg" id="pwMsg" role="status"></p>
+  <button class="btn" id="pwGo">Salva la password</button>
+</form></dialog>
+
 <dialog id="okD"><div class="dlg okd"><div class="big" aria-hidden="true">✓</div><h2 id="okT">Account creato!</h2><p id="okP"></p><button class="btn" id="okGo" style="align-self:stretch">Continua</button></div></dialog>
 
 <dialog id="shD"><div class="dlg">
@@ -504,7 +513,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.19.1';
+const APP_V='v0.20.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -1238,6 +1247,9 @@ $('#ics').onclick=()=>{const a=document.createElement('a');a.href=URL.createObje
 function screen(name){for(const id of ['gate','onb','appview'])$('#'+id).hidden=id!==name;$('#demoNote').hidden=!DEMO;if(name==='appview')showTarget()}
 const qs=new URLSearchParams(location.search);
 if(qs.get('invito')){try{sessionStorage.setItem('fc-invito',qs.get('invito'))}catch{}history.replaceState(null,'',location.pathname)}
+// Ritorno dal link «password dimenticata»: Supabase aggiunge l'esito dopo il #
+const backHash=new URLSearchParams(location.hash.slice(1)),linkDead=backHash.has('error_code');let recovering=backHash.get('type')==='recovery';
+if(linkDead)history.replaceState(null,'',location.pathname); // così un link scaduto non chiude un accesso ancora valido
 const pendingCode=()=>{try{return sessionStorage.getItem('fc-invito')||''}catch{return ''}};
 
 /* ---------- apertura da una notifica: va al giorno giusto ed evidenzia l'evento ---------- */
@@ -1324,13 +1336,16 @@ async function load(){
   pushHeal();
 }
 async function boot(){
-  if(pendingCode()&&!qs.has('demo'))loc.set('fc-demo',false); // chi apre un invito vuole il calendario vero
+  if((pendingCode()||recovering||linkDead)&&!qs.has('demo'))loc.set('fc-demo',false); // chi apre un invito o il link della password vuole il calendario vero
   if(qs.has('demo')||loc.get('fc-demo',false)){startDemo();return}
   const cache=loc.get('fc-cache',null);
   if(cache?.FAM){({FAM,EV,CIRCLE}=cache);if(cache.SH)SH=cache.SH;ME={...ME,...cache.ME};screen('appview');render();status('Copia salvata su questo telefono, sto aggiornando…')}
   try{await loadLib()}catch{if(!cache)screen('gate');$('#gMsg').textContent='Sei offline: riapri l’app quando hai connessione.';return}
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){channel=null;screen('gate')}});
+  if(linkDead)$('#gMsg').textContent='Il link della mail è scaduto o già usato: chiedine uno nuovo con «Password dimenticata?».';
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){channel=null;screen('gate')}
+    // l'evento arriva anche alle altre schede aperte: la finestra serve solo in quella aperta dal link
+    if(ev==='PASSWORD_RECOVERY'&&recovering){recovering=false;$('#pwUser').value=s?.user?.email||'';$('#pwMsg').textContent='';$('#pwD').showModal()}});
   scheduleLoad(0);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;rollDay();takeTarget();if(sb&&!DEMO)scheduleLoad(200)});
@@ -1341,12 +1356,13 @@ setInterval(()=>{if(document.visibilityState!=='visible')return;
 
 /* ---------- accesso ---------- */
 let signUp=false;
-function setTab(up){signUp=up;$('#tIn').setAttribute('aria-pressed',!up);$('#tUp').setAttribute('aria-pressed',up);$('#gGo').textContent=up?'Crea account':'Accedi';$('#gPass').autocomplete=up?'new-password':'current-password';$('#gPassHint').hidden=!up;$('#gMsg').textContent=''}
+function setTab(up){signUp=up;$('#tIn').setAttribute('aria-pressed',!up);$('#tUp').setAttribute('aria-pressed',up);$('#gGo').textContent=up?'Crea account':'Accedi';$('#gPass').autocomplete=up?'new-password':'current-password';$('#gPassHint').hidden=!up;$('#gForgot').hidden=up;$('#gMsg').textContent=''}
 $('#gShow').onclick=()=>{const i=$('#gPass'),show=i.type==='password';i.type=show?'text':'password';const b=$('#gShow');b.textContent=show?'Nascondi':'Mostra';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Nascondi la password':'Mostra la password');i.focus()};
 function okPopup(title,text,btn,then){$('#okT').textContent=title;$('#okP').textContent=text;$('#okGo').textContent=btn;$('#okGo').onclick=()=>{$('#okD').close();then&&then()};$('#okD').showModal();$('#okGo').focus()}
 $('#tIn').onclick=()=>setTab(false);$('#tUp').onclick=()=>setTab(true);
+async function gateSb(){if(sb)return true;try{await loadLib();sb=window.supabase.createClient(SB_URL,SB_KEY);return true}catch{$('#gMsg').textContent='Sei offline.';return false}}
 $('#gForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('#gMsg');m.className='msg';m.textContent='Un attimo…';
-  if(!sb){try{await loadLib();sb=window.supabase.createClient(SB_URL,SB_KEY)}catch{m.textContent='Sei offline.';return}}
+  if(!await gateSb())return;
   const email=$('#gEmail').value.trim(),password=$('#gPass').value;
   const {data,error}=signUp?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
   if(error){m.textContent=/invalid login/i.test(error.message)?'Email o password sbagliate.':/already registered/i.test(error.message)?'Questa email ha già un account: usa Accedi.':error.message;return}
@@ -1355,6 +1371,17 @@ $('#gForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('
   if(signUp){okPopup('Account creato!','Benvenuto! Ora entra nel calendario della tua famiglia con il codice invito, oppure creane uno nuovo.','Continua',()=>scheduleLoad(0));return}
   scheduleLoad(0)});
 $('#gDemo').onclick=()=>startDemo();
+$('#gForgot').onclick=async()=>{const m=$('#gMsg'),i=$('#gEmail');m.className='msg';
+  if(!i.value.trim()||!i.checkValidity()){m.textContent='Scrivi qui sopra la tua email, poi tocca di nuovo «Password dimenticata?».';i.focus();return}
+  m.textContent='Un attimo…';if(!await gateSb())return;
+  const {error}=await sb.auth.resetPasswordForEmail(i.value.trim(),{redirectTo:location.origin+'/'});
+  if(error){m.textContent=error.code==='email_address_not_authorized'?'L’app non può ancora mandare mail a questo indirizzo: chiedi a chi gestisce il calendario.':error.status===429?'Troppe richieste: riprova tra un po’.':'Non riesco a mandare la mail: '+error.message;return}
+  m.className='msg ok';m.textContent='Se questa email ha un account, tra poco ricevi un link per scegliere una nuova password. Guarda anche nello spam.'};
+$('#pwX').onclick=()=>$('#pwD').close();
+$('#pwForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('#pwMsg'),b=$('#pwGo');m.textContent='';b.disabled=true;
+  const {error}=await sb.auth.updateUser({password:$('#pwNew').value}).catch(error=>({error}));b.disabled=false;
+  if(error){m.textContent=error.code==='same_password'?'È la password che hai già: scegline una diversa.':error.code==='weak_password'?'Password troppo semplice: scegline una più lunga.':error.name==='AuthSessionMissingError'?'Il link è scaduto: chiedine uno nuovo.':'Non riesco a salvarla: '+error.message;return}
+  $('#pwNew').value='';$('#pwD').close();okPopup('Password cambiata!','Da ora accedi con quella nuova. Se usi l’app installata sul telefono, entra anche lì con la nuova password.','Ho capito')});
 
 /* ---------- prima volta: invito o nuovo calendario ---------- */
 $('#jForm').addEventListener('submit',async ev=>{ev.preventDefault();const {error}=await sb.rpc('join_circle',{p_code:$('#jCode').value});
@@ -1412,7 +1439,7 @@ function devLabel(){const u=navigator.userAgent;
 async function onServer(sub){const {data}=await sb.from('push_subscriptions').select('endpoint,last_ok,last_error,fails').eq('endpoint',sub.endpoint).maybeSingle();return data}
 async function savePushSub(sub){const j=sub.toJSON();
   const {error}=await sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:ME.id,device_id:devId()});
-  if(error)throw error;loc.set('fc-push-ep',j.endpoint)}
+  if(error)throw error.code==='23514'?new Error('il servizio di notifiche di questo browser non è tra quelli supportati'):error;loc.set('fc-push-ep',j.endpoint)}
 // Attiva (o ripara) le notifiche: chiede il permesso se serve, rifà l'iscrizione se il server l'ha scartata, la registra
 async function enablePush(ask=true){
   if(ask&&Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return false;

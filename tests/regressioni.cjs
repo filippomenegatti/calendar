@@ -4,6 +4,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
+const HEADERS = require('./headers.cjs');
 const root = path.resolve(__dirname, '..', 'web');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 // Come Cloudflare: /index.html viene reindirizzato a /
@@ -16,7 +17,7 @@ const server = http.createServer((q, r) => {
   if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   let b = fs.readFileSync(f);
   if (p === '/sw.js' && swVer) b = String(b).replace(/const VERSION = '[^']+'/, `const VERSION = '${swVer}'`);
-  r.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(b);
+  r.writeHead(200, { ...HEADERS, 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(b);
 });
 const LIB = /https:\/\/cdn\.jsdelivr\.net[^']+/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))[0];
 const lib = execFileSync('curl', ['-sf', '--retry', '3', LIB]);
@@ -28,6 +29,8 @@ const mkDb = () => ({
   members: [{ id: P1, family_id: F, name: 'Uno', color: '#3b6cff', user_id: null }, { id: P2, family_id: F, name: 'Due', color: '#e8459b', user_id: U }],
   events: [], shift_types: [], shifts: [],
 });
+// Gli errori di accesso, come li manda Supabase: senza questa intestazione la libreria non ne legge il codice
+const AUTH_ERR = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'X-Supabase-Api-Version', 'x-supabase-api-version': '2024-01-01' };
 async function mock(ctx, db, st = {}) {
   const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: lib, contentType: 'text/javascript', headers: h }));
@@ -38,6 +41,11 @@ async function mock(ctx, db, st = {}) {
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
     if (/\/rpc\//.test(u.pathname)) return r.fulfill({ status: 204, headers: h });
     if (/\/auth\/v1\/token/.test(u.pathname)) return r.fulfill({ status: 200, headers: h, json: JSON.parse(session(now() + 9e5)) });
+    if (/\/auth\/v1\/recover/.test(u.pathname)) { (st.recover ||= []).push({ ...JSON.parse(q.postData()), to: u.searchParams.get('redirect_to') }); return r.fulfill(st.mail || { status: 200, headers: h, json: {} }); }
+    if (/\/auth\/v1\/user/.test(u.pathname)) {
+      if (q.method() === 'PUT') { const { password } = JSON.parse(q.postData()); if (password === 'vecchia1') return r.fulfill({ status: 422, headers: AUTH_ERR, json: { code: 'same_password', message: 'New password should be different from the old password.' } }); st.password = password; }
+      return r.fulfill({ status: 200, headers: h, json: JSON.parse(session(now() + 9e5)).user });
+    }
     if (q.method() === 'GET') {
       let d = db[t] || []; if (/pgrst\.object/.test(q.headers().accept || '')) return r.fulfill({ status: 200, headers: h, json: d[0] || null });
       // Come Supabase: al massimo 1000 righe per richiesta, il totale solo se lo si chiede, e senza ordine le pagine non sono affidabili
@@ -71,7 +79,8 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
   const page = async (db, st, sw = 'block') => {
     const c = await br.newContext({ viewport: { width: 390, height: 800 }, locale: 'it-IT', timezoneId: 'Europe/Rome', serviceWorkers: sw });
     await mock(c, db || mkDb(), st); const p = await c.newPage();
-    p.on('pageerror', e => check(false, 'errore JavaScript: ' + e.message)); p.on('dialog', d => d.accept()); return p;
+    p.on('pageerror', e => check(false, 'errore JavaScript: ' + e.message)); p.on('dialog', d => d.accept());
+    p.on('console', m => { if (/Content Security Policy/.test(m.text()) && !st?.csp) check(false, m.text()); }); return p;
   };
   const demo = async (list, o = {}) => {
     const p = await page();
@@ -334,7 +343,47 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(await screen(p) === 'appview', 'accesso scaduto e niente rete: il calendario resta visibile');
     st.offline = false; await p.evaluate(() => { window.__rete = true; dispatchEvent(new Event('online')); }); await ready(p); check(await screen(p) === 'appview', 'tornata la rete: si aggiorna senza chiedere di accedere');
   };
-  await Promise.all([drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), ending(), midnight(), offline(), many(), typing(), expired()]);
+  const password = async () => {
+    const st = {}, p = await page(mkDb(), st), msg = () => p.textContent('#gMsg'); await p.goto(url); await p.waitForSelector('#gForgot');
+    await p.click('#gForgot'); check(!st.recover && /Scrivi qui sopra la tua email/.test(await msg()), 'password dimenticata: senza email non chiede nulla al server');
+    await p.fill('#gEmail', 'prova@example.com'); await p.click('#gForgot'); await until(async () => /ricevi un link/.test(await msg()));
+    check(st.recover?.[0].email === 'prova@example.com' && st.recover[0].to === url && /ricevi un link/.test(await msg()), 'password dimenticata: chiede la mail, con ritorno all’app');
+    st.mail = { status: 400, headers: AUTH_ERR, json: { code: 'email_address_not_authorized', message: 'Email address not authorized' } }; await p.click('#gForgot');
+    check(await until(async () => /non può ancora mandare mail/.test(await msg())), 'password dimenticata: se il servizio email manca, lo dice');
+    await p.click('#tUp'); check(!await p.isVisible('#gForgot'), 'in Crea account il link non c’è');
+    // Dal link della mail, anche se l'app era rimasta in demo
+    const s = JSON.parse(session(now() + 9e5)), link = `#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=3600&refresh_token=r&token_type=bearer&type=recovery`;
+    const s2 = {}, q = await page(mkDb(), s2); await q.addInitScript(() => { if (!localStorage.getItem('_s')) { localStorage.setItem('fc-demo', 'true'); localStorage.setItem('_s', '1'); } });
+    const tab = await q.context().newPage(); await tab.goto(url); await tab.waitForSelector('#gForgot'); // la scheda da cui si è chiesta la mail
+    await q.goto(url + link); await q.waitForSelector('#pwD[open]'); check(!/access_token/.test(q.url()), 'link della mail: si apre la scelta della password e l’indirizzo viene ripulito');
+    await q.fill('#pwNew', 'vecchia1'); await q.click('#pwGo'); check(await until(async () => /già/.test(await q.textContent('#pwMsg'))) && await q.isVisible('#pwD'), 'stessa password di prima: lo dice e resta aperta');
+    await q.fill('#pwNew', 'nuova-password'); await q.click('#pwGo'); await q.waitForSelector('#okD[open]'); check(s2.password === 'nuova-password' && !await q.isVisible('#pwD'), 'nuova password salvata'); await q.click('#okGo'); await ready(q);
+    check(await screen(q) === 'appview', 'dopo il cambio si è nel calendario vero, non nella demo');
+    check(await tab.evaluate(() => !document.querySelector('#pwD').open), 'nelle altre schede aperte la scelta della password non compare');
+    const dead = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
+    const o = await page(mkDb(), {}); await o.goto(url + dead); check(await until(async () => /scaduto o già usato/.test(await o.textContent('#gMsg'))) && await screen(o) === 'gate', 'link scaduto: lo spiega');
+    const v = await real(mkDb(), {}); await v.goto(url + dead); await ready(v); check(await screen(v) === 'appview', 'link scaduto con un accesso valido: si resta dentro');
+  };
+  const csp = async () => {
+    const p = await page(mkDb(), { csp: true }); await p.goto(url + '?demo');
+    const r = await p.evaluate(async () => { const bad = []; addEventListener('securitypolicyviolation', e => bad.push(e.effectiveDirective));
+      await fetch('https://example.com/?dati=1').catch(() => {}); new Image().src = 'https://example.com/x.png';
+      const s = document.createElement('script'); s.src = 'https://example.com/x.js'; document.head.append(s); await new Promise(ok => setTimeout(ok, 300)); return bad.sort().join(); });
+    check(r === 'connect-src,img-src,script-src-elem', `Content-Security-Policy: niente dati o codice da altri indirizzi (${r})`);
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), host = /SB_URL='https:\/\/([^']+)'/.exec(html)[1], c = HEADERS['Content-Security-Policy'];
+    check(c.includes('https://' + host) && c.includes('wss://' + host), 'Content-Security-Policy: ammette il progetto Supabase dell’app');
+  };
+  const endpoints = () => {
+    const sup = path.resolve(root, '..', 'supabase'), dir = path.join(sup, 'migrations');
+    const ts = /String\.raw`([^`]+)`/.exec(fs.readFileSync(path.join(sup, 'functions', 'push', 'endpoint.ts'), 'utf8'))[1];
+    const sql = fs.readdirSync(dir).sort().map(f => /push_subscriptions_endpoint_check check[\s\S]*?endpoint ~ '([^']+)'/.exec(fs.readFileSync(path.join(dir, f), 'utf8'))?.[1]).filter(Boolean).pop();
+    check(ts === sql, 'servizi push ammessi: funzione e database hanno lo stesso elenco');
+    const rx = new RegExp(ts), yes = ['https://fcm.googleapis.com/fcm/send/a', 'https://updates.push.services.mozilla.com/wpush/v2/a', 'https://web.push.apple.com/a', 'https://wns2-par02p.notify.windows.com/w/?token=a'];
+    const no = ['http://fcm.googleapis.com/a', 'https://example.com/a', 'https://fcm.googleapis.com.example.com/a', 'https://fcm.googleapis.com@example.com/a', 'https://example.com/https://fcm.googleapis.com/', 'https://example.com\\.push.apple.com/a', 'https://fcm.googleapis.com:8443/a', 'https://169.254.169.254/a'];
+    check(yes.every(x => rx.test(x)) && !no.some(x => rx.test(x)), 'servizi push ammessi: solo quelli dei browser');
+  };
+  endpoints();
+  await Promise.all([password(), csp(), drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), ending(), midnight(), offline(), many(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

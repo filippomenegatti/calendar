@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
+const HEADERS = require('./headers.cjs');
 // Piccolo server locale per la cartella web/ (serve http per il service worker)
 const root = path.resolve(__dirname, '..', 'web');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -12,7 +13,7 @@ const server = http.createServer((req, res) => {
   if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
+  res.writeHead(200, { ...HEADERS, 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 }).listen(0);
 const url = () => `http://localhost:${server.address().port}/?demo`;
@@ -25,6 +26,7 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'ERRORE ') + msg); if (
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (/Content Security Policy/.test(m.text())) errors.push(m.text()); });
     await page.goto(url());
     await page.waitForTimeout(500);
     check(errors.length === 0, `${width}px: nessun errore JavaScript ${errors.join(' | ')}`);
