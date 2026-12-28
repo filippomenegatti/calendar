@@ -162,6 +162,19 @@ function bdayText(name: string, kid: boolean, n: number, age: number) {
   if (n <= 15) return "Ricordati il regalo! Regalo di gruppo? Proponilo in famiglia.";
   return "Manca un mese: annota cosa le piacerebbe, così non ti riduci all'ultimo.";
 }
+// Ricorrenze (compleanni di amici e parenti, anniversari, altro): title è solo il nome, l'anno 1904 vuol dire "non indicato"
+const REC = ["bday", "anniv", "occ"];
+function recNote(e: Ev, n: number, y: number) {
+  const years = parse(e.date).getUTCFullYear() === 1904 ? 0 : y, t = years === 1 ? "1 anno" : `${years} anni`;
+  const name = e.kind === "occ" || /^(compleanno|anniversario)\b/i.test(e.title) ? e.title : `${e.kind === "bday" ? "Compleanno" : "Anniversario"} di ${e.title}`;
+  const age = !years ? "" : e.kind === "bday" ? `, compie ${t}` : e.kind === "anniv" ? `, ${t} insieme` : `, ${t}`;
+  const text = e.kind === "bday"
+    ? n === 0 ? "Chiamata o messaggio di auguri!" : n === 1 ? "Regalo incartato?" : n <= 7 ? "Il regalo c'è già?" : n <= 15 ? "Ricordati il regalo!" : "C'è tempo per pensare al regalo."
+    : e.kind === "anniv"
+    ? n === 0 ? "Un messaggio di auguri è d'obbligo." : n === 1 ? "Auguri pronti?" : n < 15 ? "Un pensiero o due righe di auguri?" : "C'è tempo per pensare a un regalo o a una cena."
+    : n >= 15 ? "Segnatelo per tempo." : n > 1 ? "Manca poco." : "";
+  return { name, age, text };
+}
 // Toccando la notifica l'app si apre su quel giorno (ed evidenzia l'evento)
 const dayUrl = (day: string, ev?: string) => `/?giorno=${day}` + (ev ? `&evento=${ev}` : "");
 const inText = (n: number) => n === 0 ? "oggi" : n === 1 ? "domani" : `tra ${n} giorni`;
@@ -172,9 +185,9 @@ async function daily() {
   const tomorrowKey = tomorrow.toISOString().slice(0, 10);
   const [circles, members, events, users, subs, types, shifts] = await Promise.all([
     sb.from("circles").select("id, alerts"),
-    sb.from("members").select("id, circle_id, name, bday, kid, user_id"),
-    sb.from("events").select("id, circle_id, title, date, days, start_time, end_time, people, rep, kind, driver, driver_other, items, skip, rep_until"),
-    sb.from("circle_users").select("circle_id, user_id"),
+    sb.from("members").select("id, circle_id, family_id, name, bday, kid, user_id"),
+    sb.from("events").select("id, circle_id, title, date, days, start_time, end_time, people, rep, kind, driver, driver_other, items, skip, rep_until, created_by, cm"),
+    sb.from("circle_users").select("circle_id, user_id, family_id, remind_scope"),
     sb.from("push_subscriptions").select("endpoint, p256dh, auth, user_id, fails"),
     sb.from("shift_types").select("id, name, start_time, end_time"),
     sb.from("shifts").select("member_id, type_id, start_time, end_time").eq("date", tomorrowKey),
@@ -221,9 +234,22 @@ async function daily() {
         tag: `ann-${e.id}`, url: dayUrl(nx.toISOString().slice(0, 10), e.id),
       } });
     }
+    // Ricorrenze: a chi interessano, non a tutta la cerchia
+    for (const e of ce) {
+      if (!REC.includes(e.kind)) continue;
+      const { nx, n, years } = nextOccurrence(e.date, today);
+      if (!alerts.includes(n) || !occurs(e, nx)) continue;
+      const { name, age, text } = recNote(e, n, years);
+      for (const u of recipients(e, cm as Member[], (users.data as CU[]).filter((x) => x.circle_id === c.id))) {
+        out.push({ user: u, key: `ric:${e.id}:${n}`, kind: e.kind === "bday" ? "bday" : "yearly", circle: c.id, payload: {
+          title: `${name} ${inText(n)}`, body: `${nx.getUTCDate()} ${MESI[nx.getUTCMonth()]}${age}. ${text}`.trim(),
+          tag: `ric-${e.id}`, url: dayUrl(nx.toISOString().slice(0, 10), e.id),
+        } });
+      }
+    }
     // Riepilogo di domani per chi è collegato a una persona
     // (un evento di più giorni conta quando inizia e quando finisce a un'ora precisa: in mezzo non fa partire l'avviso)
-    const tom = ce.map((e) => ({ e, i: occIndex(e, tomorrow) })).filter((x) => x.i >= 0)
+    const tom = ce.filter((e) => !REC.includes(e.kind)).map((e) => ({ e, i: occIndex(e, tomorrow) })).filter((x) => x.i >= 0)
       .map((x) => ({ ...x, last: x.i > 0 && x.i === nDays(x.e) - 1, t: x.i ? "" : x.e.start_time ?? "" })).sort((a, b) => a.t.localeCompare(b.t));
     for (const m of cm) {
       if (!m.user_id || !cu.includes(m.user_id)) continue;

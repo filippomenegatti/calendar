@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0 (2026-12-28)
+
+Ricorrenze:
+- In «+ Evento» si può scegliere **Ricorrenza**: Compleanno, Anniversario o Altro, con nome, giorno e mese; l'anno è facoltativo e serve a mostrare quanti anni sono.
+- Nel calendario hanno il riquadro tratteggiato dei compleanni di famiglia, ora con un'icona (torta, cuore, stella), e compaiono in «Da ricordare».
+- Gli avvisi arrivano alle persone a cui interessano, con gli stessi giorni di anticipo dei compleanni di famiglia.
+- Un evento già inserito si può trasformare in ricorrenza aprendolo.
+- Il file .ics contiene anche le ricorrenze.
+
 ## 0.20.2 (2026-12-25)
 
 - Famiglie: sui telefoni più stretti la scelta «Per persona / Per famiglia» non esce più dalla finestra.

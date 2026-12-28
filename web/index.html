@@ -78,6 +78,7 @@ main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:28px;m
 .day.sel{box-shadow:inset 0 0 0 2px var(--band)}
 .pill{display:block;border-radius:6px;padding:1px 6px;background:color-mix(in srgb,var(--c) 22%,var(--paper));border-left:4px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;line-height:1.45}
 .pill b{margin-right:5px;font-weight:600;font-variant-numeric:tabular-nums}
+.ric{width:1em;height:1em;fill:var(--c);vertical-align:-.12em;margin-right:.3em;flex:none}
 .pill.bday{background:transparent;border:1.5px dashed var(--c);border-left-width:4px;border-left-style:solid}
 .more{color:var(--mute);font-weight:600;padding-left:4px}
 /* eventi di più giorni: una barra unica sopra i giorni; nelle celle resta lo spazio vuoto (.room) */
@@ -171,6 +172,9 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
 textarea{min-height:70px}
 input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;border-radius:10px}
 .when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rdate{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,5fr);gap:12px}.rdate .hint{grid-column:1/-1;margin:-4px 0 0}
+#evF.rec .ev-o,#evF:not(.rec) .rec-o{display:none!important}
+#eOcc{border-top:0;padding:0}#eMode{align-self:stretch;display:flex}#eMode button{flex:1}
 .when .hint{grid-column:1/-1;margin:-4px 0 0}
 .r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .picks{display:flex;flex-wrap:wrap;gap:8px}
@@ -398,7 +402,7 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
     <div class="card">
       <h2>Da ricordare <small id="remSub"></small></h2>
       <div id="rems"></div>
-      <div class="acts" style="margin-top:10px"><button class="btn ghost" id="ics">Scarica i compleanni per un altro calendario (.ics)</button></div>
+      <div class="acts" style="margin-top:10px"><button class="btn ghost" id="ics">Scarica compleanni e ricorrenze per un altro calendario (.ics)</button></div>
       <p class="note" id="icsNote">Per averli anche in Google Calendar o nel calendario dell’iPhone, con gli stessi avvisi.</p>
     </div>
   </aside>
@@ -408,26 +412,34 @@ details.f>summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;
 
 <dialog id="evD"><form class="dlg" id="evF" method="dialog">
   <div class="dhead"><h2 id="evH">Nuovo evento</h2><button type="button" class="x sm" id="evX" aria-label="Chiudi">×</button></div>
-  <label class="f">Titolo<input type="text" id="eTitle" maxlength="120" required placeholder="Es. Pediatra, Cena dai suoceri"></label>
-  <div class="when">
+  <div class="seg" id="eMode" role="group" aria-label="Che cosa aggiungi"><button type="button" data-m="" aria-pressed="true">Evento</button><button type="button" data-m="rec" aria-pressed="false">Ricorrenza</button></div>
+  <div class="swatches rem rec-o" id="eOcc" role="radiogroup" aria-label="Tipo di ricorrenza"></div>
+  <label class="f"><span id="eTitleL">Titolo</span><input type="text" id="eTitle" maxlength="120" required placeholder="Es. Pediatra, Cena dai suoceri"></label>
+  <div class="rdate rec-o">
+    <label class="f">Giorno<select id="rDay"></select></label>
+    <label class="f">Mese<select id="rMonth"></select></label>
+    <label class="f">Anno<input type="text" id="rYear" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="facoltativo"></label>
+    <p class="hint" id="rHint" aria-live="polite"></p>
+  </div>
+  <div class="when ev-o">
     <label class="f">Giorno<input type="date" id="eDate" required></label>
     <label class="f">Fino al<input type="date" id="eTo"></label>
     <label class="f">Dalle<input type="time" id="eStart"></label>
     <label class="f">Alle<input type="time" id="eEnd"></label>
     <p class="hint" id="eSpan" aria-live="polite" hidden></p>
   </div>
-  <div class="f" style="font-weight:600;font-size:14px">Chi c'è<div class="picks" id="ePeople"></div></div>
-  <label class="f" id="eDrvL" hidden>Chi accompagna i bambini<select id="eDriver"></select><span class="hint">Chi li porta e li va a prendere, anche se poi non resta. Con "Altro" scrivi chi nelle note.</span></label>
-  <div class="f" style="font-weight:600;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
-  <div class="f" style="font-weight:600;font-size:14px">Avvisami<div class="swatches" id="eRem" aria-label="Promemoria"></div><p class="hint">Arriva a chi c'è o accompagna (se ha collegato il suo account), a chi l'ha creato e, se l'ha scelto in Famiglie, al resto della famiglia. Per gli eventi senza orario conta dalle 9 di mattina.</p></div>
-  <div class="r2">
+  <div class="f" style="font-weight:600;font-size:14px"><span id="ePeopleL">Chi c'è</span><div class="picks" id="ePeople"></div><p class="hint rec-o" style="margin-top:4px">Gli avvisi arrivano a loro, con gli stessi giorni di anticipo dei compleanni di famiglia.</p></div>
+  <label class="f ev-o" id="eDrvL" hidden>Chi accompagna i bambini<select id="eDriver"></select><span class="hint">Chi li porta e li va a prendere, anche se poi non resta. Con "Altro" scrivi chi nelle note.</span></label>
+  <div class="f ev-o" style="font-weight:600;font-size:14px">Cose da portare o da fare<div id="eItems" style="margin-top:4px"></div><button type="button" class="btn ghost" id="eAddItem" style="align-self:flex-start">+ Aggiungi voce</button></div>
+  <div class="f ev-o" style="font-weight:600;font-size:14px">Avvisami<div class="swatches" id="eRem" aria-label="Promemoria"></div><p class="hint">Arriva a chi c'è o accompagna (se ha collegato il suo account), a chi l'ha creato e, se l'ha scelto in Famiglie, al resto della famiglia. Per gli eventi senza orario conta dalle 9 di mattina.</p></div>
+  <div class="r2 ev-o">
     <label class="f">Si ripete<select id="eRep"><option value="">No</option><option value="w">Ogni settimana</option><option value="m">Ogni mese</option><option value="y">Ogni anno</option></select></label>
     <label class="f" id="eUntilL" hidden>Finisce il<input type="date" id="eUntil"></label>
     <p class="hint" id="eUntilH" aria-live="polite" style="grid-column:1/-1;margin:-4px 0 0" hidden></p>
     <label class="f">Tipo<select id="eKind"><option value="">Impegno</option><option value="med">Visita medica</option><option value="rem">Promemoria</option></select></label>
   </div>
-  <div class="f" id="eSkipL" style="font-weight:600;font-size:14px" hidden>Volte saltate<div class="picks" id="eSkip" style="margin-top:4px"></div><p class="hint" style="margin-top:4px">Tocca una data per rimetterla, poi salva.</p></div>
-  <div class="f" style="font-weight:600;font-size:14px">Colore dell'evento<div class="swatches" id="eSw" role="radiogroup" aria-label="Colore dell'evento"></div><p class="hint" id="eSwHint"></p></div>
+  <div class="f ev-o" id="eSkipL" style="font-weight:600;font-size:14px" hidden>Volte saltate<div class="picks" id="eSkip" style="margin-top:4px"></div><p class="hint" style="margin-top:4px">Tocca una data per rimetterla, poi salva.</p></div>
+  <div class="f ev-o" style="font-weight:600;font-size:14px">Colore dell'evento<div class="swatches" id="eSw" role="radiogroup" aria-label="Colore dell'evento"></div><p class="hint" id="eSwHint"></p></div>
   <label class="f">Note<textarea id="eNotes" maxlength="2000" placeholder="Indirizzo, numero del dottore, dettagli..."></textarea></label>
   <div class="acts"><button type="button" class="btn warn sp" id="eDel">Elimina</button><button type="button" class="btn ghost" id="eCancel">Annulla</button><button class="btn" id="eSave">Salva</button></div>
 </form></dialog>
@@ -516,7 +528,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.20.2';
+const APP_V='v0.21.0';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -543,7 +555,8 @@ const SAMPLE_EV={list:[
  {id:'e6',title:'Calcetto',date:iso(off(today,-7)),start:'20:00',end:'21:30',people:['p3'],rep:'w'},
  {id:'e7',title:'Riunione scuola',date:iso(off(today,2)),start:'17:30',end:'18:30',people:['p3','p4']},
  {id:'e8',title:'Pagamento mensa',date:iso(off(today,11)),people:['p3'],kind:'rem'},
- {id:'e9',title:'Anniversario Marco e Sara',date:'2015-'+pad(off(today,20).getMonth()+1)+'-'+pad(off(today,20).getDate()),people:['p3','p4'],rep:'y',kind:'rem'},
+ {id:'e9',title:'Marco e Sara',date:'2015-'+pad(off(today,20).getMonth()+1)+'-'+pad(off(today,20).getDate()),people:['p3','p4'],rep:'y',kind:'anniv'},
+ {id:'e15',title:'Nonna Rosa',date:'1956-'+iso(off(today,3)).slice(5),people:['p1','p2'],rep:'y',kind:'bday'},
  {id:'e10',title:'Leo dorme da noi',date:iso(off(today,8)),start:'20:45',end:'23:30',people:['p1','p2','p5'],driver:'p1',color:'#7a5cff'},
   {id:'e12',title:'Festa di Tommaso (compagno di Emma)',date:iso(off(today,5)),start:'16:00',end:'18:30',people:['p6']},
  {id:'e14',title:'Qualche giorno in montagna',date:iso(off(today,6)),days:3,people:['p1','p2']},
@@ -594,7 +607,7 @@ function occAt(e,d){
   for(let i=0;i<nd(e);i++)if(occurs(e,off(d,-i)))return i;
   return -1}
 function eventsOn(d){return EV.list.filter(visible).map(e=>({e,i:occAt(e,d)})).filter(x=>x.i>=0)
-  .map(x=>({e:x.e,t:x.i?'':x.e.start||''})).sort((a,b)=>a.t.localeCompare(b.t)).map(x=>x.e)}
+  .map(x=>({e:x.e,t:x.i?'':x.e.start||''})).sort((a,b)=>isRec(b.e)-isRec(a.e)||a.t.localeCompare(b.t)).map(x=>x.e)}
 const dm=d=>`${DSHORT[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()].slice(0,3)}`;
 const spanTxt=(e,from)=>`da ${dm(from)}${e.start?' alle '+e.start:''} a ${dm(off(from,nd(e)-1))}${e.start&&e.end?' alle '+e.end:''}`;
 const hm2m=h=>{const [a,b]=h.split(':').map(Number);return a*60+(b||0)};
@@ -649,6 +662,24 @@ function laneOut(list){list.sort((a,b)=>a.s-b.s||b.en-a.en);
   let group=[],end=-1;const flush=()=>{const lanes=[];for(const g of group){let l=lanes.findIndex(x=>x<=g.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=g.en;g.l=l}for(const g of group)g.n=lanes.length;group=[]};
   for(const v of list){if(v.s>=end&&group.length)flush();group.push(v);end=Math.max(end,v.en)}flush();return list}
 const age=(p,d)=>d.getFullYear()-parse(p.bday).getFullYear();
+/* ---------- ricorrenze ---------- */
+// Eventi annuali senza orario: nel titolo c'è solo il nome; l'anno NOYEAR vuol dire «anno non indicato»
+const NOYEAR=1904,OCC={bday:'Compleanno',anniv:'Anniversario',occ:'Altro'};
+const isRec=e=>Object.hasOwn(OCC,e.kind||'');
+const ICO={bday:'M8 .8c1 1.100 1.400 1.700 1.400 2.300a1.400 1.400 0 0 1-2.800 0C6.600 2.500 7 1.900 8 .8zM7.300 5h1.400v1.700H12a2 2 0 0 1 2 2v1.500q-1.500 1.300-3 0-1.500 1.300-3 0-1.500 1.300-3 0-1.500 1.300-3 0V8.700a2 2 0 0 1 2-2h3.300zM2 11.800q1.500 1 3 0 1.500 1 3 0 1.500 1 3 0 1.500 1 3 0V15H2z',
+  anniv:'M8 14.200 2.300 8.400a3.700 3.700 0 0 1 5.200-5.200l.5.5.5-.5a3.700 3.700 0 0 1 5.200 5.200z',occ:'M8 1l2.100 4.600 5 .6-3.700 3.400 1 4.900L8 12l-4.400 2.500 1-4.900L.9 6.200l5-.6z'};
+const ico=(k,c)=>`<svg class="ric" viewBox="0 0 16 16" aria-hidden="true"${c?` style="--c:${esc(c)}"`:''}><path d="${ICO[k]}"/></svg>`;
+const recTitle=e=>e.kind==='occ'||/^(compleanno|anniversario)\b/i.test(e.title)?e.title:`${OCC[e.kind]} di ${e.title}`;
+function recYears(e,d){const y=parse(e.date).getFullYear();return y===NOYEAR?0:Math.max(0,d.getFullYear()-y)}
+function recAge(e,d){const n=recYears(e,d),t=n===1?'1 anno':n+' anni';return !n?'':e.kind==='bday'?'compie '+t:e.kind==='anniv'?t+' insieme':t}
+const recPill=e=>`<span class="pill bday" data-e="${esc(e.id)}" title="${esc(recTitle(e))}" style="--c:${esc(evColor(e))}">${ico(e.kind)}${esc(e.title)}</span>`;
+const bdPill=p=>`<span class="pill bday" title="Compleanno di ${esc(p.name)}" style="--c:${esc(p.color)}">${ico('bday')}${esc(p.name)}</span>`;
+function recRow(e,d){const c=evColor(e),a=recAge(e,d);
+  return `<li data-e="${esc(e.id)}"><time>${e.kind==='occ'?'ogni anno':'festa!'}</time><div><div class="t">${ico(e.kind,c)}${esc(recTitle(e))}</div><div class="p">${a?`<span>${esc(a)}</span>`:''}${(e.people||[]).map(pById).filter(Boolean).map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}</div></div></li>`}
+function recMsg(e,n,a){
+  if(e.kind==='bday')return msg({id:e.id,name:e.title,kid:a>0&&a<13},n,a);
+  if(e.kind==='anniv')return n===0?'È oggi! Un messaggio di auguri è d\'obbligo.':n===1?'Domani! Auguri pronti?':n>=15?'C\'è tempo per pensare a un regalo o a una cena.':'Manca poco: un pensiero o due righe di auguri?';
+  return msg({name:''},n,0,true)}
 
 /* ---------- render ---------- */
 const marks=()=>document.querySelectorAll('.mark').forEach(m=>m.textContent=today.getDate());marks();
@@ -677,8 +708,7 @@ function renderGrid(){
     const {d,ev,bad}=per[i],w=Math.floor(i/7),c=i%7,bd=bdays(d);
     const here=bars[w].filter(b=>b.c<=c&&c<b.c+b.k),shown=here.filter(b=>b.l<3),rows=Math.max(0,...shown.map(b=>b.l+1));
     const items=[...bd.map(p=>({bd:p})),...ev.filter(e=>nd(e)<2)],fit=3-shown.length,tot=items.length+here.length,more=tot-shown.length-Math.min(items.length,fit);
-    const pills=items.slice(0,fit).map(x=>x.bd
-      ?`<span class="pill bday" style="--c:${esc(x.bd.color)}">Compleanno ${esc(x.bd.name)}</span>`
+    const pills=items.slice(0,fit).map(x=>x.bd?bdPill(x.bd):isRec(x)?recPill(x)
       :`<span class="pill" data-e="${esc(x.id)}" style="--c:${esc(evColor(x))}">${x.start?`<b>${esc(x.start)}</b>`:''}${esc(x.title)}${bad.has(x.id)||needsDriver(x)?'<span class="warnmark">!</span>':''}</span>`).join('');
     const shs=shiftsOn(d);
     const dots=[...items,...here.map(b=>b.e)].slice(0,6).map(x=>`<i style="--c:${esc(x.bd?x.bd.color:evColor(x))}"></i>`).join('');
@@ -703,7 +733,7 @@ function renderCols(){
   for(const x of per)for(const b of x.bands)if(!b.cont){h0=Math.min(h0,Math.floor(b.s/60));h1=Math.max(h1,Math.ceil(b.en/60))}
   h1=Math.min(h1,24);const H=h1-h0;
   const head=days.map(d=>`<button class="tg-day ${+d===+today?'today':''} ${+d===+sel?'sel':''}" data-pick="${key(d)}"><span class="dw">${GIORNI[(d.getDay()+6)%7]}</span><span class="dn">${d.getDate()}</span></button>`).join('');
-  const all=per.map(x=>{const bad=x.bad;return `<div class="tg-allc" data-pick="${key(x.d)}">${x.sh.length?`<span class="shs">${x.sh.map(s=>`<span class="shw">${shTag(s.t,s.p)}${s.h?`<small>${s.h.mini}</small>`:''}</span>`).join('')}</span>`:''}${x.bd.map(p=>`<span class="pill bday" style="--c:${esc(p.color)}">${esc(p.name)}</span>`).join('')}${x.ev.filter(e=>!e.start).map(e=>`<span class="pill" data-e="${esc(e.id)}" style="--c:${esc(evColor(e))}">${esc(e.title)}${needsDriver(e)||bad.has(e.id)?'<span class="warnmark">!</span>':''}</span>`).join('')}</div>`}).join('');
+  const all=per.map(x=>{const bad=x.bad;return `<div class="tg-allc" data-pick="${key(x.d)}">${x.sh.length?`<span class="shs">${x.sh.map(s=>`<span class="shw">${shTag(s.t,s.p)}${s.h?`<small>${s.h.mini}</small>`:''}</span>`).join('')}</span>`:''}${x.bd.map(bdPill).join('')}${x.ev.filter(e=>!e.start).map(e=>isRec(e)?recPill(e):`<span class="pill" data-e="${esc(e.id)}" style="--c:${esc(evColor(e))}">${esc(e.title)}${needsDriver(e)||bad.has(e.id)?'<span class="warnmark">!</span>':''}</span>`).join('')}</div>`}).join('');
   const hours=Array.from({length:H-1},(_,i)=>`<span style="top:calc(${i+1} * var(--H))">${pad(h0+i+1)}</span>`).join('');
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
   const cols=per.map(x=>{
@@ -734,21 +764,21 @@ function renderDay(){
   $('#dayT').textContent=t+(+sel===+today||+sel===+off(today,1)?', '+sel.getDate()+' '+MESI[sel.getMonth()]:'');
   const {ev,bad}=dayInfo(sel),bd=bdays(sel);
   const shRows=shiftsOn(sel).map(x=>`<li class="shrow" data-shm="${esc(x.member_id)}"><time>turno</time><div><div class="t">${shTag(x.t,x.p)}${esc(x.t.name)}${x.h?`<span class="hrs">${x.h.txt}${x.h.over?' del giorno dopo':''}</span>`:''}</div><div class="p"><span><i style="--c:${esc(x.p.color)}"></i>${esc(x.p.name)}</span></div></div></li>`).join('');
-  $('#dayList').innerHTML=shRows+bd.map(p=>`<li><time>festa!</time><div><div class="t">Compie ${age(p,sel)} anni ${esc(p.name)}</div><div class="p">${esc(pick(['Chiamala/o prima di pranzo, poi è tardi.','Torta, candeline, foto di gruppo.','Un messaggio vocale vale più di un emoji.'],p.id))}</div></div></li>`).join('')+ev.map(e=>agendaRow(e,null,bad)).join('')||'<li style="cursor:default"><p class="empty">Giornata libera. Goditela.</p></li>';
+  $('#dayList').innerHTML=shRows+bd.map(p=>`<li><time>festa!</time><div><div class="t">${ico('bday',p.color)}Compie ${age(p,sel)} anni ${esc(p.name)}</div><div class="p">${esc(pick(['Chiamala/o prima di pranzo, poi è tardi.','Torta, candeline, foto di gruppo.','Un messaggio vocale vale più di un emoji.'],p.id))}</div></div></li>`).join('')+ev.map(e=>isRec(e)?recRow(e,sel):agendaRow(e,null,bad)).join('')||'<li style="cursor:default"><p class="empty">Giornata libera. Goditela.</p></li>';
   if(flash&&Date.now()<flash.until)for(const li of $('#dayList').querySelectorAll('li[data-e]'))li.classList.toggle('flash',li.dataset.e===flash.id);
 }
 function renderAgenda(){
   $('#agCard').hidden=vmode!=='month';
   const per=Array.from({length:14},(_,i)=>dayInfo(off(today,i))),bad=new Set(spans(per).filter(b=>b.bad).map(b=>b.e.id));
-  // quelli di più giorni compaiono una volta sola: il primo giorno, oppure oggi se sono in corso
-  const h=per.map((x,i)=>x.ev.filter(e=>nd(e)<2||!i||!occAt(e,x.d)).map(e=>agendaRow(e,x.d,nd(e)<2?x.bad:bad)).join('')).join('');
+  // le ricorrenze sono già in «Da ricordare»; quelli di più giorni compaiono una volta sola: il primo giorno, oppure oggi se sono in corso
+  const h=per.map((x,i)=>x.ev.filter(e=>!isRec(e)&&(nd(e)<2||!i||!occAt(e,x.d))).map(e=>agendaRow(e,x.d,nd(e)<2?x.bad:bad)).join('')).join('');
   $('#agenda').innerHTML=h||'<li><p class="empty">Niente in programma per le persone selezionate.</p></li>';
 }
 function pick(arr,seed){let s=0;for(const c of String(seed))s=(s*31+c.charCodeAt(0))%9973;return arr[s%arr.length]}
 function msg(p,n,a,ann){
   const name=p.name;
   if(ann){return n>=15?`Mancano ${n} giorni: segnatelo per tempo.`:n>=7?'Manca circa una settimana: è il momento di occupartene.':n>1?'Ci siamo quasi.':n===1?'È domani!':'È oggi!'}
-  if(n===0)return `Oggi ${name} compie ${a} anni. Chiamata, torta e foto di rito!`;
+  if(n===0)return `Oggi ${name} compie ${a?a===1?'1 anno':a+' anni':'gli anni'}. Chiamata, torta e foto di rito!`;
   if(n===1)return `Domani! Regalo incartato? Biglietto firmato da tutti?`;
   if(p.kid){
     if(n<=7)return `Una settimana ai suoi ${a} anni: hai già il regalo?`;
@@ -764,13 +794,13 @@ function renderRems(){
   const items=[];
   for(const p of people()){if(!p.bday||hidden.has(p.id))continue;
     const nx=nextAnn(parse(p.bday));
-    const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:p.color,t:`Compleanno di ${p.name}`,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, compie ${age(p,nx)} anni`,m:msg(p,n,age(p,nx))})}
-  for(const e of EV.list){if(kindOf(e)!=='rem'||e.rep!=='y'||!visible(e))continue;
+    const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:p.color,k:'bday',t:`Compleanno di ${p.name}`,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, compie ${age(p,nx)} anni`,m:msg(p,n,age(p,nx))})}
+  for(const e of EV.list){const rec=isRec(e);if(!rec&&kindOf(e)!=='rem'||e.rep!=='y'||!visible(e))continue;
     const nx=nextAnn(parse(e.date));if(!occurs(e,nx))continue;
-    const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ogni anno`,m:msg({name:''},n,0,true)})}
+    const n=Math.round((nx-today)/864e5);if(n<=max)items.push(rec?{n,c:evColor(e),k:e.kind,t:recTitle(e),s:[`${nx.getDate()} ${MESI[nx.getMonth()]}`,recAge(e,nx)].filter(Boolean).join(', '),m:recMsg(e,n,recYears(e,nx))}:{n,c:evColor(e),t:e.title,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, ogni anno`,m:msg({name:''},n,0,true)})}
   items.sort((a,b)=>a.n-b.n);
   $('#remSub').textContent=al.length?`avvisi a ${al.slice().sort((a,b)=>b-a).join(', ')} giorni`:'nessun avviso attivo';
-  $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${esc(x.t)}<small>${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno nei prossimi ${max} giorni.</p>`;
+  $('#rems').innerHTML=items.map(x=>`<div class="rem"><div class="cd" style="--c:${esc(x.c)}"><div><span>${x.n===0?'Oggi':x.n}</span>${x.n?`<small>${x.n===1?'giorno':'giorni'}</small>`:''}</div></div><h3>${x.k?ico(x.k,x.c):''}${esc(x.t)}<small>${esc(x.s)}</small></h3><p>${esc(x.m)}</p></div>`).join('')||`<p class="empty">Nessun compleanno o ricorrenza nei prossimi ${max} giorni.</p>`;
 }
 function render(){renderWho();renderGrid();renderDay();renderAgenda();renderRems()}
 
@@ -865,11 +895,44 @@ function moveSkip(e,delta){const lim=e.rep==='w'?7:28,n=Math.abs(delta)<lim?delt
 function renderItems(){
   $('#eItems').innerHTML=draftItems.map((i,k)=>`<div class="irow"><input type="text" data-ik="${k}" value="${esc(i.t)}" placeholder="Es. torta, pannolini, costume" aria-label="Voce"><select data-iw="${k}" aria-label="Chi"><option value="">Chiunque</option>${people().map(p=>`<option value="${esc(p.id)}" ${i.who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button type="button" class="x" data-ix="${k}" aria-label="Togli voce">×</button></div>`).join('');
 }
+// Il giorno scelto nella ricorrenza, oppure '' se non esiste (31 aprile, 29 febbraio di un anno non bisestile)
+function recDate(){const y=$('#rYear').value.trim(),m=+$('#rMonth').value,d=+$('#rDay').value;
+  if(y&&(!/^\d{4}$/.test(y)||+y<1800||+y===NOYEAR||+y>today.getFullYear()+5))return {err:'Scrivi l\'anno con 4 cifre, oppure lascialo vuoto.',f:'#rYear'};
+  if(d>lastDay(+y||NOYEAR,m))return {err:`${d} ${MESI[m]}${y?' '+y:''} non esiste.`,f:'#rDay'};
+  return {date:`${y||NOYEAR}-${pad(m+1)}-${pad(d)}`}}
+let recMode=false;
+const recKind=()=>$('#eOcc input:checked')?.value||'bday';
+function recHint(){const r=recDate(),el=$('#rHint');if(r.err){el.textContent=/^\d{1,3}$/.test($('#rYear').value)?'':r.err;return}
+  const e={date:r.date,kind:recKind()},nx=nextAnn(parse(r.date)),a=recAge(e,nx);
+  el.textContent=`Ogni anno. ${+nx===+today?'È oggi':'La prossima è '+dm(nx)+' '+nx.getFullYear()}${a?', '+a:''}.`}
+const RECT={bday:['Chi compie gli anni','Es. Nonna Rosa'],anniv:['Di chi','Es. Marco e Sara'],occ:['Che cosa','Es. Onomastico di Leo, Festa del patrono']};
+function setMode(rec){recMode=rec;$('#evF').classList.toggle('rec',rec);$('#eDate').required=!rec;
+  for(const b of document.querySelectorAll('#eMode button'))b.setAttribute('aria-pressed',(b.dataset.m==='rec')===rec);
+  const [l,ph]=rec?RECT[recKind()]:['Titolo','Es. Pediatra, Cena dai suoceri'];$('#eTitleL').textContent=l;$('#eTitle').placeholder=ph;
+  $('#eNotes').placeholder=rec?'Idee per il regalo, indirizzo, numero...':'Indirizzo, numero del dottore, dettagli...';
+  $('#ePeopleL').textContent=rec?'A chi interessa':'Chi c\'è';
+  $('#evH').textContent=rec?(editing?'Modifica ricorrenza':'Nuova ricorrenza'):editing?'Modifica evento':'Nuovo evento';if(rec)recHint()}
+$('#eMode').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(b)setMode(b.dataset.m==='rec')});
+$('#eOcc').addEventListener('change',()=>setMode(true));
+$('#rDay').innerHTML=Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('');$('#rMonth').innerHTML=MESI.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+for(const id of ['#rDay','#rMonth','#rYear'])$(id).addEventListener('input',recHint);
+function fillRec(e,date){const rec=e&&isRec(e),d=e?parse(e.date):date||sel,y=d.getFullYear();
+  $('#eOcc').innerHTML=Object.entries(OCC).map(([k,l])=>`<label><input type="radio" name="eocc" value="${k}" ${k===(rec?e.kind:'bday')?'checked':''}>${l}</label>`).join('');
+  $('#rDay').value=d.getDate();$('#rMonth').value=d.getMonth();$('#rYear').value=rec&&y!==NOYEAR?y:'';
+  if(rec){$('#eDate').value=$('#eTo').value=key(nextAnn(d));$('#eKind').value=''} // se la si trasforma in un evento
+  setMode(!!rec)}
+function saveRec(ps){
+  const r=recDate();if(r.err){$(r.f).focus();toast(r.err);return}
+  const title=$('#eTitle').value.trim();if(!title)return;
+  const was=EV.list.find(x=>x.id===editing),e={id:editing||uid(),title,date:r.date,days:1,start:'',end:'',people:ps,rep:'y',until:'',kind:recKind(),notes:$('#eNotes').value.trim(),cm:'',color:'',driver:'',items:[],remind:[],skip:[]};
+  if(was?.by)e.by=was.by;
+  EV.list=EV.list.filter(x=>x.id!==e.id).concat(e);
+  if(!occurs(e,sel))goTo(nextAnn(parse(e.date))); // se il giorno aperto è quello giusto si resta lì
+  $('#evD').close();render();store.saveEvent(e)}
 function openEv(e,date,on){
   editing=e?e.id:null;
   occOn=null;if(e&&on){const d=parse(on),i=occAt(e,d);if(i>=0)occOn=key(off(d,-i))} // la volta aperta, dal suo primo giorno
   draftSkip=[...(e?.skip||[])];renderSkip();
-  $('#evH').textContent=e?'Modifica evento':'Nuovo evento';
   $('#eTitle').value=e?.title||'';$('#eDate').value=e?.date||key(date||sel);draftDays=e?nd(e):1;toOk=true;$('#eTo').value=key(off(parse($('#eDate').value),draftDays-1));
   $('#eStart').value=e?.start||'';$('#eEnd').value=e?.end||'';$('#eRep').value=e?.rep||'';$('#eKind').value=e?kindOf(e):'';$('#eNotes').value=e?.notes||'';$('#eUntil').value=e?.until||'';spanHint();untilHint();
   colorSel=e?.color?'own':e?.cm==='fam'?(pById(e.people?.[0])?'f:'+pById(e.people[0]).fam.id:''):(e?.cm||'');ownColor=e?.color||'#7a5cff';
@@ -884,7 +947,8 @@ function openEv(e,date,on){
   const rem=new Set(e?e.remind||[]:[60]);
   $('#eRem').className='swatches rem';
   $('#eRem').innerHTML=REMS.map(([m,l])=>`<label><input type="checkbox" value="${m}" ${rem.has(m)?'checked':''}>${l}</label>`).join('');
-  $('#eDel').style.display=e?'':'none';$('#eDel').textContent=e?.rep?'Elimina…':'Elimina';
+  $('#eDel').style.display=e?'':'none';$('#eDel').textContent=e?.rep&&!isRec(e)?'Elimina…':'Elimina';
+  fillRec(e,date);
   $('#evD').showModal();$('#eTitle').focus();
 }
 $('#ePeople').addEventListener('click',ev=>{const b=ev.target.closest('[data-allfam]');if(!b)return;const f=FAM.families.find(x=>x.id===b.dataset.allfam);f.members.forEach(m=>{$(`#ePeople input[value="${m.id}"]`).checked=true});syncPeople()});
@@ -923,7 +987,8 @@ $('#eItems').addEventListener('change',ev=>{const t=ev.target;if(t.dataset.iw)dr
 $('#eItems').addEventListener('click',ev=>{const b=ev.target.closest('[data-ix]');if(!b)return;draftItems.splice(+b.dataset.ix,1);renderItems()});
 $('#evF').addEventListener('submit',ev=>{ev.preventDefault();
   const ps=[...document.querySelectorAll('#ePeople input:checked')].map(i=>i.value);
-  if(!ps.length){$('#ePeople').scrollIntoView({block:'center'});toast('Scegli almeno una persona in «Chi c\'è».');return}
+  if(!ps.length){$('#ePeople').scrollIntoView({block:'center'});toast(`Scegli almeno una persona in «${$('#ePeopleL').textContent}».`);return}
+  if(recMode){saveRec(ps);return}
   const n=toDays(),max=MAXD[$('#eRep').value];
   if(n<1&&$('#eDate').value){$('#eTo').focus();toast('«Fino al» viene prima del giorno di inizio.');return}
   if(n>max){$('#eTo').focus();toast($('#eRep').value?`Si ripete ${REPT[$('#eRep').value]}: può durare al massimo ${max} giorni.`:'Un evento può durare al massimo un anno.');return}
@@ -948,7 +1013,7 @@ $('#eSkip').addEventListener('click',ev=>{const b=ev.target.closest('[data-sk]')
 // Eliminazione: sempre annullabile; per gli eventi che si ripetono si sceglie se saltare solo quella volta
 function deleteEv(id){const e=EV.list.find(x=>x.id===id);if(!e)return;
   EV.list=EV.list.filter(x=>x.id!==id);render();store.deleteEvent(id);
-  toast(e.rep?`«${short(e.title)}» eliminato, tutte le volte`:`«${short(e.title)}» eliminato`,()=>{EV.list=EV.list.filter(x=>x.id!==id).concat(e);render();store.saveEvent(e)})}
+  toast(e.rep&&!isRec(e)?`«${short(e.title)}» eliminato, tutte le volte`:`«${short(e.title)}» eliminato`,()=>{EV.list=EV.list.filter(x=>x.id!==id).concat(e);render();store.saveEvent(e)})}
 function skipEv(id,on){const e=EV.list.find(x=>x.id===id);if(!e)return;
   e.skip=[...new Set([...(e.skip||[]),on])].sort();render();store.saveEvent(e);
   toast(`«${short(e.title)}» saltato ${dayTxt(on)}`,()=>{const x=EV.list.find(y=>y.id===id);if(!x)return;x.skip=(x.skip||[]).filter(k=>k!==on);render();store.saveEvent(x)})}
@@ -958,7 +1023,7 @@ function endEv(id,on){const e=EV.list.find(x=>x.id===id);if(!e)return;const was=
   toast(`«${short(e.title)}» eliminato da ${dayTxt(on)} in poi`,()=>{const x=EV.list.find(y=>y.id===id);if(!x)return;x.until=was;render();store.saveEvent(x)})}
 const short=t=>t.length>32?t.slice(0,30).trimEnd()+'…':t;
 $('#eDel').onclick=()=>{const e=EV.list.find(x=>x.id===editing);if(!e){$('#evD').close();return}
-  if(!e.rep){$('#evD').close();deleteEv(e.id);return}
+  if(!e.rep||isRec(e)){$('#evD').close();deleteEv(e.id);return}
   $('#dlT').textContent=`«${e.title}», ${REPT[e.rep]}.`;
   $('#dlNext').hidden=!occOn||occOn<=e.date;$('#dlOne').hidden=!occOn;$('#dlOne').textContent=occOn?(nd(e)>1?'Salta solo quella che inizia ':'Salta solo ')+dayTxt(occOn):'';
   $('#delD').showModal()};
@@ -1140,7 +1205,7 @@ const m2hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 function dragStart(ev){
   if(ev.target.closest('.items,input,label'))return;
   const src=ev.target.closest('#grid [data-e], #dayList li[data-e]');if(!src||ev.button>0)return;
-  const e=EV.list.find(x=>x.id===src.dataset.e);if(!e)return;
+  const e=EV.list.find(x=>x.id===src.dataset.e);if(!e||isRec(e))return; // le ricorrenze non si trascinano: cambierebbe la data di nascita
   const occ=src.closest('[data-col],[data-pick],[data-d]')||(src.matches('.multi')?cellAt(ev.clientX,ev.clientY):null);
   const occKey=occ?(occ.dataset.col||occ.dataset.pick||occ.dataset.d):key(sel);
   const r=src.getBoundingClientRect();
@@ -1238,9 +1303,12 @@ document.addEventListener('keydown',ev=>{if(document.querySelector('dialog[open]
 function ics(){
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Calendario famiglia//IT','CALSCALE:GREGORIAN'];
   const al=(FAM.settings.alerts||[30,15]);
-  for(const p of people()){if(!p.bday)continue;const b=parse(p.bday);const ds=b.getFullYear()+pad(b.getMonth()+1)+pad(b.getDate());
-    L.push('BEGIN:VEVENT','UID:bday-'+p.id+'@calendario-famiglia','DTSTAMP:'+key(today).replace(/-/g,'')+'T000000Z','DTSTART;VALUE=DATE:'+ds,'RRULE:FREQ=YEARLY','SUMMARY:Compleanno di '+p.name.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT');
-    for(const n of al){L.push('BEGIN:VALARM','ACTION:DISPLAY',n?'TRIGGER:-P'+(n-1)+'DT15H':'TRIGGER:PT9H','DESCRIPTION:'+(n>=15?`Tra ${n} giorni compie gli anni ${p.name}. Ricordati il regalo!`:n>0?`Tra ${n} giorni il compleanno di ${p.name}. Regalo pronto?`:`Oggi è il compleanno di ${p.name}!`).replace(/[,;]/g,' '),'END:VALARM')}
+  const clean=t=>t.replace(/[,;\r\n]/g,' ');
+  const list=[...people().filter(p=>p.bday).map(p=>({id:'bday-'+p.id,d:p.bday,t:'Compleanno di '+p.name,gift:true})),
+    ...EV.list.filter(e=>isRec(e)&&visible(e)).map(e=>({id:'ric-'+e.id,d:e.date,t:recTitle(e),gift:e.kind==='bday'}))];
+  for(const x of list){const b=parse(x.d);if(b.getFullYear()===NOYEAR)b.setFullYear(2024); // anno non indicato: parte da uno bisestile recente
+    L.push('BEGIN:VEVENT','UID:'+x.id+'@calendario-famiglia','DTSTAMP:'+key(today).replace(/-/g,'')+'T000000Z','DTSTART;VALUE=DATE:'+key(b).replace(/-/g,''),'RRULE:FREQ=YEARLY','SUMMARY:'+clean(x.t),'TRANSP:TRANSPARENT');
+    for(const n of al){L.push('BEGIN:VALARM','ACTION:DISPLAY',n?'TRIGGER:-P'+(n-1)+'DT15H':'TRIGGER:PT9H','DESCRIPTION:'+clean((n?n===1?'Domani: ':`Tra ${n} giorni: `:'Oggi: ')+x.t+(x.gift&&n?'. Regalo pronto?':'')),'END:VALARM')}
     L.push('END:VEVENT')}
   L.push('END:VCALENDAR');return L.join('\r\n');
 }

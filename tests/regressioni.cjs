@@ -303,6 +303,40 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
       await p.context().close();
     }
   };
+  const recs = async () => {
+    const next = day(5), p = await demo([E('a', 5, '10:00', '11:00'), E('x', 5, '', '', { title: 'Zia Pina', rep: 'y', kind: 'rem' })], { view: 'month' });
+    const last = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list.at(-1)), toast = () => p.textContent('#toast');
+    await p.click('#addEv'); check(await p.isVisible('#eDate') && !await p.isVisible('#rDay'), 'nuovo evento: resta la finestra di sempre');
+    await p.click('#eMode [data-m=rec]'); check(!await p.isVisible('#eDate') && !await p.isVisible('#eRem') && !await p.isVisible('#eSw') && await p.isVisible('#rDay') && await p.textContent('#evH') === 'Nuova ricorrenza', 'ricorrenza: finestra corta');
+    const set = async (k, y = '') => { await p.selectOption('#rMonth', String(+k.slice(5, 7) - 1)); await p.selectOption('#rDay', String(+k.slice(8))); await p.fill('#rYear', y); };
+    await p.fill('#eTitle', 'Nonna Rosa');
+    await set('2000-04-31'); await p.click('#eSave'); check(/31 aprile non esiste/.test(await toast()), '31 aprile: non salva');
+    await set('2000-02-29', '1957'); await p.click('#eSave'); check(/29 febbraio 1957 non esiste/.test(await toast()), '29 febbraio di un anno non bisestile: non salva');
+    await set(next, '57'); await p.click('#eSave'); check(/4 cifre/.test(await toast()) && await p.isVisible('#evD'), 'anno incompleto: non salva');
+    const y = +next.slice(0, 4); await set(next, String(y - 70)); check(/compie 70 anni/.test(await p.textContent('#rHint')), 'anteprima con gli anni'); await p.click('#eSave');
+    let e = await last(); check(e.kind === 'bday' && e.rep === 'y' && e.date === (y - 70) + next.slice(4) && !e.start && !e.remind.length, 'compleanno salvato');
+    check(await p.locator(`.day[data-d="${next}"] .pill`).first().textContent() === 'Nonna Rosa' && await p.locator(`.day[data-d="${next}"] .pill .ric`).count() === 1, 'nel mese: con icona e prima degli altri eventi');
+    check(/Compleanno di Nonna Rosa.*compie 70 anni/.test(await p.textContent('#rems')) && !/Nonna/.test(await p.textContent('#agenda')), 'in «Da ricordare», non doppia in agenda');
+    check(/Compleanno di Nonna Rosa/.test(await p.textContent('#dayList')) && /compie 70 anni/.test(await p.textContent('#dayList')), 'nella lista del giorno');
+    // Si riapre, si toglie l'anno e si cambia tipo
+    await p.locator('#dayList li', { hasText: 'Nonna' }).click(); check(await p.inputValue('#rYear') === String(y - 70), 'riaperta con i suoi dati');
+    await p.fill('#rYear', ''); await p.locator('#eOcc label', { hasText: 'Anniversario' }).click(); await p.click('#eSave'); e = await last();
+    check(e.kind === 'anniv' && e.date === '1904' + next.slice(4) && !/\d+ anni/.test(await p.textContent('#dayList')), 'senza anno: nessuna età');
+    // Un evento annuale già inserito diventa una ricorrenza
+    await p.locator('#dayList li', { hasText: 'Zia Pina' }).click(); await p.click('#eMode [data-m=rec]'); check(await p.inputValue('#rDay') === String(+next.slice(8)) && await p.inputValue('#rYear') === '', 'trasformazione: stesso giorno, anno da scrivere'); await p.click('#eSave'); check((await last()).kind === 'bday', 'evento trasformato in ricorrenza');
+    const dl = p.waitForEvent('download'); await p.click('#ics'); const f = fs.readFileSync(await (await dl).path(), 'utf8'); check(/SUMMARY:Anniversario di Nonna Rosa/.test(f) && /DTSTART;VALUE=DATE:2024/.test(f) && !/1904/.test(f), 'ricorrenze nel file .ics');
+    await p.click('#viewSeg [data-v=week]'); const pill = p.locator('.tg-allc .pill.bday', { hasText: 'Nonna' }), b = await pill.boundingBox();
+    await p.mouse.move(b.x + 10, b.y + 5); await p.mouse.down(); await p.waitForTimeout(350); check(await p.locator('.drag-ghost').count() === 0, 'le ricorrenze non si trascinano'); await p.mouse.up();
+    if (!await p.locator('#evD[open]').count()) await pill.click(); await p.click('#eDel'); check(!await p.isVisible('#delD') && await pill.count() === 0, 'si elimina senza altre domande'); await p.locator('#toast button').click(); check(await pill.count() === 1, 'eliminazione annullata');
+    await p.click('#who [data-p=p1]'); check(await p.locator('.pill.bday').count() === 0, 'nascosta con la persona a cui interessa');
+    // 29 febbraio senza anno
+    await p.click('#addEv'); await p.click('#eMode [data-m=rec]'); await p.fill('#eTitle', 'Bis'); await set('2000-02-29'); await p.locator('#ePeople label').first().click(); await p.click('#ePeople label >> nth=1'); if (!await p.locator('#ePeople input:checked').count()) await p.locator('#ePeople label').first().click(); await p.click('#eSave'); check((await last()).date === '1904-02-29', '29 febbraio senza anno accettato');
+    // Server
+    const db = mkDb(); db.events = [{ id: 'r1', title: 'Luca', date: '1980-' + day(0).slice(5), people: [P2], rep: 'y', kind: 'bday', notes: '', cm: '', color: '' }];
+    const q = await real(db), sent = []; q.on('request', r => { if (r.method() === 'POST' && /\/events/.test(r.url())) sent.push(JSON.parse(r.postData())); });
+    await q.goto(url); await ready(q); await q.locator('#dayList li', { hasText: 'Luca' }).click(); await q.fill('#eNotes', 'libro'); await q.click('#eSave'); await q.waitForTimeout(300);
+    check(sent[0]?.kind === 'bday' && sent[0]?.notes === 'libro' && sent[0]?.date === '1980-' + day(0).slice(5) && sent[0]?.start_time === null, 'ricorrenza letta e inviata al server');
+  };
   const ending = async () => {
     const p = await demo([E('w', -14, '15:00', '16:00', { rep: 'w', title: 'Corso' })]), n = () => p.locator('.tg-ev[data-e=w]').count();
     const ev = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list[0]), week = async k => { for (let i = 0; i < 7; i++) { await p.click(k > 0 ? '#next' : '#prev'); if (await n()) return true; } return false; };
@@ -408,7 +442,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(yes.every(x => rx.test(x)) && !no.some(x => rx.test(x)), 'servizi push ammessi: solo quelli dei browser');
   };
   endpoints();
-  await Promise.all([password(), csp(), drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), iphone(), ending(), midnight(), offline(), many(), typing(), expired()]);
+  await Promise.all([password(), csp(), drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), iphone(), recs(), ending(), midnight(), offline(), many(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);
