@@ -343,6 +343,9 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     await p.click('#who [data-p=p2]'); const seen = async () => await p.locator('.pill.bday', { hasText: 'Due' }).count() === 1 && /Due/.test(await p.textContent('#dayList'));
     check(await seen() && /Compleanno di Due/.test(await p.textContent('#rems')) && await p.locator('.pill[data-e=a]').count() === 0, 'persona nascosta: via gli impegni, resta il compleanno');
     await p.click('#viewSeg [data-v=week]'); check(await seen(), 'anche nella settimana');
+    await p.click('.tg .pill.bday'); check(await p.isVisible('#fams [data-m=p2] [data-k=bday]') && !await p.isVisible('#fams [data-m=p1] [data-k=bday]'), 'toccando il compleanno si apre la scheda della persona'); await p.click('#setClose');
+    await p.locator('#dayList li', { hasText: 'Due' }).first().click(); await p.fill('#fams [data-m=p2] [data-k=bday]', '1990-' + day(1).slice(5)); await p.locator('#fams [data-m=p2] [data-k=bday]').blur(); await p.click('#setClose');
+    check(await p.locator(`.tg-allc[data-pick="${day(0)}"] .pill.bday`).count() === 0 && !/Compie/.test(await p.textContent('#dayList')), 'anche dalla lista del giorno, e la data si può cambiare');
   };
   const ending = async () => {
     const p = await demo([E('w', -14, '15:00', '16:00', { rep: 'w', title: 'Corso' })]), n = () => p.locator('.tg-ev[data-e=w]').count();

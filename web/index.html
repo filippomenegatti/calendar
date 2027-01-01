@@ -674,7 +674,7 @@ const recTitle=e=>e.kind==='occ'||/^(compleanno|anniversario)\b/i.test(e.title)?
 function recYears(e,d){const y=parse(e.date).getFullYear();return y===NOYEAR?0:Math.max(0,d.getFullYear()-y)}
 function recAge(e,d){const n=recYears(e,d),t=n===1?'1 anno':n+' anni';return !n?'':e.kind==='bday'?'compie '+t:e.kind==='anniv'?t+' insieme':t}
 const recPill=e=>`<span class="pill bday" data-e="${esc(e.id)}" title="${esc(recTitle(e))}" style="--c:${esc(evColor(e))}">${ico(e.kind)}${esc(e.title)}</span>`;
-const bdPill=p=>`<span class="pill bday" title="Compleanno di ${esc(p.name)}" style="--c:${esc(p.color)}">${ico('bday')}${esc(p.name)}</span>`;
+const bdPill=p=>`<span class="pill bday" data-bd="${esc(p.id)}" title="Compleanno di ${esc(p.name)}" style="--c:${esc(p.color)}">${ico('bday')}${esc(p.name)}</span>`;
 function recRow(e,d){const c=evColor(e),a=recAge(e,d);
   return `<li data-e="${esc(e.id)}"><time>${e.kind==='occ'?'ogni anno':'festa!'}</time><div><div class="t">${ico(e.kind,c)}${esc(recTitle(e))}</div><div class="p">${a?`<span>${esc(a)}</span>`:''}${(e.people||[]).map(pById).filter(Boolean).map(p=>`<span><i style="--c:${esc(mode==='family'?p.fam.color:p.color)}"></i>${esc(p.name)}</span>`).join('')}</div></div></li>`}
 function recMsg(e,n,a){
@@ -765,7 +765,7 @@ function renderDay(){
   $('#dayT').textContent=t+(+sel===+today||+sel===+off(today,1)?', '+sel.getDate()+' '+MESI[sel.getMonth()]:'');
   const {ev,bad}=dayInfo(sel),bd=bdays(sel);
   const shRows=shiftsOn(sel).map(x=>`<li class="shrow" data-shm="${esc(x.member_id)}"><time>turno</time><div><div class="t">${shTag(x.t,x.p)}${esc(x.t.name)}${x.h?`<span class="hrs">${x.h.txt}${x.h.over?' del giorno dopo':''}</span>`:''}</div><div class="p"><span><i style="--c:${esc(x.p.color)}"></i>${esc(x.p.name)}</span></div></div></li>`).join('');
-  $('#dayList').innerHTML=shRows+bd.map(p=>`<li><time>festa!</time><div><div class="t">${ico('bday',p.color)}Compie ${age(p,sel)} anni ${esc(p.name)}</div><div class="p">${esc(pick(['Chiamala/o prima di pranzo, poi è tardi.','Torta, candeline, foto di gruppo.','Un messaggio vocale vale più di un emoji.'],p.id))}</div></div></li>`).join('')+ev.map(e=>isRec(e)?recRow(e,sel):agendaRow(e,null,bad)).join('')||'<li style="cursor:default"><p class="empty">Giornata libera. Goditela.</p></li>';
+  $('#dayList').innerHTML=shRows+bd.map(p=>`<li data-bd="${esc(p.id)}"><time>festa!</time><div><div class="t">${ico('bday',p.color)}Compie ${age(p,sel)} anni ${esc(p.name)}</div><div class="p">${esc(pick(['Chiamala/o prima di pranzo, poi è tardi.','Torta, candeline, foto di gruppo.','Un messaggio vocale vale più di un emoji.'],p.id))}</div></div></li>`).join('')+ev.map(e=>isRec(e)?recRow(e,sel):agendaRow(e,null,bad)).join('')||'<li style="cursor:default"><p class="empty">Giornata libera. Goditela.</p></li>';
   if(flash&&Date.now()<flash.until)for(const li of $('#dayList').querySelectorAll('li[data-e]'))li.classList.toggle('flash',li.dataset.e===flash.id);
 }
 function renderAgenda(){
@@ -1172,6 +1172,8 @@ $('#fams').addEventListener('click',ev=>{const t=ev.target.closest('button');if(
   renderFams();render();});
 $('#addFam').onclick=()=>{const FPAL=['#14a37f','#5b6b7a','#ff7a45','#8a5cf6'];const f={id:uid(),name:'Nuova famiglia',color:FPAL[FAM.families.length%FPAL.length],members:[]};FAM.families.push(f);store.addFamily(f);renderFams();render()};
 $('#alerts').addEventListener('change',()=>{FAM.settings.alerts=[...document.querySelectorAll('#alerts input:checked')].map(i=>+i.dataset.al);store.saveAlerts(FAM.settings.alerts);render()});
+// Dal compleanno nel calendario alla scheda della persona, dove si cambia la data
+function openMember(id){openMem=id;renderFams();$('#setD').showModal();$(`#fams [data-m="${id}"]`)?.scrollIntoView({block:'center'})}
 $('#setBtn').onclick=()=>{renderFams();$('#setD').showModal()};
 $('#setClose').onclick=()=>{$('#setD').close();$('#invBox').hidden=true};
 
@@ -1188,6 +1190,7 @@ $('#today').onclick=()=>{goTo(today);render()};
 $('#viewSeg').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;vmode=b.dataset.v;loc.set('fc-view',vmode);anchor=new Date(sel);view=new Date(sel.getFullYear(),sel.getMonth(),1);renderGrid();renderAgenda()});
 $('#grid').addEventListener('click',ev=>{
   const ee=ev.target.closest('.tg [data-e]');if(ee){const c=ee.closest('[data-col],[data-pick]');openEv(EV.list.find(x=>x.id===ee.dataset.e),null,ee.dataset.on||c.dataset.col||c.dataset.pick);return}
+  const bp=ev.target.closest('.tg [data-bd]');if(bp){openMember(bp.dataset.bd);return}
   const pk=ev.target.closest('[data-pick]');if(pk){sel=parse(pk.dataset.pick);renderGrid();renderDay();if(matchMedia('(max-width:900px)').matches)$('#dayT').scrollIntoView({behavior:'smooth',block:'start'});return}
   const col=ev.target.closest('[data-col]');if(col){const r=col.getBoundingClientRect(),hh=+col.dataset.h0+Math.floor((ev.clientY-r.top)/(r.height/ (+getComputedStyle(col.parentElement).getPropertyValue('--h')))),d=parse(col.dataset.col);
     sel=d;openEv(null,d);$('#eStart').value=pad(Math.min(hh,23))+':00';$('#eEnd').value=pad(Math.min(hh+1,23))+':'+(hh+1>23?'59':'00');renderGrid();renderDay();return}
@@ -1196,7 +1199,7 @@ $('#grid').addEventListener('click',ev=>{
   sel=d;anchor=new Date(d);if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);renderGrid();renderDay();
   if(matchMedia('(max-width:900px)').matches)$('#dayT').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#dayList').addEventListener('change',ev=>{const c=ev.target.closest('[data-it]');if(!c)return;const [eid,iid]=c.dataset.it.split('|');const e=EV.list.find(x=>x.id===eid);const it=e?.items?.find(x=>x.id===iid);if(!it)return;it.done=c.checked;render();store.saveEvent(e)});
-$('#dayList').addEventListener('click',ev=>{const r=ev.target.closest('[data-shm]');if(r)openShifts(r.dataset.shm,sel)});
+$('#dayList').addEventListener('click',ev=>{const r=ev.target.closest('[data-shm]');if(r)openShifts(r.dataset.shm,sel);const b=ev.target.closest('[data-bd]');if(b)openMember(b.dataset.bd)});
 /* ---------- sposta gli eventi: tieni premuto e trascina ---------- */
 // Sorgenti: eventi nella griglia (mese, settimana, 3 giorni) e nella lista del giorno.
 // Destinazioni: un giorno del mese (cambia la data), una colonna oraria (data e ora, a scatti di 15 minuti),
