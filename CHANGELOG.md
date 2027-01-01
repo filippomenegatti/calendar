@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1 (2027-01-01)
+
+- I compleanni dei componenti delle famiglie si vedono sempre, nel calendario e in «Da ricordare», anche quando quella persona o famiglia è nascosta con i filtri.
+
 ## 0.21.0 (2026-12-28)
 
 Ricorrenze:

@@ -337,6 +337,13 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     await q.goto(url); await ready(q); await q.locator('#dayList li', { hasText: 'Luca' }).click(); await q.fill('#eNotes', 'libro'); await q.click('#eSave'); await q.waitForTimeout(300);
     check(sent[0]?.kind === 'bday' && sent[0]?.notes === 'libro' && sent[0]?.date === '1980-' + day(0).slice(5) && sent[0]?.start_time === null, 'ricorrenza letta e inviata al server');
   };
+  // Compleanni dei componenti: visibili a tutti, anche con la persona nascosta
+  const family = async () => {
+    const p = await demo([E('a', 0, '', '', { people: ['p2'] })], { view: 'month', members: [{ id: 'p1', name: 'Uno', color: '#3b6cff' }, { id: 'p2', name: 'Due', color: '#e8459b', bday: '1990-' + day(0).slice(5) }] });
+    await p.click('#who [data-p=p2]'); const seen = async () => await p.locator('.pill.bday', { hasText: 'Due' }).count() === 1 && /Due/.test(await p.textContent('#dayList'));
+    check(await seen() && /Compleanno di Due/.test(await p.textContent('#rems')) && await p.locator('.pill[data-e=a]').count() === 0, 'persona nascosta: via gli impegni, resta il compleanno');
+    await p.click('#viewSeg [data-v=week]'); check(await seen(), 'anche nella settimana');
+  };
   const ending = async () => {
     const p = await demo([E('w', -14, '15:00', '16:00', { rep: 'w', title: 'Corso' })]), n = () => p.locator('.tg-ev[data-e=w]').count();
     const ev = () => p.evaluate(() => JSON.parse(localStorage.getItem('fc-demo-data')).EV.list[0]), week = async k => { for (let i = 0; i < 7; i++) { await p.click(k > 0 ? '#next' : '#prev'); if (await n()) return true; } return false; };
@@ -442,7 +449,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return new 
     check(yes.every(x => rx.test(x)) && !no.some(x => rx.test(x)), 'servizi push ammessi: solo quelli dei browser');
   };
   endpoints();
-  await Promise.all([password(), csp(), drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), iphone(), recs(), ending(), midnight(), offline(), many(), typing(), expired()]);
+  await Promise.all([password(), csp(), drag(), layout(), ui(), remove(), notify(), swipe(), multi(), shifts(), iphone(), recs(), family(), ending(), midnight(), offline(), many(), typing(), expired()]);
 
   // Per ultimo, perché spegne il server: apertura offline subito dopo un aggiornamento
   const p = await page(null, {}, 'allow'); swVer = 'v1'; await p.goto(url + '?demo'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);

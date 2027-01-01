@@ -528,7 +528,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-const APP_V='v0.21.0';
+const APP_V='v0.21.1';
 const SB_URL='https://wkxrlxbuquiknvfjzukc.supabase.co',SB_KEY='sb_publishable_1Yq9d5hPkix6y8DAtLTFjw_t3NQ06AJ';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -598,7 +598,8 @@ const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
 const onDay=(s,d)=>d.getDate()===Math.min(s.getDate(),lastDay(d.getFullYear(),d.getMonth()));
 function nextAnn(b){const at=y=>new Date(y,b.getMonth(),Math.min(b.getDate(),lastDay(y,b.getMonth())));
   let nx=at(today.getFullYear());if(nx<today)nx=at(today.getFullYear()+1);return nx<b?new Date(b):nx}
-function bdays(d){return people().filter(p=>p.bday&&!hidden.has(p.id)).filter(p=>{const b=parse(p.bday);return b.getMonth()===d.getMonth()&&onDay(b,d)})}
+// I compleanni delle famiglie si vedono sempre, anche quelli di chi è nascosto con i filtri
+function bdays(d){return people().filter(p=>p.bday).filter(p=>{const b=parse(p.bday);return b.getMonth()===d.getMonth()&&onDay(b,d)})}
 /* Eventi di più giorni: `date` è il primo giorno, `days` quanti ne dura; l'ora di fine vale per l'ultimo.
    occAt dice a che punto dell'evento cade un giorno: 0 il primo, 1 il secondo... e -1 se quel giorno non c'è. */
 const nd=e=>Math.max(1,e.days||1);
@@ -792,7 +793,7 @@ function msg(p,n,a,ann){
 function renderRems(){
   const al=FAM.settings?.alerts||[30,15,7,1];const max=Math.max(...al,0);
   const items=[];
-  for(const p of people()){if(!p.bday||hidden.has(p.id))continue;
+  for(const p of people()){if(!p.bday)continue;
     const nx=nextAnn(parse(p.bday));
     const n=Math.round((nx-today)/864e5);if(n<=max)items.push({n,c:p.color,k:'bday',t:`Compleanno di ${p.name}`,s:`${nx.getDate()} ${MESI[nx.getMonth()]}, compie ${age(p,nx)} anni`,m:msg(p,n,age(p,nx))})}
   for(const e of EV.list){const rec=isRec(e);if(!rec&&kindOf(e)!=='rem'||e.rep!=='y'||!visible(e))continue;
